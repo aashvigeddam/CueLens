@@ -1,11 +1,9 @@
 import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/hero"
 import { ChipStrip } from "@/components/chip-strip"
-import { AnnotatedPreview } from "@/components/annotated-preview"
-import { ConflictCards } from "@/components/conflict-cards"
-import { MedicalReport } from "@/components/medical-report"
-import { ExportPanel } from "@/components/export-panel"
+import { AnalysisResults } from "@/components/analysis-results"
 import { Limitations } from "@/components/limitations"
+import { AnalysisProvider } from "@/components/analysis-context"
 
 export default function Page() {
   return (
@@ -22,17 +20,16 @@ export default function Page() {
         <div className="absolute inset-0 cuelens-grid" />
       </div>
 
-      <SiteHeader />
+      <AnalysisProvider>
+        <SiteHeader />
 
-      <main className="relative z-10">
-        <Hero />
-        <ChipStrip />
-        <AnnotatedPreview />
-        <ConflictCards />
-        <MedicalReport />
-        <ExportPanel />
-        <Limitations />
-      </main>
+        <main className="relative z-10">
+          <Hero />
+          <ChipStrip />
+          <AnalysisResults />
+          <Limitations />
+        </main>
+      </AnalysisProvider>
 
       <footer className="relative z-10 border-t border-border/60 px-4 py-10 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-muted-foreground sm:flex-row">

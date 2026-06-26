@@ -205,3 +205,122 @@
   background-size: 52px 52px;
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, #000 25%, transparent 80%);
 }
+
+/* Heatmap loading animation */
+@keyframes cuelens-cell {
+  0%,
+  100% {
+    opacity: 0.06;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: var(--cell-peak, 0.85);
+    transform: scale(1);
+  }
+}
+
+.cuelens-cell {
+  border-radius: 4px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    oklch(0.7 0.2 280 / 0.95),
+    oklch(0.62 0.21 264 / 0.6) 55%,
+    transparent 78%
+  );
+  animation: cuelens-cell 2.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes cuelens-scan {
+  0% {
+    transform: translateY(-30%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(330%);
+    opacity: 0;
+  }
+}
+
+.cuelens-scanline {
+  animation: cuelens-scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cuelens-drift {
+  0% {
+    transform: translate(-10%, -8%);
+  }
+  50% {
+    transform: translate(12%, 10%);
+  }
+  100% {
+    transform: translate(-10%, -8%);
+  }
+}
+
+.cuelens-drift {
+  animation: cuelens-drift 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes cuelens-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.cuelens-shimmer {
+  animation: cuelens-shimmer 1.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes cuelens-status-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cuelens-status-in {
+  animation: cuelens-status-in 0.4s ease forwards;
+}
+
+@keyframes cuelens-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cuelens-reveal {
+  animation: cuelens-reveal 0.55s ease forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cuelens-cell,
+  .cuelens-scanline,
+  .cuelens-drift,
+  .cuelens-shimmer,
+  .cuelens-status-in,
+  .cuelens-reveal {
+    animation: none;
+  }
+}
