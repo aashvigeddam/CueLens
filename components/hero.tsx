@@ -9,7 +9,7 @@ import { HeatmapLoading } from "@/components/heatmap-loading"
 const modes: Mode[] = ["General", "Finance", "Medical"]
 
 export function Hero() {
-  const { mode, setMode, status, fileName, setFileName, runScan, reset } =
+  const { mode, setMode, status, fileName, selectFile, runScan, reset } =
     useAnalysis()
   const inputRef = useRef<HTMLInputElement>(null)
   const isScanning = status === "scanning"
@@ -17,8 +17,7 @@ export function Hero() {
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
     if (file) {
-      setFileName(file.name)
-      if (status === "done") reset()
+      selectFile(file)
     }
   }
 
