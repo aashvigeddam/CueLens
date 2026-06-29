@@ -1,12 +1,27 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, Geist_Mono, Kameron, Proza_Libre, Alegreya_Sans_SC } from 'next/font/google'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+})
+const kameron = Kameron({
+  variable: '--font-kameron',
+  subsets: ['latin'],
+  weight: ['400', '700'],
+})
+const prozaLibre = Proza_Libre({
+  variable: '--font-proza-libre',
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+})
+const alegreyaSansSC = Alegreya_Sans_SC({
+  variable: '--font-alegreya-sans-sc',
+  subsets: ['latin'],
+  weight: ['400', '500', '700'],
 })
 
 export const metadata: Metadata = {
@@ -46,7 +61,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark bg-background ${geistSans.variable} ${geistMono.variable}`}
+      className={`dark bg-background ${geistSans.variable} ${geistMono.variable} ${kameron.variable} ${prozaLibre.variable} ${alegreyaSansSC.variable}`}
     >
       <body className="font-sans antialiased">
         {children}
