@@ -3,7 +3,6 @@ import { Hero } from "@/components/hero"
 import { ChipStrip } from "@/components/chip-strip"
 import { AnalysisResults } from "@/components/analysis-results"
 import { Limitations } from "@/components/limitations"
-import { CtaFooter } from "@/components/cta-footer"
 import { AnalysisProvider } from "@/components/analysis-context"
 
 export default function Page() {
@@ -32,7 +31,12 @@ export default function Page() {
         </main>
       </AnalysisProvider>
 
-      <CtaFooter />
+      <footer className="relative z-10 border-t border-border/60 px-4 py-10 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 text-sm text-muted-foreground sm:flex-row">
+          <span className="font-semibold text-foreground">CueLens</span>
+          <span>Cognitive UI review prototype — outputs require human review.</span>
+        </div>
+      </footer>
     </div>
   )
 }
