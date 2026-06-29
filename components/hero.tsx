@@ -4,6 +4,7 @@ import { useRef } from "react"
 import { Upload, ScanSearch, ArrowRight, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
+import { CognitiveShaderBackground } from "@/components/cognitive-shader-background"
 
 const modes: Mode[] = ["General", "Finance", "Medical"]
 
@@ -246,16 +247,8 @@ export function Hero() {
       className="relative overflow-hidden px-6 py-16 sm:py-24 lg:px-12"
       style={{ background: "var(--color-ivory)" }}
     >
-      {/* Page-level ambient glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          background:
-            "radial-gradient(640px 420px at 8% 18%, rgba(232,93,79,0.07), transparent 70%), " +
-            "radial-gradient(520px 360px at 92% 82%, rgba(244,185,66,0.06), transparent 70%)",
-        }}
-      />
+      {/* Animated shader background — loads client-side, falls back to CSS */}
+      <CognitiveShaderBackground />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
