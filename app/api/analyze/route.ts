@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import type { Mode } from "@/lib/analysis/types"
-import { getMockPayload } from "@/lib/analysis/mock-results"
+import { analyzeScreenshot } from "@/lib/analysis/analyze-screenshot"
 
 const ALLOWED_MIME = new Set([
   "image/png",
@@ -42,9 +42,9 @@ export async function POST(req: NextRequest) {
   }
   const mode = normalizedMode as Mode
 
-  // ── Return mock payload ──────────────────────────────────────────────────────
+  // ── Run analysis (real AI or mock fallback) ──────────────────────────────────
   try {
-    const payload = getMockPayload(mode)
+    const payload = await analyzeScreenshot(file as Blob, mode)
     return NextResponse.json(payload, { status: 200 })
   } catch (err) {
     console.error("[/api/analyze]", err)
