@@ -64,7 +64,7 @@ function BrainModel({
     floatRef.current.scale.setScalar(visualScale)
 
     // Float: sine offset + downward shift so brain sits in lower half of canvas
-    floatRef.current.position.y = -0.2 + Math.sin(Date.now() * 0.00085) * 0.06
+    floatRef.current.position.y = -0.38 + Math.sin(Date.now() * 0.00085) * 0.06
 
     // Auto-rotate
     floatRef.current.rotation.y += delta * 0.22
@@ -153,9 +153,9 @@ export function Brain3D({
           <BrainModel isScanning={isScanning} visualScale={visualScale} />
         </Suspense>
 
-        {/* Target matches the y=-0.55 center so drag-orbit pivots around the brain */}
+        {/* Target matches float y so drag-orbit pivots around the brain */}
         <OrbitControls
-          target={[0, -0.2, 0]}
+          target={[0, -0.38, 0]}
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 5}
