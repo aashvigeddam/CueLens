@@ -1,9 +1,19 @@
 "use client"
 
 import { Suspense, useRef, useEffect } from "react"
-import { Canvas, useFrame } from "@react-three/fiber"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useGLTF, OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
+
+// ─── Camera sync — moves camera Z reactively when brainScale changes ──────────
+
+function CameraSync({ z }: { z: number }) {
+  const { camera } = useThree()
+  useEffect(() => {
+    camera.position.z = z
+  }, [camera, z])
+  return null
+}
 
 // ─── Brain mesh ────────────────────────────────────────────────────────────────
 
@@ -102,9 +112,13 @@ function BrainModel({ isScanning }: { isScanning: boolean }) {
 interface Brain3DProps {
   isScanning?: boolean
   exploreMode?: boolean
+  brainScale?: number  // 0.35–0.85, maps to camera Z distance
 }
 
-export function Brain3D({ isScanning = false, exploreMode = false }: Brain3DProps) {
+export function Brain3D({ isScanning = false, exploreMode = false, brainScale = 0.57 }: Brain3DProps) {
+  // Map scale percent to camera Z: larger percent = closer camera = bigger brain
+  // At 0.35 → Z 3.6 (small), at 0.85 → Z 1.6 (large), default 0.57 → ~Z 2.45
+  const cameraZ = 3.6 - brainScale * (3.6 - 1.6)
   return (
     <div
       aria-label="3D brain model — drag to rotate"
@@ -117,8 +131,7 @@ export function Brain3D({ isScanning = false, exploreMode = false }: Brain3DProp
       }}
     >
       <Canvas
-        // Move camera back slightly and tilt down a touch to frame the brain centrally
-        camera={{ position: [0, 0.15, 2.4], fov: 48 }}
+        camera={{ position: [0, 0.15, cameraZ], fov: 48 }}
         gl={{ antialias: true, alpha: true }}
         style={{ background: "transparent" }}
       >
@@ -151,6 +164,8 @@ export function Brain3D({ isScanning = false, exploreMode = false }: Brain3DProp
 
         {/* Soft top highlight */}
         <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />
+
+        <CameraSync z={cameraZ} />
 
         <Suspense fallback={null}>
           <BrainModel isScanning={isScanning} />

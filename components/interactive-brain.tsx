@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useRef, useCallback, useEffect } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import dynamic from "next/dynamic"
 
@@ -34,53 +34,139 @@ function Brain2DFallback() {
   )
 }
 
-// ─── Region data (ready for future hotspot work) ───────────────────────────────
+// ─── Zoom controls ────────────────────────────────────────────────────────────
 
-interface Region {
-  id: string
-  label: string
-  functions: string
-  relevance: string
+const SCALE_MIN = 0.35
+const SCALE_MAX = 0.85
+const SCALE_DEFAULT = 0.57
+const SCALE_STEP = 0.08
+
+interface ZoomControlsProps {
+  value: number
+  onChange: (v: number) => void
 }
 
-const REGIONS: Region[] = [
-  {
-    id: "prefrontal",
-    label: "Prefrontal Cortex",
-    functions: "Planning, decision-making, impulse control.",
-    relevance: "High-stakes actions, response inhibition, choice conflict.",
-  },
-  {
-    id: "parietal",
-    label: "Parietal Lobe",
-    functions: "Attention, spatial processing, sensory integration.",
-    relevance: "Visual attention, spatial grouping, interface layout cues.",
-  },
-  {
-    id: "occipital",
-    label: "Occipital Lobe",
-    functions: "Visual processing.",
-    relevance: "Color cues, salience, visual pattern recognition.",
-  },
-  {
-    id: "temporal",
-    label: "Temporal Lobe",
-    functions: "Language, semantic processing, memory.",
-    relevance: "Wording, label meaning, semantic interpretation.",
-  },
-  {
-    id: "amygdala",
-    label: "Amygdala",
-    functions: "Emotional salience, threat attention.",
-    relevance: "Warning states, urgency, emotionally charged signals.",
-  },
-  {
-    id: "hippocampus",
-    label: "Hippocampus",
-    functions: "Memory, contextual association.",
-    relevance: "Learned conventions, interface familiarity, recognition.",
-  },
-]
+function ZoomControls({ value, onChange }: ZoomControlsProps) {
+  const atMin = value <= SCALE_MIN
+  const atMax = value >= SCALE_MAX
+  const isDefault = Math.abs(value - SCALE_DEFAULT) < 0.005
+
+  const btnBase: React.CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    width: 28,
+    height: 28,
+    borderRadius: "50%",
+    border: "1px solid rgba(34,27,22,0.14)",
+    background: "#FFFDF8",
+    cursor: "pointer",
+    fontSize: 16,
+    lineHeight: 1,
+    fontFamily: "var(--font-proza-libre), sans-serif",
+    color: "#221B16",
+    transition: "border-color 0.15s, color 0.15s, background 0.15s",
+    userSelect: "none",
+  }
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 6,
+      }}
+    >
+      {/* − button */}
+      <button
+        type="button"
+        aria-label="Shrink brain"
+        disabled={atMin}
+        onClick={() => onChange(Math.max(SCALE_MIN, value - SCALE_STEP))}
+        style={{
+          ...btnBase,
+          opacity: atMin ? 0.32 : 1,
+          cursor: atMin ? "not-allowed" : "pointer",
+        }}
+        onMouseEnter={(e) => {
+          if (!atMin) {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "#F4B942"
+            ;(e.currentTarget as HTMLButtonElement).style.color = "#E85D4F"
+          }
+        }}
+        onMouseLeave={(e) => {
+          ;(e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(34,27,22,0.14)"
+          ;(e.currentTarget as HTMLButtonElement).style.color = "#221B16"
+        }}
+      >
+        −
+      </button>
+
+      {/* Slider */}
+      <input
+        type="range"
+        min={SCALE_MIN}
+        max={SCALE_MAX}
+        step={0.01}
+        value={value}
+        aria-label="Brain size"
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        style={{
+          width: 72,
+          accentColor: "#E85D4F",
+          cursor: "pointer",
+        }}
+      />
+
+      {/* + button */}
+      <button
+        type="button"
+        aria-label="Enlarge brain"
+        disabled={atMax}
+        onClick={() => onChange(Math.min(SCALE_MAX, value + SCALE_STEP))}
+        style={{
+          ...btnBase,
+          opacity: atMax ? 0.32 : 1,
+          cursor: atMax ? "not-allowed" : "pointer",
+        }}
+        onMouseEnter={(e) => {
+          if (!atMax) {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "#F4B942"
+            ;(e.currentTarget as HTMLButtonElement).style.color = "#E85D4F"
+          }
+        }}
+        onMouseLeave={(e) => {
+          ;(e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(34,27,22,0.14)"
+          ;(e.currentTarget as HTMLButtonElement).style.color = "#221B16"
+        }}
+      >
+        +
+      </button>
+
+      {/* Reset dot — only visible when not at default */}
+      {!isDefault && (
+        <button
+          type="button"
+          aria-label="Reset brain size"
+          onClick={() => onChange(SCALE_DEFAULT)}
+          title="Reset size"
+          style={{
+            ...btnBase,
+            width: 22,
+            height: 22,
+            fontSize: 9,
+            letterSpacing: "0.05em",
+            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            color: "rgba(34,27,22,0.45)",
+            borderColor: "rgba(34,27,22,0.10)",
+          }}
+        >
+          ↺
+        </button>
+      )}
+    </div>
+  )
+}
 
 // ─── Main component ────────────────────────────────────────────────────────────
 
@@ -91,13 +177,12 @@ interface InteractiveBrainProps {
 export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) {
   const [exploreMode, setExploreMode] = useState(false)
   const [webglOk, setWebglOk] = useState<boolean | null>(null)
+  const [brainScale, setBrainScale] = useState(SCALE_DEFAULT)
 
-  // Probe WebGL once on mount
   useEffect(() => {
     try {
       const canvas = document.createElement("canvas")
-      const ctx =
-        canvas.getContext("webgl2") || canvas.getContext("webgl")
+      const ctx = canvas.getContext("webgl2") || canvas.getContext("webgl")
       setWebglOk(!!ctx)
     } catch {
       setWebglOk(false)
@@ -141,25 +226,33 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         />
       )}
 
-      {/* Label */}
-      <p
-        className="relative z-10 p-5 pb-0 text-[10px] tracking-[0.22em]"
-        style={{
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-          color: "var(--color-coral)",
-        }}
-      >
-        INTERACTIVE COGNITION MAP
-      </p>
+      {/* Label row — label left, zoom controls right */}
+      <div className="relative z-10 flex items-center justify-between p-5 pb-0">
+        <p
+          className="text-[10px] tracking-[0.22em]"
+          style={{
+            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            color: "var(--color-coral)",
+          }}
+        >
+          INTERACTIVE COGNITION MAP
+        </p>
+
+        {webglOk && (
+          <ZoomControls value={brainScale} onChange={setBrainScale} />
+        )}
+      </div>
 
       {/* 3D canvas area */}
       <div className="relative z-10 flex-1 px-2">
-        {/* Only render Brain3D after WebGL probe — avoids flash of wrong fallback */}
         {webglOk === null ? (
-          // Still probing: show nothing to avoid layout shift
           <div style={{ height: exploreMode ? 340 : 300 }} />
         ) : webglOk ? (
-          <Brain3D isScanning={isScanning} exploreMode={exploreMode} />
+          <Brain3D
+            isScanning={isScanning}
+            exploreMode={exploreMode}
+            brainScale={brainScale}
+          />
         ) : (
           <Brain2DFallback />
         )}
@@ -211,7 +304,8 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
                   color: "rgba(34,27,22,0.52)",
                 }}
               >
-                Rotate the brain and explore how perception, attention, and meaning shape interface review.
+                Rotate the brain and explore how perception, attention, and
+                meaning shape interface review.
               </p>
             </>
           ) : (
@@ -222,7 +316,8 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
                 color: "rgba(34,27,22,0.42)",
               }}
             >
-              Hover regions to learn how perception, language, and attention shape interface review.
+              Hover regions to learn how perception, language, and attention
+              shape interface review.
             </p>
           )}
         </div>
