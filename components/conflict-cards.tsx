@@ -2,7 +2,7 @@
 
 import { ShieldAlert } from "lucide-react"
 import { useAnalysis } from "@/components/analysis-context"
-import type { MockConflict, Severity } from "@/lib/mock-analysis"
+import type { AnalysisResult, Severity } from "@/lib/analysis/types"
 
 // ─── Severity color tokens (warm palette only) ────────────────────────────────
 
@@ -31,7 +31,7 @@ const SEVERITY_COLORS: Record<Severity, { badge: string; dot: string; border: st
 
 // ─── Single conflict card ─────────────────────────────────────────────────────
 
-function ConflictCard({ conflict, index }: { conflict: MockConflict; index: number }) {
+function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: number }) {
   const col = SEVERITY_COLORS[conflict.severity]
 
   return (
@@ -141,7 +141,7 @@ function ConflictCard({ conflict, index }: { conflict: MockConflict; index: numb
 // ─── Exported component ────────────────────────────────────────────────────────
 
 export function ConflictCards() {
-  const { results, mode } = useAnalysis()
+  const { results, disclaimer } = useAnalysis()
 
   if (!results.length) return null
 
@@ -188,8 +188,8 @@ export function ConflictCards() {
           ))}
         </div>
 
-        {/* Medical disclaimer */}
-        {mode === "Medical" && (
+        {/* Mode disclaimer (Finance & Medical) */}
+        {disclaimer && (
           <div
             className="mt-6 flex items-start gap-3 rounded-xl border px-5 py-4"
             style={{
@@ -209,9 +209,7 @@ export function ConflictCards() {
                 color: "rgba(143,45,45,0.75)",
               }}
             >
-              This mode formats potential conflicts as draft use-error review entries.
-              It is not a regulatory submission tool and does not establish FDA or IEC
-              compliance. All entries require human expert review.
+              {disclaimer}
             </p>
           </div>
         )}

@@ -1,0 +1,42 @@
+// ─── Shared analysis result schema ────────────────────────────────────────────
+// This is the contract between backend (future) and UI. The UI renders any
+// AnalysisResult[] regardless of which mode produced it.
+
+export type Mode = "General" | "Finance" | "Medical"
+
+export type Severity = "Critical" | "High" | "Medium" | "Low"
+
+/** One flagged conflict item — same shape across all modes. */
+export type AnalysisResult = {
+  /** Short numeric identifier shown on the marker, e.g. "1" */
+  id: string
+  /** Display label on the screenshot marker bubble */
+  label: string
+  /** One-line title of the potential conflict */
+  title: string
+  severity: Severity
+  /**
+   * Mode-scoped conflict category, e.g.:
+   * General  → "Semantic-visual conflict" | "Attention hierarchy" | …
+   * Finance  → "Risk emphasis conflict" | "Cost clarity issue" | …
+   * Medical  → "Urgency signal conflict" | "Draft use-error flag" | …
+   */
+  type: string
+  /** The cognitive mechanism being triggered, e.g. "Color-based response priming" */
+  mechanism: string
+  /** Plain-language explanation of the potential conflict */
+  explanation: string
+  /** What a human reviewer should check or consider */
+  recommendation: string
+  /** Where to place the marker on the uploaded screenshot (CSS %) */
+  marker: { top: string; left: string }
+}
+
+/** Top-level result payload — what a future backend would return. */
+export type AnalysisPayload = {
+  mode: Mode
+  disclaimer: string | null  // null for General; non-null for Finance & Medical
+  results: AnalysisResult[]
+}
+
+export const SEVERITY_ORDER: Severity[] = ["Critical", "High", "Medium", "Low"]
