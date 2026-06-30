@@ -11,6 +11,8 @@ const ALLOWED_MIME = new Set([
 
 const VALID_MODES = new Set<string>(["general", "finance", "medical"])
 
+const MAX_FILE_BYTES = 5 * 1024 * 1024 // 5 MB
+
 export async function POST(req: NextRequest) {
   let formData: FormData
   try {
@@ -27,6 +29,12 @@ export async function POST(req: NextRequest) {
   if (!ALLOWED_MIME.has(file.type)) {
     return NextResponse.json(
       { error: `Unsupported file type: ${file.type}. Accepted: image/png, image/jpeg, image/webp.` },
+      { status: 400 },
+    )
+  }
+  if (file.size > MAX_FILE_BYTES) {
+    return NextResponse.json(
+      { error: `File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Maximum allowed size is 5 MB.` },
       { status: 400 },
     )
   }

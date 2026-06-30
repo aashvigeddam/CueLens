@@ -12,6 +12,29 @@ import { buildSystemPrompt, buildUserPrompt } from "@/lib/analysis/prompts"
 const VALID_SEVERITIES = new Set<string>(["Critical", "High", "Medium", "Low"])
 const MODEL = "claude-sonnet-4-6"
 const MAX_TOKENS = 2048
+const TIMEOUT_MS = 30_000 // 30 s — fall back to mock if AI hasn't responded
+
+// ─── Structured server log (never logs API keys) ───────────────────────────────
+
+type LogSource = "mock" | "ai"
+type LogReason =
+  | "no_api_key"
+  | "timeout"
+  | "api_error"
+  | "parse_error"
+  | "validation_error"
+  | "success"
+
+function log(source: LogSource, reason: LogReason, detail?: string) {
+  const tag = `[analyzeScreenshot][${source}]`
+  if (reason === "success") {
+    console.log(`${tag} OK`)
+  } else if (source === "mock") {
+    console.log(`${tag} fallback_reason=${reason}${detail ? ` detail=${detail}` : ""}`)
+  } else {
+    console.error(`${tag} ${reason}${detail ? `: ${detail}` : ""}`)
+  }
+}
 
 // ─── Schema validation ─────────────────────────────────────────────────────────
 
@@ -46,6 +69,39 @@ function isValidPayload(p: unknown): p is AnalysisPayload {
   )
 }
 
+// ─── JSON extraction ───────────────────────────────────────────────────────────
+// Handles: bare JSON, ```json fences, JSON embedded after prose, partial wrapping.
+
+function extractJson(text: string): unknown {
+  const trimmed = text.trim()
+
+  // 1. Strip any markdown code fences (```json ... ``` or ``` ... ```)
+  const fenceStripped = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```\s*$/i, "")
+    .trim()
+
+  // 2. Try direct parse first (handles clean JSON responses)
+  try {
+    return JSON.parse(fenceStripped)
+  } catch {
+    // fall through
+  }
+
+  // 3. Find the first {...} block in the full text — handles prose-wrapped JSON
+  const firstBrace = trimmed.indexOf("{")
+  const lastBrace = trimmed.lastIndexOf("}")
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    try {
+      return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1))
+    } catch {
+      // fall through
+    }
+  }
+
+  throw new Error("No valid JSON object found in model response.")
+}
+
 // ─── Main entry point ──────────────────────────────────────────────────────────
 
 export async function analyzeScreenshot(
@@ -56,9 +112,13 @@ export async function analyzeScreenshot(
 
   // Fast path: no key configured — return mock without any network call.
   if (!apiKey) {
-    console.log("[analyzeScreenshot] No ANTHROPIC_API_KEY — using mock payload.")
+    log("mock", "no_api_key")
     return getMockPayload(mode)
   }
+
+  // Timeout controller — aborts the API call after TIMEOUT_MS.
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS)
 
   try {
     const imageBytes = await file.arrayBuffer()
@@ -71,39 +131,51 @@ export async function analyzeScreenshot(
 
     const client = new Anthropic({ apiKey })
 
-    const message = await client.messages.create({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      system: buildSystemPrompt(mode),
-      messages: [
-        {
-          role: "user",
-          content: [
-            {
-              type: "image",
-              source: { type: "base64", media_type: mediaType, data: base64 },
-            },
-            { type: "text", text: buildUserPrompt(mode) },
-          ],
-        },
-      ],
-    })
+    const message = await client.messages.create(
+      {
+        model: MODEL,
+        max_tokens: MAX_TOKENS,
+        system: buildSystemPrompt(mode),
+        messages: [
+          {
+            role: "user",
+            content: [
+              {
+                type: "image",
+                source: { type: "base64", media_type: mediaType, data: base64 },
+              },
+              { type: "text", text: buildUserPrompt(mode) },
+            ],
+          },
+        ],
+      },
+      { signal: controller.signal },
+    )
 
-    // Extract text from the first content block.
+    clearTimeout(timeoutId)
+
+    // Extract text from the response.
     const textBlock = message.content.find((b) => b.type === "text")
     if (!textBlock || textBlock.type !== "text") {
       throw new Error("No text block in Anthropic response.")
     }
 
-    // Strip any accidental markdown fences before parsing.
-    const raw = textBlock.text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "")
-    const parsed: unknown = JSON.parse(raw)
-
-    if (!isValidPayload(parsed)) {
-      throw new Error("Anthropic response failed schema validation.")
+    // Parse JSON — tolerates fences, prose preamble, minor wrapping.
+    let parsed: unknown
+    try {
+      parsed = extractJson(textBlock.text)
+    } catch (parseErr) {
+      log("mock", "parse_error", String(parseErr))
+      return getMockPayload(mode)
     }
 
-    // Cast severity strings since JSON.parse loses the literal type.
+    // Validate against AnalysisPayload schema.
+    if (!isValidPayload(parsed)) {
+      log("mock", "validation_error", "response did not match AnalysisPayload schema")
+      return getMockPayload(mode)
+    }
+
+    // Stamp the canonical mode and cast severity literals.
     const validated: AnalysisPayload = {
       ...parsed,
       mode,
@@ -113,9 +185,21 @@ export async function analyzeScreenshot(
       })),
     }
 
+    log("ai", "success")
     return validated
   } catch (err) {
-    console.error("[analyzeScreenshot] AI call failed — falling back to mock:", err)
+    clearTimeout(timeoutId)
+
+    const isTimeout =
+      err instanceof Error &&
+      (err.name === "AbortError" || err.message.toLowerCase().includes("abort"))
+
+    if (isTimeout) {
+      log("mock", "timeout", `>${TIMEOUT_MS}ms`)
+    } else {
+      log("mock", "api_error", err instanceof Error ? err.message : String(err))
+    }
+
     return getMockPayload(mode)
   }
 }
