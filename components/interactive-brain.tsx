@@ -1,10 +1,9 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Image from "next/image"
 import dynamic from "next/dynamic"
 
-// Dynamically import the 3D canvas so it never runs on the server
 const Brain3D = dynamic(
   () => import("@/components/brain-3d").then((m) => ({ default: m.Brain3D })),
   { ssr: false, loading: () => <Brain2DFallback /> }
@@ -34,139 +33,12 @@ function Brain2DFallback() {
   )
 }
 
-// ─── Zoom controls ────────────────────────────────────────────────────────────
+// ─── Scale constants ───────────────────────────────────────────────────────────
 
 const SCALE_MIN = 0.35
 const SCALE_MAX = 0.85
 const SCALE_DEFAULT = 0.57
-const SCALE_STEP = 0.08
-
-interface ZoomControlsProps {
-  value: number
-  onChange: (v: number) => void
-}
-
-function ZoomControls({ value, onChange }: ZoomControlsProps) {
-  const atMin = value <= SCALE_MIN
-  const atMax = value >= SCALE_MAX
-  const isDefault = Math.abs(value - SCALE_DEFAULT) < 0.005
-
-  const btnBase: React.CSSProperties = {
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: 28,
-    height: 28,
-    borderRadius: "50%",
-    border: "1px solid rgba(34,27,22,0.14)",
-    background: "#FFFDF8",
-    cursor: "pointer",
-    fontSize: 16,
-    lineHeight: 1,
-    fontFamily: "var(--font-proza-libre), sans-serif",
-    color: "#221B16",
-    transition: "border-color 0.15s, color 0.15s, background 0.15s",
-    userSelect: "none",
-  }
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-      }}
-    >
-      {/* − button */}
-      <button
-        type="button"
-        aria-label="Shrink brain"
-        disabled={atMin}
-        onClick={() => onChange(Math.max(SCALE_MIN, value - SCALE_STEP))}
-        style={{
-          ...btnBase,
-          opacity: atMin ? 0.32 : 1,
-          cursor: atMin ? "not-allowed" : "pointer",
-        }}
-        onMouseEnter={(e) => {
-          if (!atMin) {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "#F4B942"
-            ;(e.currentTarget as HTMLButtonElement).style.color = "#E85D4F"
-          }
-        }}
-        onMouseLeave={(e) => {
-          ;(e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(34,27,22,0.14)"
-          ;(e.currentTarget as HTMLButtonElement).style.color = "#221B16"
-        }}
-      >
-        −
-      </button>
-
-      {/* Slider */}
-      <input
-        type="range"
-        min={SCALE_MIN}
-        max={SCALE_MAX}
-        step={0.01}
-        value={value}
-        aria-label="Brain size"
-        onChange={(e) => onChange(parseFloat(e.target.value))}
-        style={{
-          width: 72,
-          accentColor: "#E85D4F",
-          cursor: "pointer",
-        }}
-      />
-
-      {/* + button */}
-      <button
-        type="button"
-        aria-label="Enlarge brain"
-        disabled={atMax}
-        onClick={() => onChange(Math.min(SCALE_MAX, value + SCALE_STEP))}
-        style={{
-          ...btnBase,
-          opacity: atMax ? 0.32 : 1,
-          cursor: atMax ? "not-allowed" : "pointer",
-        }}
-        onMouseEnter={(e) => {
-          if (!atMax) {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "#F4B942"
-            ;(e.currentTarget as HTMLButtonElement).style.color = "#E85D4F"
-          }
-        }}
-        onMouseLeave={(e) => {
-          ;(e.currentTarget as HTMLButtonElement).style.borderColor = "rgba(34,27,22,0.14)"
-          ;(e.currentTarget as HTMLButtonElement).style.color = "#221B16"
-        }}
-      >
-        +
-      </button>
-
-      {/* Reset dot — only visible when not at default */}
-      {!isDefault && (
-        <button
-          type="button"
-          aria-label="Reset brain size"
-          onClick={() => onChange(SCALE_DEFAULT)}
-          title="Reset size"
-          style={{
-            ...btnBase,
-            width: 22,
-            height: 22,
-            fontSize: 9,
-            letterSpacing: "0.05em",
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-            color: "rgba(34,27,22,0.45)",
-            borderColor: "rgba(34,27,22,0.10)",
-          }}
-        >
-          ↺
-        </button>
-      )}
-    </div>
-  )
-}
+const SCALE_STEP = 0.018
 
 // ─── Main component ────────────────────────────────────────────────────────────
 
@@ -187,6 +59,14 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
     } catch {
       setWebglOk(false)
     }
+  }, [])
+
+  const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setBrainScale((prev) => {
+      const delta = e.deltaY > 0 ? -SCALE_STEP : SCALE_STEP
+      return Math.min(SCALE_MAX, Math.max(SCALE_MIN, prev + delta))
+    })
   }, [])
 
   return (
@@ -226,25 +106,23 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         />
       )}
 
-      {/* Label row — label left, zoom controls right */}
-      <div className="relative z-10 flex items-center justify-between p-5 pb-0">
-        <p
-          className="text-[10px] tracking-[0.22em]"
-          style={{
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-            color: "var(--color-coral)",
-          }}
-        >
-          INTERACTIVE COGNITION MAP
-        </p>
+      {/* Label */}
+      <p
+        className="relative z-10 p-5 pb-0 text-[10px] tracking-[0.22em]"
+        style={{
+          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          color: "var(--color-coral)",
+        }}
+      >
+        INTERACTIVE COGNITION MAP
+      </p>
 
-        {webglOk && (
-          <ZoomControls value={brainScale} onChange={setBrainScale} />
-        )}
-      </div>
-
-      {/* 3D canvas area */}
-      <div className="relative z-10 flex-1 px-2">
+      {/* 3D canvas area — wheel zoom handled here */}
+      <div
+        className="relative z-10 flex-1 px-2"
+        onWheel={webglOk ? handleWheel : undefined}
+        style={{ touchAction: "none" }}
+      >
         {webglOk === null ? (
           <div style={{ height: exploreMode ? 340 : 300 }} />
         ) : webglOk ? (
@@ -255,6 +133,19 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           />
         ) : (
           <Brain2DFallback />
+        )}
+
+        {/* Subtle hint */}
+        {webglOk && (
+          <p
+            className="pointer-events-none absolute bottom-2 left-0 right-0 text-center text-[10px] tracking-[0.12em]"
+            style={{
+              fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+              color: "rgba(34,27,22,0.28)",
+            }}
+          >
+            Scroll to zoom · Drag to rotate
+          </p>
         )}
       </div>
 
@@ -275,7 +166,6 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           {exploreMode ? "Exit explore" : "Explore the brain"}
         </button>
 
-        {/* Info card */}
         <div
           style={{
             minHeight: 66,
