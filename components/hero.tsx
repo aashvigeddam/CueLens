@@ -5,157 +5,9 @@ import { Upload, ScanSearch, ArrowRight, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
 import { CognitiveShaderBackground } from "@/components/cognitive-shader-background"
+import { InteractiveBrain } from "@/components/interactive-brain"
 
 const modes: Mode[] = ["General", "Finance", "Medical"]
-
-// ─── Brain placeholder ─────────────────────────────────────────────────────────
-
-const SIGNAL_POINTS = [
-  { cx: 108, cy: 118, color: "var(--color-coral)",  r: 5,   delay: "0s"   },
-  { cx: 212, cy: 108, color: "var(--color-amber)",  r: 4,   delay: "0.4s" },
-  { cx: 88,  cy: 170, color: "var(--color-amber)",  r: 3.5, delay: "0.8s" },
-  { cx: 232, cy: 162, color: "var(--color-coral)",  r: 4,   delay: "0.2s" },
-  { cx: 160, cy: 198, color: "var(--color-coral)",  r: 3,   delay: "1.0s" },
-  { cx: 148, cy: 76,  color: "var(--color-amber)",  r: 3,   delay: "0.6s" },
-]
-
-function BrainPlaceholder() {
-  return (
-    <div
-      className="relative flex h-full min-h-[480px] flex-col overflow-hidden rounded-2xl border p-6 lg:min-h-[560px]"
-      style={{
-        background: "var(--color-bone)",
-        borderColor: "rgba(34,27,22,0.08)",
-        boxShadow:
-          "0 2px 24px rgba(34,27,22,0.06), inset 0 1px 0 rgba(255,255,255,0.85)",
-      }}
-    >
-      {/* Ambient glow layer */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(300px 220px at 50% 52%, rgba(232,93,79,0.07), transparent 70%), " +
-            "radial-gradient(220px 180px at 72% 28%, rgba(244,185,66,0.07), transparent 70%)",
-        }}
-      />
-
-      {/* Label */}
-      <p
-        className="relative z-10 text-[10px] tracking-[0.22em]"
-        style={{
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-          color: "var(--color-coral)",
-        }}
-      >
-        INTERACTIVE COGNITION MAP
-      </p>
-
-      {/* Brain SVG — floats gently via cuelens-drift */}
-      <div className="cuelens-drift relative z-10 mx-auto mt-4 flex flex-1 items-center">
-        <svg
-          viewBox="0 0 320 260"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="h-auto w-full max-h-64"
-          aria-hidden="true"
-        >
-          {/*
-            Both hemisphere paths close back to (160,40) via a straight line,
-            which lands exactly on the midline — creating proper closed lobe shapes.
-          */}
-
-          {/* Left hemisphere */}
-          <path
-            d="M160 40 C118 38, 70 54, 58 94 C44 134, 56 176, 90 202 C114 222, 142 228, 160 226 Z"
-            fill="rgba(255,253,248,0.75)"
-            stroke="var(--color-ink)"
-            strokeWidth="1.4"
-            strokeOpacity="0.16"
-          />
-
-          {/* Right hemisphere */}
-          <path
-            d="M160 40 C202 38, 250 54, 262 94 C276 134, 264 176, 230 202 C206 222, 178 228, 160 226 Z"
-            fill="rgba(255,253,248,0.75)"
-            stroke="var(--color-ink)"
-            strokeWidth="1.4"
-            strokeOpacity="0.16"
-          />
-
-          {/* Midline groove */}
-          <line
-            x1="160" y1="44" x2="160" y2="222"
-            stroke="var(--color-ink)"
-            strokeWidth="0.8"
-            strokeOpacity="0.1"
-            strokeDasharray="5 4"
-          />
-
-          {/* Sulci — left lobe */}
-          <path d="M96 96 C108 85, 128 89, 138 100"   stroke="var(--color-ink)" strokeWidth="1" strokeOpacity="0.13" strokeLinecap="round"/>
-          <path d="M82 132 C96 120, 118 124, 126 136"  stroke="var(--color-ink)" strokeWidth="1" strokeOpacity="0.13" strokeLinecap="round"/>
-          <path d="M84 168 C98 157, 118 161, 126 172"  stroke="var(--color-ink)" strokeWidth="1" strokeOpacity="0.13" strokeLinecap="round"/>
-
-          {/* Sulci — right lobe */}
-          <path d="M224 96 C212 85, 192 89, 182 100"   stroke="var(--color-ink)" strokeWidth="1" strokeOpacity="0.13" strokeLinecap="round"/>
-          <path d="M238 132 C224 120, 202 124, 194 136" stroke="var(--color-ink)" strokeWidth="1" strokeOpacity="0.13" strokeLinecap="round"/>
-          <path d="M236 168 C222 157, 202 161, 194 172" stroke="var(--color-ink)" strokeWidth="1" strokeOpacity="0.13" strokeLinecap="round"/>
-
-          {/* Signal connection threads */}
-          <line x1="108" y1="118" x2="212" y2="108" stroke="var(--color-coral)" strokeWidth="0.7" strokeOpacity="0.2"/>
-          <line x1="108" y1="118" x2="160" y2="198" stroke="var(--color-amber)" strokeWidth="0.7" strokeOpacity="0.2"/>
-          <line x1="212" y1="108" x2="232" y2="162" stroke="var(--color-amber)" strokeWidth="0.7" strokeOpacity="0.2"/>
-          <line x1="148" y1="76"  x2="108" y2="118" stroke="var(--color-coral)" strokeWidth="0.7" strokeOpacity="0.15"/>
-
-          {/* Signal points */}
-          {SIGNAL_POINTS.map((pt, i) => (
-            <g key={i}>
-              <circle
-                cx={pt.cx} cy={pt.cy} r={pt.r * 3.2}
-                fill={pt.color} fillOpacity="0.11"
-                className="animate-pulse"
-                style={{ animationDelay: pt.delay, animationDuration: "2.2s" }}
-              />
-              <circle
-                cx={pt.cx} cy={pt.cy} r={pt.r}
-                fill={pt.color} fillOpacity="0.88"
-                className="animate-pulse"
-                style={{ animationDelay: pt.delay, animationDuration: "2.2s" }}
-              />
-            </g>
-          ))}
-        </svg>
-      </div>
-
-      {/* Bottom actions */}
-      <div className="relative z-10 mt-6 flex flex-col gap-3">
-        <button
-          type="button"
-          className="self-start rounded-full border px-5 py-2 text-xs font-medium transition-all hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0"
-          style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
-            borderColor: "var(--color-coral)",
-            color: "var(--color-coral)",
-          }}
-        >
-          Explore the brain
-        </button>
-        <p
-          className="max-w-xs text-xs leading-relaxed"
-          style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
-            color: "rgba(34,27,22,0.42)",
-          }}
-        >
-          Hover regions to learn how perception, language, and attention shape
-          interface review.
-        </p>
-      </div>
-    </div>
-  )
-}
 
 // ─── Scanning state card ───────────────────────────────────────────────────────
 
@@ -468,8 +320,8 @@ export function Hero() {
             )}
           </div>
 
-          {/* ─── Right column: brain placeholder ─────────────────────────── */}
-          <BrainPlaceholder />
+          {/* ─── Right column: interactive brain ─────────────────────────── */}
+          <InteractiveBrain isScanning={isScanning} />
         </div>
       </div>
     </section>
