@@ -3,20 +3,17 @@
 import { useAnalysis } from "@/components/analysis-context"
 import { AnnotatedPreview } from "@/components/annotated-preview"
 import { ConflictCards } from "@/components/conflict-cards"
-import { MedicalReport } from "@/components/medical-report"
-import { ExportPanel } from "@/components/export-panel"
 
 export function AnalysisResults() {
-  const { status, mode } = useAnalysis()
+  const { status, selectedFile } = useAnalysis()
 
-  if (status !== "done") return null
+  // Show results area only once a file has been selected
+  if (!selectedFile && status === "idle") return null
 
   return (
     <div className="cuelens-reveal">
       <AnnotatedPreview />
-      <ConflictCards />
-      {mode === "Medical" && <MedicalReport />}
-      <ExportPanel />
+      {status === "done" && <ConflictCards />}
     </div>
   )
 }

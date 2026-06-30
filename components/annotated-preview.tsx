@@ -1,68 +1,212 @@
-import { Crosshair } from "lucide-react"
-import { SectionHeading } from "@/components/section-heading"
+"use client"
 
-const markers = [
-  { top: "18%", left: "22%", label: "F1" },
-  { top: "44%", left: "63%", label: "F2" },
-  { top: "72%", left: "34%", label: "F3" },
-]
+import Image from "next/image"
+import { ScanSearch } from "lucide-react"
+import { useAnalysis } from "@/components/analysis-context"
+
+// ─── Severity dot color (warm palette, no blue/purple) ────────────────────────
+
+function severityDot(severity: string) {
+  if (severity === "Critical") return "#E85D4F"
+  if (severity === "High") return "#8F2D2D"
+  if (severity === "Medium") return "#F4B942"
+  return "rgba(34,27,22,0.38)"
+}
+
+// ─── Exported component ────────────────────────────────────────────────────────
 
 export function AnnotatedPreview() {
-  return (
-    <section id="examples" className="px-4 py-16 sm:px-6">
-      <div className="mx-auto max-w-6xl">
-        <SectionHeading
-          eyebrow="Annotated preview"
-          title="See where signals overlap"
-          description="Potential conflicts are marked as heuristic flags directly on your uploaded screenshot. Every marker is a starting point for human review, not a verdict."
-        />
+  const { status, previewUrl, fileName, results } = useAnalysis()
 
-        <div className="mt-8 rounded-2xl border border-border bg-card/60 p-3 shadow-2xl shadow-primary/10 backdrop-blur-xl">
-          {/* window chrome */}
-          <div className="flex items-center gap-1.5 px-2 py-2">
-            <span className="size-3 rounded-full bg-muted" />
-            <span className="size-3 rounded-full bg-muted" />
-            <span className="size-3 rounded-full bg-muted" />
-            <span className="ml-3 h-5 flex-1 rounded-md bg-secondary/50" />
+  const isScanning = status === "scanning"
+  const isDone = status === "done"
+
+  return (
+    <section id="examples" className="px-4 pb-0 pt-12 sm:px-6">
+      <div className="mx-auto max-w-6xl">
+
+        {/* Section label */}
+        <p
+          className="text-[11px] tracking-[0.20em]"
+          style={{
+            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            color: "rgba(34,27,22,0.42)",
+          }}
+        >
+          {isScanning ? "SCANNING" : isDone ? "SIGNAL MAP" : "SCREENSHOT PREVIEW"}
+        </p>
+
+        <h2
+          className="mt-2 text-2xl tracking-tight sm:text-3xl"
+          style={{
+            fontFamily: "var(--font-kameron), serif",
+            color: "#221B16",
+          }}
+        >
+          {isScanning
+            ? "Reviewing for potential conflicts…"
+            : isDone
+            ? `${results.length} heuristic flag${results.length !== 1 ? "s" : ""} found`
+            : "Ready to scan"}
+        </h2>
+
+        {/* Screenshot card */}
+        <div
+          className="relative mt-6 overflow-hidden rounded-2xl border"
+          style={{
+            background: "#FFFDF8",
+            borderColor: "rgba(34,27,22,0.09)",
+            boxShadow: "0 4px 32px rgba(34,27,22,0.07)",
+          }}
+        >
+          {/* Fake browser chrome */}
+          <div
+            className="flex items-center gap-1.5 border-b px-4 py-3"
+            style={{ borderColor: "rgba(34,27,22,0.07)", background: "#FAF7EF" }}
+          >
+            {["#E85D4F", "#F4B942", "rgba(34,27,22,0.18)"].map((c, i) => (
+              <span
+                key={i}
+                className="size-2.5 rounded-full"
+                style={{ background: c }}
+              />
+            ))}
+            <span
+              className="ml-3 flex h-5 flex-1 max-w-xs items-center rounded px-2 text-[10px]"
+              style={{
+                background: "rgba(34,27,22,0.05)",
+                color: "rgba(34,27,22,0.35)",
+                fontFamily: "var(--font-proza-libre), sans-serif",
+              }}
+            >
+              {fileName ?? "screenshot.png"}
+            </span>
+            {isDone && (
+              <span
+                className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px]"
+                style={{
+                  background: "rgba(232,93,79,0.09)",
+                  color: "#E85D4F",
+                  fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+                  letterSpacing: "0.12em",
+                }}
+              >
+                <ScanSearch className="size-3" aria-hidden="true" />
+                {results.length} flags
+              </span>
+            )}
           </div>
 
-          <div className="relative aspect-[16/9] overflow-hidden rounded-xl border border-border bg-gradient-to-br from-secondary/40 to-background">
-            {/* faux interface skeleton */}
-            <div className="absolute inset-0 p-6">
-              <div className="h-6 w-32 rounded bg-muted/70" />
-              <div className="mt-6 grid grid-cols-3 gap-4">
-                <div className="h-24 rounded-lg bg-muted/40" />
-                <div className="h-24 rounded-lg bg-muted/40" />
-                <div className="h-24 rounded-lg bg-muted/40" />
-              </div>
-              <div className="mt-4 h-3 w-2/3 rounded bg-muted/50" />
-              <div className="mt-2 h-3 w-1/2 rounded bg-muted/40" />
-              <div className="mt-6 flex gap-3">
-                <div className="h-9 w-28 rounded-md bg-primary/30" />
-                <div className="h-9 w-28 rounded-md bg-muted/40" />
-              </div>
-            </div>
-
-            {/* flag markers */}
-            {markers.map((m) => (
+          {/* Screenshot + overlays */}
+          <div className="relative overflow-hidden" style={{ minHeight: 280 }}>
+            {previewUrl ? (
+              <Image
+                src={previewUrl}
+                alt={`Uploaded screenshot: ${fileName}`}
+                width={1200}
+                height={800}
+                className="block h-auto w-full object-contain"
+                style={{ maxHeight: 480 }}
+                unoptimized
+              />
+            ) : (
+              // Placeholder skeleton when no file yet
               <div
-                key={m.label}
-                className="absolute flex items-center gap-1.5"
-                style={{ top: m.top, left: m.left }}
+                className="flex items-center justify-center"
+                style={{ height: 280, background: "rgba(34,27,22,0.025)" }}
               >
-                <span className="flex size-7 items-center justify-center rounded-full border border-accent/60 bg-accent/20 text-[11px] font-semibold text-accent shadow-[0_0_16px] shadow-accent/40 backdrop-blur">
-                  {m.label}
-                </span>
-                <span className="hidden rounded-md border border-border bg-card/80 px-2 py-1 text-[11px] text-muted-foreground backdrop-blur sm:inline-flex">
-                  potential conflict
-                </span>
+                <p
+                  className="text-sm"
+                  style={{
+                    fontFamily: "var(--font-proza-libre), sans-serif",
+                    color: "rgba(34,27,22,0.30)",
+                  }}
+                >
+                  Upload a screenshot to begin
+                </p>
               </div>
-            ))}
+            )}
 
-            <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-border bg-card/70 px-3 py-1.5 text-xs text-muted-foreground backdrop-blur">
-              <Crosshair className="size-3.5 text-primary" aria-hidden="true" />
-              3 heuristic flags
-            </div>
+            {/* ── Amber laser sweep during scanning ── */}
+            {isScanning && previewUrl && (
+              <>
+                {/* Repeating scan line */}
+                <div
+                  aria-hidden="true"
+                  className="cuelens-scanline pointer-events-none absolute inset-x-0"
+                  style={{
+                    top: 0,
+                    height: "28%",
+                    background:
+                      "linear-gradient(180deg, transparent 0%, rgba(244,185,66,0.06) 30%, rgba(244,185,66,0.22) 50%, rgba(255,216,184,0.28) 65%, rgba(244,185,66,0.08) 80%, transparent 100%)",
+                    filter: "blur(2px)",
+                  }}
+                />
+                {/* Bright leading edge */}
+                <div
+                  aria-hidden="true"
+                  className="cuelens-scanline pointer-events-none absolute inset-x-0"
+                  style={{
+                    top: 0,
+                    height: "3px",
+                    background:
+                      "linear-gradient(90deg, transparent 0%, #F4B942 20%, #FFD8B8 50%, #F4B942 80%, transparent 100%)",
+                    boxShadow: "0 0 12px 3px rgba(244,185,66,0.45)",
+                    animationDelay: "0s",
+                  }}
+                />
+                {/* Subtle amber tint over whole image */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background: "rgba(244,185,66,0.04)",
+                  }}
+                />
+                {/* Scanning text overlay */}
+                <div
+                  className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center py-3"
+                  style={{
+                    background:
+                      "linear-gradient(to top, rgba(255,253,248,0.92) 0%, transparent 100%)",
+                  }}
+                >
+                  <p
+                    className="text-xs tracking-wide"
+                    style={{
+                      fontFamily: "var(--font-proza-libre), sans-serif",
+                      color: "rgba(34,27,22,0.55)",
+                    }}
+                  >
+                    Scanning for potential semantic-visual conflicts…
+                  </p>
+                </div>
+              </>
+            )}
+
+            {/* ── Numbered markers after scan ── */}
+            {isDone &&
+              results.map((r, i) => (
+                <div
+                  key={r.id}
+                  className="absolute"
+                  style={{ top: r.marker.top, left: r.marker.left }}
+                  aria-label={`Flag ${r.label}: ${r.title}`}
+                >
+                  <span
+                    className="flex size-7 items-center justify-center rounded-full text-[11px] font-semibold"
+                    style={{
+                      background: severityDot(r.severity),
+                      color: "#FFFDF8",
+                      boxShadow: `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
+                      fontFamily: "var(--font-proza-libre), sans-serif",
+                      animationDelay: `${i * 0.12}s`,
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                </div>
+              ))}
           </div>
         </div>
       </div>
