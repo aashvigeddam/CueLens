@@ -106,7 +106,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
 
   return (
     <div
-      className="relative flex h-full min-h-[480px] flex-col overflow-hidden rounded-2xl border lg:min-h-[560px]"
+      className="relative flex h-full min-h-[520px] flex-col overflow-hidden rounded-2xl border lg:min-h-[580px]"
       style={{
         background: exploreMode
           ? "linear-gradient(160deg, #FFFDF8 60%, rgba(255,216,184,0.18) 100%)"
@@ -153,7 +153,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
       </p>
 
       {/* 3D canvas area */}
-      <div className="relative z-10 mt-1 flex-1 px-2">
+      <div className="relative z-10 flex-1 px-2">
         {/* Only render Brain3D after WebGL probe — avoids flash of wrong fallback */}
         {webglOk === null ? (
           // Still probing: show nothing to avoid layout shift

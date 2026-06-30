@@ -7,81 +7,94 @@ import * as THREE from "three"
 
 // ─── Brain mesh ────────────────────────────────────────────────────────────────
 
-const WARM_MATERIAL = new THREE.MeshStandardMaterial({
-  color: new THREE.Color("#EFA99A"),
-  roughness: 0.62,
-  metalness: 0,
-  emissive: new THREE.Color("#000000"),
-  emissiveIntensity: 0,
-})
-
 function BrainModel({ isScanning }: { isScanning: boolean }) {
   const { scene } = useGLTF("/models/brain.glb")
-  const groupRef = useRef<THREE.Group>(null)
+  const floatRef = useRef<THREE.Group>(null)
   const scanPhase = useRef(0)
+  const centeredRef = useRef(false)
 
   useEffect(() => {
-    // Compute bounding box of the whole scene so we can center + scale it
+    if (centeredRef.current) return
+    centeredRef.current = true
+
+    // Center the scene at origin using its bounding box
     const box = new THREE.Box3().setFromObject(scene)
     const center = new THREE.Vector3()
     const size = new THREE.Vector3()
     box.getCenter(center)
     box.getSize(size)
 
-    // Shift model so its center sits at origin
+    // Shift so brain center sits at origin
     scene.position.sub(center)
 
-    // Scale so the longest axis fits inside ~1.8 units
+    // Scale so longest axis = 2.4 units (~1.5× bigger than before)
     const maxDim = Math.max(size.x, size.y, size.z)
-    const targetSize = 1.8
-    const scale = targetSize / maxDim
-    scene.scale.setScalar(scale)
+    scene.scale.setScalar(2.4 / maxDim)
 
-    // Re-material: warm pink/coral brain
+    // Re-material: warm pink/coral while PRESERVING the normal map
     scene.traverse((child) => {
-      if ((child as THREE.Mesh).isMesh) {
-        const mesh = child as THREE.Mesh
-        mesh.material = WARM_MATERIAL.clone()
-        mesh.castShadow = false
-        mesh.receiveShadow = false
-      }
+      const mesh = child as THREE.Mesh
+      if (!mesh.isMesh) return
+
+      const original = mesh.material as THREE.MeshStandardMaterial
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color("#EFA99A"),
+        roughness: 0.58,
+        metalness: 0,
+        // Preserve the normal map so surface folds stay visible
+        normalMap: original.normalMap ?? null,
+        normalScale: original.normalScale
+          ? original.normalScale.clone()
+          : new THREE.Vector2(1.4, 1.4),
+        // Preserve roughness / AO maps if present
+        roughnessMap: original.roughnessMap ?? null,
+        aoMap: original.aoMap ?? null,
+        aoMapIntensity: 1.2,
+        emissive: new THREE.Color("#000000"),
+        emissiveIntensity: 0,
+      })
+      mesh.material = mat
     })
   }, [scene])
 
   useFrame((_, delta) => {
-    if (!groupRef.current) return
+    if (!floatRef.current) return
 
-    // Gentle float
-    groupRef.current.position.y = Math.sin(Date.now() * 0.0008) * 0.07
+    // Float the outer group — doesn't interfere with scene centering
+    floatRef.current.position.y = Math.sin(Date.now() * 0.00085) * 0.09
 
-    // Slow horizontal auto-rotate
-    groupRef.current.rotation.y += delta * 0.22
+    // Slow horizontal auto-rotate on the outer group
+    floatRef.current.rotation.y += delta * 0.22
 
-    // Scanning: pulse emissive coral
+    // Scanning: coral emissive pulse
     if (isScanning) {
       scanPhase.current += delta * 1.4
       const pulse = (Math.sin(scanPhase.current) + 1) / 2
       scene.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial
-          mat.emissive.set("#E85D4F")
-          mat.emissiveIntensity = pulse * 0.22
-        }
+        const mesh = child as THREE.Mesh
+        if (!mesh.isMesh) return
+        const mat = mesh.material as THREE.MeshStandardMaterial
+        mat.emissive.set("#E85D4F")
+        mat.emissiveIntensity = pulse * 0.22
       })
-    } else {
-      if (scanPhase.current !== 0) {
-        scanPhase.current = 0
-        scene.traverse((child) => {
-          if ((child as THREE.Mesh).isMesh) {
-            const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial
-            mat.emissiveIntensity = 0
-          }
-        })
-      }
+    } else if (scanPhase.current !== 0) {
+      scanPhase.current = 0
+      scene.traverse((child) => {
+        const mesh = child as THREE.Mesh
+        if (!mesh.isMesh) return
+        const mat = mesh.material as THREE.MeshStandardMaterial
+        mat.emissiveIntensity = 0
+      })
     }
   })
 
-  return <primitive ref={groupRef} object={scene} />
+  return (
+    // Outer group handles float + rotation; inner primitive is centered at origin
+    <group ref={floatRef}>
+      <primitive object={scene} />
+    </group>
+  )
 }
 
 // ─── Exported canvas component ─────────────────────────────────────────────────
@@ -98,40 +111,53 @@ export function Brain3D({ isScanning = false, exploreMode = false }: Brain3DProp
       role="img"
       style={{
         width: "100%",
-        height: exploreMode ? 380 : 330,
+        height: exploreMode ? 400 : 360,
         transition: "height 0.4s ease",
         cursor: "grab",
       }}
     >
       <Canvas
-        camera={{ position: [0, 0.1, 2.6], fov: 46 }}
+        // Move camera back slightly and tilt down a touch to frame the brain centrally
+        camera={{ position: [0, 0.15, 2.4], fov: 48 }}
         gl={{ antialias: true, alpha: true }}
         style={{ background: "transparent" }}
       >
-        {/* Soft warm ambient */}
-        <ambientLight intensity={1.4} color="#FFF4EC" />
+        {/*
+          Lighting strategy: keep ambient low so the normal map creates
+          visible shading contrast. Strong directional key from upper-left
+          + angled fill lights to carve out the sulci/gyri detail.
+        */}
+        <ambientLight intensity={0.55} color="#FFF4EC" />
 
-        {/* Key light — warm cream, upper left front */}
+        {/* Key light — warm cream, raking from upper-left at ~45° */}
         <directionalLight
-          position={[-2, 2.5, 2.5]}
-          intensity={2.2}
-          color="#FFE4CC"
+          position={[-2.2, 2.8, 1.8]}
+          intensity={2.8}
+          color="#FFE0C0"
         />
 
-        {/* Fill light — soft amber from right */}
-        <pointLight position={[2.5, 0.5, 1.5]} intensity={1.1} color="#F4B942" />
+        {/* Secondary key from right — slightly warm white */}
+        <directionalLight
+          position={[2.0, 1.5, 1.5]}
+          intensity={1.0}
+          color="#FFF0E0"
+        />
 
-        {/* Coral rim from behind-below */}
-        <pointLight position={[0, -0.8, -2]} intensity={0.6} color="#E85D4F" />
+        {/* Amber fill from lower-right */}
+        <pointLight position={[2.5, -0.5, 1.0]} intensity={0.9} color="#F4B942" />
 
-        {/* Top highlight — bone white */}
-        <pointLight position={[0, 3, 0.5]} intensity={0.5} color="#FFF8F0" />
+        {/* Coral rim from behind — accentuates silhouette */}
+        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#E85D4F" />
+
+        {/* Soft top highlight */}
+        <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />
 
         <Suspense fallback={null}>
           <BrainModel isScanning={isScanning} />
         </Suspense>
 
         <OrbitControls
+          target={[0, 0, 0]}
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 5}
