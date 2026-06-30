@@ -8,8 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import type { AnalysisResult, Mode } from "@/lib/analysis/types"
-import { getMockPayload } from "@/lib/analysis/mock-results"
+import type { AnalysisResult, AnalysisPayload, Mode } from "@/lib/analysis/types"
 
 export type { Mode } from "@/lib/analysis/types"
 export type AnalysisStatus = "idle" | "scanning" | "done"
@@ -53,18 +52,53 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     setDisclaimer(null)
   }, [])
 
-  const runScan = useCallback(() => {
+  const runScan = useCallback(async () => {
     if (!selectedFile) return
     if (timerRef.current) clearTimeout(timerRef.current)
     setStatus("scanning")
     setResults([])
     setDisclaimer(null)
-    timerRef.current = setTimeout(() => {
-      const payload = getMockPayload(mode)
+
+    const MIN_MS = 2000
+    const start = Date.now()
+
+    try {
+      const body = new FormData()
+      body.append("file", selectedFile)
+      body.append("mode", mode)
+
+      const res = await fetch("/api/analyze", { method: "POST", body })
+
+      // Enforce minimum scan duration so the amber animation always plays.
+      const elapsed = Date.now() - start
+      if (elapsed < MIN_MS) {
+        await new Promise<void>((r) => {
+          timerRef.current = setTimeout(r, MIN_MS - elapsed)
+        })
+      }
+
+      const data = await res.json().catch(() => null)
+
+      if (!res.ok) {
+        console.error("[runScan]", data?.error ?? "Unknown error.")
+        setStatus("idle")
+        return
+      }
+
+      const payload = data as AnalysisPayload
       setResults(payload.results)
       setDisclaimer(payload.disclaimer)
       setStatus("done")
-    }, 2000)
+    } catch (err) {
+      console.error("[runScan]", err)
+      const elapsed = Date.now() - start
+      if (elapsed < MIN_MS) {
+        await new Promise<void>((r) => {
+          timerRef.current = setTimeout(r, MIN_MS - elapsed)
+        })
+      }
+      setStatus("idle")
+    }
   }, [selectedFile, mode])
 
   const reset = useCallback(() => {
