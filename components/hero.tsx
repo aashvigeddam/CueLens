@@ -85,7 +85,7 @@ function ScanningCard({ mode }: { mode: Mode }) {
 // ─── Hero ──────────────────────────────────────────────────────────────────────
 
 export function Hero() {
-  const { mode, setMode, status, fileName, selectFile, runScan } = useAnalysis()
+  const { mode, setMode, status, fileName, selectFile, runScan, error } = useAnalysis()
   const inputRef = useRef<HTMLInputElement>(null)
   const isScanning = status === "scanning"
 
@@ -293,6 +293,32 @@ export function Hero() {
                   Run {MODE_LABELS[mode]} Scan
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </button>
+
+                {/* Inline error message */}
+                {error && (
+                  <div
+                    className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2.5"
+                    style={{ background: "rgba(232,93,79,0.07)", border: "1px solid rgba(232,93,79,0.18)" }}
+                    role="alert"
+                  >
+                    <span
+                      className="mt-0.5 size-3.5 shrink-0 select-none"
+                      aria-hidden="true"
+                      style={{ color: "var(--color-coral)" }}
+                    >
+                      ✕
+                    </span>
+                    <p
+                      className="text-xs leading-relaxed"
+                      style={{
+                        fontFamily: "var(--font-proza-libre), sans-serif",
+                        color: "rgba(34,27,22,0.72)",
+                      }}
+                    >
+                      {error}
+                    </p>
+                  </div>
+                )}
 
                 {/* Medical disclaimer — subtle warm style */}
                 {mode === "medical" && (

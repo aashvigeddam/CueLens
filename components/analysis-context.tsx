@@ -13,6 +13,21 @@ import type { AnalysisResult, AnalysisPayload, Mode } from "@/lib/analysis/types
 export type { Mode } from "@/lib/analysis/types"
 export type AnalysisStatus = "idle" | "scanning" | "done"
 
+// ─── User-facing error messages ───────────────────────────────────────────────
+
+function toUserMessage(status: number | null, serverMessage: string | null): string {
+  if (status === 400 && serverMessage?.toLowerCase().includes("too large")) {
+    return "This image is too large. Upload a PNG, JPG, or WebP under 5 MB."
+  }
+  if (status === 400 && serverMessage?.toLowerCase().includes("unsupported file type")) {
+    return "Unsupported file type. Upload a PNG, JPG, or WebP screenshot."
+  }
+  if (status !== null && status >= 400 && status < 500 && serverMessage) {
+    return serverMessage
+  }
+  return "Analysis could not be completed. Please try again."
+}
+
 type AnalysisContextValue = {
   mode: Mode
   setMode: (mode: Mode) => void
@@ -24,6 +39,8 @@ type AnalysisContextValue = {
   results: AnalysisResult[]
   /** Mode-level disclaimer; null for General, non-null for Finance & Medical. */
   disclaimer: string | null
+  /** User-facing error message; null when no error. */
+  error: string | null
   runScan: () => void
   reset: () => void
 }
@@ -37,6 +54,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [results, setResults] = useState<AnalysisResult[]>([])
   const [disclaimer, setDisclaimer] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const previewRef = useRef<string | null>(null)
 
@@ -50,6 +68,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     setStatus("idle")
     setResults([])
     setDisclaimer(null)
+    setError(null)
   }, [])
 
   const runScan = useCallback(async () => {
@@ -58,6 +77,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     setStatus("scanning")
     setResults([])
     setDisclaimer(null)
+    setError(null)
 
     const MIN_MS = 2000
     const start = Date.now()
@@ -80,7 +100,9 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       const data = await res.json().catch(() => null)
 
       if (!res.ok) {
-        console.error("[runScan]", data?.error ?? "Unknown error.")
+        const serverMsg = typeof data?.error === "string" ? data.error : null
+        console.error("[runScan]", serverMsg ?? `HTTP ${res.status}`)
+        setError(toUserMessage(res.status, serverMsg))
         setStatus("idle")
         return
       }
@@ -97,6 +119,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
           timerRef.current = setTimeout(r, MIN_MS - elapsed)
         })
       }
+      setError("Analysis could not be completed. Please try again.")
       setStatus("idle")
     }
   }, [selectedFile, mode])
@@ -106,6 +129,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
     setStatus("idle")
     setResults([])
     setDisclaimer(null)
+    setError(null)
   }, [])
 
   const handleSetMode = useCallback(
@@ -132,6 +156,7 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
         selectFile,
         results,
         disclaimer,
+        error,
         runScan,
         reset,
       }}
