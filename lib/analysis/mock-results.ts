@@ -9,9 +9,9 @@ import { financePayload } from "@/lib/analysis/modes/finance"
 import { medicalPayload } from "@/lib/analysis/modes/medical"
 
 const payloads: Record<Mode, AnalysisPayload> = {
-  General: generalPayload,
-  Finance: financePayload,
-  Medical: medicalPayload,
+  general: generalPayload,
+  finance: financePayload,
+  medical: medicalPayload,
 }
 
 export function getMockPayload(mode: Mode): AnalysisPayload {

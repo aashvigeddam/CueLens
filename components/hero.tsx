@@ -4,10 +4,11 @@ import { useRef } from "react"
 import { Upload, ScanSearch, ArrowRight, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
+import { MODE_LABELS } from "@/lib/analysis/types"
 import { CognitiveShaderBackground } from "@/components/cognitive-shader-background"
 import { InteractiveBrain } from "@/components/interactive-brain"
 
-const modes: Mode[] = ["General", "Finance", "Medical"]
+const modes: Mode[] = ["general", "finance", "medical"]
 
 // ─── Scanning state card ───────────────────────────────────────────────────────
 
@@ -45,7 +46,7 @@ function ScanningCard({ mode }: { mode: Mode }) {
             color: "var(--color-ink)",
           }}
         >
-          Analyzing {mode.toLowerCase()} interface…
+          Analyzing {MODE_LABELS[mode].toLowerCase()} interface…
         </span>
       </div>
 
@@ -259,7 +260,7 @@ export function Hero() {
                             }),
                       }}
                     >
-                      {m}
+                      {MODE_LABELS[m]}
                     </button>
                   ))}
                 </div>
@@ -289,12 +290,12 @@ export function Hero() {
                         }),
                   }}
                 >
-                  Run {mode} Scan
+                  Run {MODE_LABELS[mode]} Scan
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </button>
 
                 {/* Medical disclaimer — subtle warm style */}
-                {mode === "Medical" && (
+                {mode === "medical" && (
                   <div
                     className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2.5"
                     style={{ background: "rgba(143,45,45,0.06)" }}

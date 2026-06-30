@@ -76,7 +76,7 @@ const results: AnalysisResult[] = [
 ]
 
 export const financePayload: AnalysisPayload = {
-  mode: "Finance",
+  mode: "finance",
   disclaimer:
     "This mode identifies potential cognitive conflicts in financial interface design. It does not constitute financial advice, evaluate the suitability of any product or investment, or make recommendations about financial decisions. All flags require review by a qualified human reviewer.",
   results,

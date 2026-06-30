@@ -2,7 +2,14 @@
 // This is the contract between backend (future) and UI. The UI renders any
 // AnalysisResult[] regardless of which mode produced it.
 
-export type Mode = "General" | "Finance" | "Medical"
+export type Mode = "general" | "finance" | "medical"
+
+/** Human-readable label for display only — do not use as a key. */
+export const MODE_LABELS: Record<Mode, string> = {
+  general: "General",
+  finance: "Finance",
+  medical: "Medical",
+}
 
 export type Severity = "Critical" | "High" | "Medium" | "Low"
 

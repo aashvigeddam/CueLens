@@ -75,7 +75,7 @@ const results: AnalysisResult[] = [
 ]
 
 export const generalPayload: AnalysisPayload = {
-  mode: "General",
+  mode: "general",
   disclaimer: null,
   results,
 }

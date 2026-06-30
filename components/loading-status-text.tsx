@@ -12,9 +12,9 @@ const baseStatuses = [
 ]
 
 const modeStatus: Record<Mode, string> = {
-  General: "Reviewing general interface signal conflicts…",
-  Finance: "Reviewing high-friction financial action cues…",
-  Medical: "Preparing draft use-error review entries…",
+  general: "Reviewing general interface signal conflicts…",
+  finance: "Reviewing high-friction financial action cues…",
+  medical: "Preparing draft use-error review entries…",
 }
 
 export function LoadingStatusText({ mode }: { mode: Mode }) {

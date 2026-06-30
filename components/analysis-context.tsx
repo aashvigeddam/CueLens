@@ -31,7 +31,7 @@ type AnalysisContextValue = {
 const AnalysisContext = createContext<AnalysisContextValue | null>(null)
 
 export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<Mode>("General")
+  const [mode, setMode] = useState<Mode>("general")
   const [status, setStatus] = useState<AnalysisStatus>("idle")
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)

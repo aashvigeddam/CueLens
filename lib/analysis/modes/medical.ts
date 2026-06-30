@@ -78,7 +78,7 @@ const results: AnalysisResult[] = [
 ]
 
 export const medicalPayload: AnalysisPayload = {
-  mode: "Medical",
+  mode: "medical",
   disclaimer:
     "This mode formats potential conflicts as draft use-error review entries for evaluation by a qualified human factors reviewer. It is not a regulatory submission tool, does not establish FDA or IEC 62366 compliance, and does not constitute medical advice, diagnosis, or treatment recommendation. All entries require expert human review before any design decision is made.",
   results,

@@ -9,7 +9,7 @@ const ALLOWED_MIME = new Set([
   "image/webp",
 ])
 
-const VALID_MODES = new Set<string>(["General", "Finance", "Medical"])
+const VALID_MODES = new Set<string>(["general", "finance", "medical"])
 
 export async function POST(req: NextRequest) {
   let formData: FormData
@@ -33,13 +33,14 @@ export async function POST(req: NextRequest) {
 
   // ── Validate mode ────────────────────────────────────────────────────────────
   const rawMode = formData.get("mode")
-  if (typeof rawMode !== "string" || !VALID_MODES.has(rawMode)) {
+  const normalizedMode = typeof rawMode === "string" ? rawMode.toLowerCase() : ""
+  if (!VALID_MODES.has(normalizedMode)) {
     return NextResponse.json(
-      { error: `Invalid mode: "${rawMode}". Accepted: General, Finance, Medical.` },
+      { error: `Invalid mode: "${rawMode}". Accepted: general, finance, medical.` },
       { status: 400 },
     )
   }
-  const mode = rawMode as Mode
+  const mode = normalizedMode as Mode
 
   // ── Return mock payload ──────────────────────────────────────────────────────
   try {
