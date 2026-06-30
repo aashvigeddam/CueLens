@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect } from "react"
 import Image from "next/image"
 import dynamic from "next/dynamic"
 
@@ -37,8 +37,54 @@ function Brain2DFallback() {
 
 const SCALE_MIN = 0.35
 const SCALE_MAX = 0.85
-const SCALE_DEFAULT = 0.57
-const SCALE_STEP = 0.018
+const SCALE_DEFAULT = 0.48
+
+// ─── Compact slider ────────────────────────────────────────────────────────────
+
+function SizeSlider({
+  value,
+  onChange,
+}: {
+  value: number
+  onChange: (v: number) => void
+}) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 7,
+      }}
+    >
+      <span
+        style={{
+          fontSize: 9,
+          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          color: "rgba(34,27,22,0.38)",
+          letterSpacing: "0.1em",
+          userSelect: "none",
+        }}
+      >
+        SIZE
+      </span>
+      <input
+        type="range"
+        min={SCALE_MIN}
+        max={SCALE_MAX}
+        step={0.01}
+        value={value}
+        aria-label="Brain size"
+        onChange={(e) => onChange(parseFloat(e.target.value))}
+        style={{
+          width: 80,
+          accentColor: "#E85D4F",
+          cursor: "pointer",
+          height: 3,
+        }}
+      />
+    </div>
+  )
+}
 
 // ─── Main component ────────────────────────────────────────────────────────────
 
@@ -59,14 +105,6 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
     } catch {
       setWebglOk(false)
     }
-  }, [])
-
-  const handleWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    setBrainScale((prev) => {
-      const delta = e.deltaY > 0 ? -SCALE_STEP : SCALE_STEP
-      return Math.min(SCALE_MAX, Math.max(SCALE_MIN, prev + delta))
-    })
   }, [])
 
   return (
@@ -106,23 +144,25 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         />
       )}
 
-      {/* Label */}
-      <p
-        className="relative z-10 p-5 pb-0 text-[10px] tracking-[0.22em]"
-        style={{
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-          color: "var(--color-coral)",
-        }}
-      >
-        INTERACTIVE COGNITION MAP
-      </p>
+      {/* Label row: label left, slider right */}
+      <div className="relative z-10 flex items-center justify-between p-5 pb-0">
+        <p
+          className="text-[10px] tracking-[0.22em]"
+          style={{
+            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            color: "var(--color-coral)",
+          }}
+        >
+          INTERACTIVE COGNITION MAP
+        </p>
 
-      {/* 3D canvas area — wheel zoom handled here */}
-      <div
-        className="relative z-10 flex-1 px-2"
-        onWheel={webglOk ? handleWheel : undefined}
-        style={{ touchAction: "none" }}
-      >
+        {webglOk && (
+          <SizeSlider value={brainScale} onChange={setBrainScale} />
+        )}
+      </div>
+
+      {/* 3D canvas — no wheel handler */}
+      <div className="relative z-10 flex-1 px-2">
         {webglOk === null ? (
           <div style={{ height: exploreMode ? 340 : 300 }} />
         ) : webglOk ? (
@@ -135,16 +175,16 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           <Brain2DFallback />
         )}
 
-        {/* Subtle hint */}
+        {/* Subtle drag hint */}
         {webglOk && (
           <p
             className="pointer-events-none absolute bottom-2 left-0 right-0 text-center text-[10px] tracking-[0.12em]"
             style={{
               fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-              color: "rgba(34,27,22,0.28)",
+              color: "rgba(34,27,22,0.25)",
             }}
           >
-            Scroll to zoom · Drag to rotate
+            Drag to rotate
           </p>
         )}
       </div>

@@ -1,23 +1,19 @@
 "use client"
 
 import { Suspense, useRef, useEffect } from "react"
-import { Canvas, useFrame, useThree } from "@react-three/fiber"
+import { Canvas, useFrame } from "@react-three/fiber"
 import { useGLTF, OrbitControls } from "@react-three/drei"
 import * as THREE from "three"
 
-// ─── Camera sync — moves camera Z reactively when brainScale changes ──────────
-
-function CameraSync({ z }: { z: number }) {
-  const { camera } = useThree()
-  useEffect(() => {
-    camera.position.z = z
-  }, [camera, z])
-  return null
-}
-
 // ─── Brain mesh ────────────────────────────────────────────────────────────────
 
-function BrainModel({ isScanning }: { isScanning: boolean }) {
+function BrainModel({
+  isScanning,
+  visualScale,
+}: {
+  isScanning: boolean
+  visualScale: number
+}) {
   const { scene } = useGLTF("/models/brain.glb")
   const floatRef = useRef<THREE.Group>(null)
   const scanPhase = useRef(0)
@@ -27,20 +23,19 @@ function BrainModel({ isScanning }: { isScanning: boolean }) {
     if (centeredRef.current) return
     centeredRef.current = true
 
+    // Center model at origin
     const box = new THREE.Box3().setFromObject(scene)
     const center = new THREE.Vector3()
     const size = new THREE.Vector3()
     box.getCenter(center)
     box.getSize(size)
-
-    // Center model at origin
     scene.position.sub(center)
 
-    // Scale so longest axis = 2.4 units
+    // Normalize to 1.0 on longest axis — scale is applied by the group instead
     const maxDim = Math.max(size.x, size.y, size.z)
-    scene.scale.setScalar(2.4 / maxDim)
+    scene.scale.setScalar(1.0 / maxDim)
 
-    // Re-material: warm pink/coral, PRESERVING the normal map for surface detail
+    // Re-material: warm pink/coral, preserving the GLB normal map
     scene.traverse((child) => {
       const mesh = child as THREE.Mesh
       if (!mesh.isMesh) return
@@ -65,10 +60,13 @@ function BrainModel({ isScanning }: { isScanning: boolean }) {
   useFrame((_, delta) => {
     if (!floatRef.current) return
 
-    // Float: gentle vertical sine, offset downward so brain sits lower in canvas
-    floatRef.current.position.y = -0.22 + Math.sin(Date.now() * 0.00085) * 0.09
+    // Apply visual scale to outer group — this is how the slider changes size
+    floatRef.current.scale.setScalar(visualScale)
 
-    // Slow auto-rotate
+    // Float: sine offset + downward shift so brain sits in lower half of canvas
+    floatRef.current.position.y = -0.55 + Math.sin(Date.now() * 0.00085) * 0.06
+
+    // Auto-rotate
     floatRef.current.rotation.y += delta * 0.22
 
     // Scanning: coral emissive pulse
@@ -103,21 +101,22 @@ function BrainModel({ isScanning }: { isScanning: boolean }) {
 interface Brain3DProps {
   isScanning?: boolean
   exploreMode?: boolean
-  brainScale?: number  // 0.35–0.85 → maps to camera Z distance
+  // 0.35–0.85 slider value; mapped to direct group scale
+  brainScale?: number
 }
 
 export function Brain3D({
   isScanning = false,
   exploreMode = false,
-  brainScale = 0.57,
+  brainScale = 0.48,
 }: Brain3DProps) {
-  // Larger brainScale = camera closer = brain appears bigger
-  // 0.35 → Z 3.6,  0.85 → Z 1.6,  default 0.57 → ~Z 2.46
-  const cameraZ = 3.6 - brainScale * (3.6 - 1.6)
+  // Map slider range 0.35–0.85 to a strong visual group scale range 0.7–1.7
+  // This is a direct 2.4× spread so min vs max is obviously different
+  const visualScale = 0.7 + ((brainScale - 0.35) / (0.85 - 0.35)) * (1.7 - 0.7)
 
   return (
     <div
-      aria-label="3D brain model — scroll to zoom, drag to rotate"
+      aria-label="3D brain model — drag to rotate"
       role="img"
       style={{
         width: "100%",
@@ -126,15 +125,16 @@ export function Brain3D({
         cursor: "grab",
       }}
     >
+      {/* Camera is FIXED — zoom is achieved by scaling the model group, not moving camera */}
       <Canvas
-        camera={{ position: [0, 0.15, cameraZ], fov: 48 }}
+        camera={{ position: [0, 0.1, 3.0], fov: 46 }}
         gl={{ antialias: true, alpha: true }}
         style={{ background: "transparent" }}
       >
-        {/* Low ambient so the normal map stays contrasty */}
+        {/* Low ambient to keep normal-map contrast sharp */}
         <ambientLight intensity={0.55} color="#FFF4EC" />
 
-        {/* Key light — warm cream, raking from upper-left */}
+        {/* Key light — warm cream, raking angle from upper-left */}
         <directionalLight position={[-2.2, 2.8, 1.8]} intensity={2.8} color="#FFE0C0" />
 
         {/* Secondary key from right */}
@@ -149,14 +149,13 @@ export function Brain3D({
         {/* Soft top highlight */}
         <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />
 
-        <CameraSync z={cameraZ} />
-
         <Suspense fallback={null}>
-          <BrainModel isScanning={isScanning} />
+          <BrainModel isScanning={isScanning} visualScale={visualScale} />
         </Suspense>
 
+        {/* Target matches the y=-0.55 center so drag-orbit pivots around the brain */}
         <OrbitControls
-          target={[0, -0.22, 0]}
+          target={[0, -0.55, 0]}
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 5}
