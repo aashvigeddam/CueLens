@@ -37,7 +37,8 @@ export function AnnotatedPreview() {
         </p>
 
         <h2
-          className="mt-2 text-2xl tracking-tight sm:text-3xl"
+          key={status}
+          className="cuelens-status-in mt-2 text-2xl tracking-tight sm:text-3xl"
           style={{
             fontFamily: "var(--font-kameron), serif",
             color: "#221B16",
@@ -189,8 +190,8 @@ export function AnnotatedPreview() {
               results.map((r, i) => (
                 <div
                   key={r.id}
-                  className="absolute"
-                  style={{ top: r.marker.top, left: r.marker.left }}
+                  className="absolute cuelens-fade-in"
+                  style={{ top: r.marker.top, left: r.marker.left, animationDelay: `${i * 80}ms` }}
                   aria-label={`Flag ${r.label}: ${r.title}`}
                 >
                   <span
@@ -200,7 +201,6 @@ export function AnnotatedPreview() {
                       color: "#FFFDF8",
                       boxShadow: `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
                       fontFamily: "var(--font-proza-libre), sans-serif",
-                      animationDelay: `${i * 0.12}s`,
                     }}
                   >
                     {i + 1}

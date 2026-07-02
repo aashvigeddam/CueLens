@@ -184,7 +184,9 @@ export function ConflictCards() {
         {/* Cards grid */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {results.map((r, i) => (
-            <ConflictCard key={r.id} conflict={r} index={i} />
+            <div key={r.id} className="cuelens-card-in" style={{ animationDelay: `${i * 70}ms` }}>
+              <ConflictCard conflict={r} index={i} />
+            </div>
           ))}
         </div>
 
