@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { getLenis } from "@/components/ui/lenis-provider";
+import { useLenis } from "lenis/react";
 
 type SmoothHashLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
   href: `#${string}`;
@@ -16,6 +16,8 @@ export function SmoothHashLink({
   onClick,
   ...props
 }: SmoothHashLinkProps) {
+  const lenis = useLenis();
+
   function handleClick(event: React.MouseEvent<HTMLAnchorElement>) {
     onClick?.(event);
 
@@ -41,13 +43,12 @@ export function SmoothHashLink({
 
     window.history.pushState(null, "", href);
 
-    const lenis = getLenis();
     if (lenis) {
       lenis.scrollTo(target === document.body ? 0 : target, { offset: -offset });
       return;
     }
 
-    // Fallback when Lenis hasn't mounted yet
+    // Fallback if Lenis is not available
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
