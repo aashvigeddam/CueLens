@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, Kameron, Proza_Libre, Alegreya_Sans_SC } from 'next/font/google'
+import { LenisProvider } from '@/components/ui/lenis-provider'
 import './globals.css'
 
 const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
@@ -64,7 +65,9 @@ export default function RootLayout({
       className={`dark bg-background ${geistSans.variable} ${geistMono.variable} ${kameron.variable} ${prozaLibre.variable} ${alegreyaSansSC.variable}`}
     >
       <body className="font-sans antialiased">
-        {children}
+        <LenisProvider>
+          {children}
+        </LenisProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
