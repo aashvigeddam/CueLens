@@ -1,6 +1,7 @@
 "use client"
 
 import { ScanEye } from "lucide-react"
+import { SmoothHashLink } from "@/components/ui/smooth-hash-link"
 
 const navLinks = [
   { label: "Review Modes", href: "#review-modes" },
@@ -22,7 +23,7 @@ export function SiteHeader() {
       >
 
         {/* Logo */}
-        <a
+        <SmoothHashLink
           href="#"
           className="flex items-center gap-2.5"
           style={{ textDecoration: "none" }}
@@ -53,14 +54,14 @@ export function SiteHeader() {
           >
             CueLens
           </span>
-        </a>
+        </SmoothHashLink>
 
         {/* Nav links */}
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {navLinks.map((link) => (
-            <a
+            <SmoothHashLink
               key={link.label}
-              href={link.href}
+              href={link.href as `#${string}`}
               className="rounded-md px-3 py-2 text-sm"
               style={{
                 fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
@@ -76,12 +77,12 @@ export function SiteHeader() {
               }}
             >
               {link.label}
-            </a>
+            </SmoothHashLink>
           ))}
         </nav>
 
         {/* Run Audit CTA */}
-        <a
+        <SmoothHashLink
           href="#run"
           className="inline-flex h-9 items-center justify-center rounded-full px-5 text-sm font-medium"
           style={{
@@ -104,7 +105,7 @@ export function SiteHeader() {
           }}
         >
           Run Audit
-        </a>
+        </SmoothHashLink>
       </div>
     </header>
   )
