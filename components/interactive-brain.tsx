@@ -128,32 +128,55 @@ function RegionPoint({
       onClick={onSelect}
       aria-label={`Learn about ${region.name}`}
       aria-pressed={selected}
-      className="group pointer-events-auto absolute flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="group"
       style={{
+        position: "absolute",
         left: `${region.position.x}%`,
         top: `${region.position.y}%`,
         transform: "translate(-50%, -50%)",
-        width: 24,
-        height: 24,
+        width: 28,
+        height: 28,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
         background: "transparent",
         border: "none",
         padding: 0,
+        margin: 0,
         cursor: "pointer",
-        outlineColor: "var(--color-coral)",
+        pointerEvents: "auto",
+        zIndex: 25,
+        opacity: 1,
+        outlineColor: "#E85D4F",
       }}
     >
-      {/* Glowing dot — brightness lift on hover, not a color change */}
+      {/* Outer translucent ring — always visible, no animation dependency */}
       <span
         aria-hidden="true"
-        className="cuelens-point-pulse block rounded-full transition-all duration-200 group-hover:scale-125 group-hover:brightness-110 group-focus-visible:scale-125 group-focus-visible:brightness-110"
         style={{
-          width: selected ? 12 : 9,
-          height: selected ? 12 : 9,
-          background: selected ? "var(--color-coral)" : "var(--color-amber)",
-          border: "2px solid rgba(255,253,248,0.9)",
-          boxShadow: selected
-            ? "0 0 8px 2px rgba(232,93,79,0.4)"
-            : "0 0 6px 1px rgba(244,185,66,0.35)",
+          position: "absolute",
+          inset: 0,
+          borderRadius: "9999px",
+          border: selected
+            ? "2px solid rgba(143,45,45,0.55)"
+            : "2px solid rgba(244,185,66,0.5)",
+          background: selected
+            ? "rgba(232,93,79,0.14)"
+            : "rgba(244,185,66,0.14)",
+        }}
+      />
+      {/* Inner solid dot — visible warm fill, no animation dependency */}
+      <span
+        aria-hidden="true"
+        className="cuelens-point-pulse transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125"
+        style={{
+          display: "block",
+          width: 14,
+          height: 14,
+          borderRadius: "9999px",
+          background: selected ? "#E85D4F" : "#F4B942",
+          border: "2px solid #FFFDF8",
+          opacity: 1,
         }}
       />
 
@@ -362,9 +385,14 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         {/* Region hit zones — HTML overlay layer, only in explore mode */}
         {exploreMode && (
           <div
-            className="pointer-events-none absolute inset-0 z-20"
             aria-label="Brain region map"
             role="group"
+            style={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 20,
+              pointerEvents: "none",
+            }}
           >
             {BRAIN_REGIONS.map((region) => (
               <RegionPoint
