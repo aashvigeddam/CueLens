@@ -175,6 +175,20 @@
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /* Offset scroll targets so the sticky header (h-16 = 64px) doesn't obscure them */
+  #run,
+  #review-modes,
+  #examples {
+    scroll-margin-top: 80px;
   }
 }
 
