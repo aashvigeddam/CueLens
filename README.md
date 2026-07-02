@@ -24,6 +24,42 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
+## Deployment
+
+**Deploy on Vercel** (recommended — required for AI analysis).
+
+This app uses a server-side API route (`/api/analyze`) that calls the Anthropic API. It cannot be deployed as a static site (e.g. GitHub Pages) because that would disable the API route and AI analysis.
+
+### Vercel settings
+
+| Setting | Value |
+|---|---|
+| Framework preset | Next.js |
+| Install command | `npm install` |
+| Build command | `npm run build` |
+| Output directory | *(leave blank — Next.js default)* |
+
+### Required environment variable
+
+Add this in Vercel → Project → Settings → Environment Variables:
+
+```
+ANTHROPIC_API_KEY=sk-ant-...
+```
+
+Without this key the app automatically falls back to mock analysis results — it will not crash, but real AI analysis will not run.
+
+### Local development
+
+Copy `.env.example` to `.env.local` and fill in your key:
+
+```bash
+cp .env.example .env.local
+# edit .env.local and set ANTHROPIC_API_KEY
+npm install
+npm run dev
+```
+
 ## Learn More
 
 To learn more, take a look at the following resources:
