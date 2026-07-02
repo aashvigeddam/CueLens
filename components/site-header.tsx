@@ -1,11 +1,11 @@
 "use client"
 
 import { ScanEye } from "lucide-react"
-import { SmoothHashLink } from "@/components/ui/smooth-hash-link"
+import { SectionScrollLink } from "@/components/ui/section-scroll-link"
 
 const navLinks = [
-  { label: "Review Modes", href: "#review-modes" },
-  { label: "Examples",     href: "#examples"      },
+  { label: "Review Modes", targetId: "review-modes" },
+  { label: "Examples",     targetId: "examples"     },
 ]
 
 export function SiteHeader() {
@@ -22,11 +22,11 @@ export function SiteHeader() {
         className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12"
       >
 
-        {/* Logo */}
-        <SmoothHashLink
-          href="#"
+        {/* Logo — scrolls to top */}
+        <SectionScrollLink
+          ariaLabel="CueLens — scroll to top"
           className="flex items-center gap-2.5"
-          style={{ textDecoration: "none" }}
+          style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = "0.8" }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1" }}
         >
@@ -54,19 +54,21 @@ export function SiteHeader() {
           >
             CueLens
           </span>
-        </SmoothHashLink>
+        </SectionScrollLink>
 
         {/* Nav links */}
         <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
           {navLinks.map((link) => (
-            <SmoothHashLink
+            <SectionScrollLink
               key={link.label}
-              href={link.href as `#${string}`}
+              targetId={link.targetId}
               className="rounded-md px-3 py-2 text-sm"
               style={{
                 fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
                 color: "rgba(34,27,22,0.52)",
-                textDecoration: "none",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
                 transition: "color 0.15s ease",
               }}
               onMouseEnter={(e) => {
@@ -77,20 +79,21 @@ export function SiteHeader() {
               }}
             >
               {link.label}
-            </SmoothHashLink>
+            </SectionScrollLink>
           ))}
         </nav>
 
         {/* Run Audit CTA */}
-        <SmoothHashLink
-          href="#run"
+        <SectionScrollLink
+          targetId="run"
           className="inline-flex h-9 items-center justify-center rounded-full px-5 text-sm font-medium"
           style={{
             fontFamily: "var(--font-proza-libre), sans-serif",
             background: "#E85D4F",
             color: "#FFFDF8",
+            border: "none",
+            cursor: "pointer",
             boxShadow: "0 2px 12px rgba(232,93,79,0.28)",
-            textDecoration: "none",
             transition: "transform 0.15s ease, box-shadow 0.15s ease",
           }}
           onMouseEnter={(e) => {
@@ -105,7 +108,7 @@ export function SiteHeader() {
           }}
         >
           Run Audit
-        </SmoothHashLink>
+        </SectionScrollLink>
       </div>
     </header>
   )
