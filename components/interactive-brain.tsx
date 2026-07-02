@@ -52,7 +52,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Executive control, decision-making, and resolving competing inputs.",
     productText:
       "This is where UI conflicts land. When color says “safe” but label says “warning,” the prefrontal cortex burns cycles arbitrating. Our auditor catches those conflicts before your users pay the cognitive tax.",
-    position: { x: 64, y: 36 },
+    position: { x: 41, y: 48 },
   },
   {
     id: "anterior-cingulate",
@@ -61,7 +61,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "The brain's built-in conflict detector — flags mismatches between expectation and input.",
     productText:
       "This region is literally doing what our tool does. The difference: it fires after the damage is in front of a real user. We catch it in design.",
-    position: { x: 52, y: 45 },
+    position: { x: 49, y: 50 },
   },
   {
     id: "visual",
@@ -70,7 +70,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "First processor of color, shape, contrast, and motion.",
     productText:
       "Bad semantic-visual pairings hit here before conscious thought. A red “Confirm” button fails at this level — not at logic level. That's why heuristic reviews miss it.",
-    position: { x: 31, y: 44 },
+    position: { x: 58, y: 49 },
   },
   {
     id: "parietal",
@@ -79,7 +79,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Spatial attention and directing where the eye goes next.",
     productText:
       "Competing visual elements force constant attention reallocation. Every unresolved conflict in your UI is a hidden tax on this region across every user session.",
-    position: { x: 46, y: 30 },
+    position: { x: 50, y: 40 },
   },
   {
     id: "amygdala",
@@ -88,7 +88,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Emotional threat response — frustration, distrust, and anxiety live here.",
     productText:
       "Users don't consciously decide your product feels untrustworthy. Their amygdala does, in milliseconds, from a color mismatch or a confusing icon. We surface those triggers.",
-    position: { x: 50, y: 58 },
+    position: { x: 50, y: 57 },
   },
   {
     id: "hippocampus",
@@ -97,7 +97,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Pattern memory and learned interface expectations.",
     productText:
       "Users arrive with a mental model built from every interface they've used. Violating those patterns creates friction that's neurological, not just preference. Our taxonomy classifies exactly which patterns your UI breaks.",
-    position: { x: 41, y: 60 },
+    position: { x: 55, y: 55 },
   },
   {
     id: "broca",
@@ -106,7 +106,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Language comprehension — reads labels, messages, and UI copy.",
     productText:
       "Semantic-visual conflicts are fundamentally a language problem: what something looks like says one thing; what it's labeled says another. This is the region that catches the contradiction — and the one our auditor was built around.",
-    position: { x: 61, y: 51 },
+    position: { x: 44, y: 54 },
   },
 ]
 

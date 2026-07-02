@@ -63,8 +63,9 @@ function BrainModel({
     // Apply visual scale to outer group — this is how the slider changes size
     floatRef.current.scale.setScalar(visualScale)
 
-    // Float: sine offset + downward shift so brain sits in lower half of canvas
-    floatRef.current.position.y = -0.46 + Math.sin(Date.now() * 0.00085) * 0.06
+    // Float: gentle sine around the origin — keeping the group centered on the
+    // OrbitControls target makes the brain project predictably to canvas center
+    floatRef.current.position.y = Math.sin(Date.now() * 0.00085) * 0.06
 
     // Auto-rotate
     floatRef.current.rotation.y += delta * 0.22
@@ -155,7 +156,7 @@ export function Brain3D({
 
         {/* Target matches float y so drag-orbit pivots around the brain */}
         <OrbitControls
-          target={[0, -0.46, 0]}
+          target={[0, 0, 0]}
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 5}
