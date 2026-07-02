@@ -356,6 +356,21 @@
   opacity: 0;
 }
 
+/* Brain-region point: soft outer-ring pulse */
+@keyframes cuelens-point-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(244, 185, 66, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(244, 185, 66, 0);
+  }
+}
+
+.cuelens-point-pulse {
+  animation: cuelens-point-pulse 2.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cuelens-cell,
   .cuelens-scanline,
@@ -364,7 +379,8 @@
   .cuelens-status-in,
   .cuelens-reveal,
   .cuelens-fade-in,
-  .cuelens-card-in {
+  .cuelens-card-in,
+  .cuelens-point-pulse {
     animation: none;
     opacity: 1;
     transform: none;

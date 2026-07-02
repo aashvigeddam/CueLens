@@ -33,6 +33,162 @@ function Brain2DFallback() {
   )
 }
 
+// ─── Brain region data (educational metaphor — approximate, not anatomical) ────
+
+type BrainRegion = {
+  id: string
+  name: string
+  shortLabel: string
+  functionText: string
+  cueLensTie: string
+  position: { x: number; y: number }
+}
+
+const BRAIN_REGIONS: BrainRegion[] = [
+  {
+    id: "prefrontal",
+    name: "Prefrontal Cortex",
+    shortLabel: "Attention control",
+    functionText:
+      "Helps hold the goal in mind, focus attention, and choose the right response.",
+    cueLensTie:
+      "CueLens connects this to moments where a screen asks users to override a misleading visual cue and follow the actual meaning.",
+    position: { x: 63, y: 38 },
+  },
+  {
+    id: "anterior-cingulate",
+    name: "Anterior Cingulate Cortex",
+    shortLabel: "Conflict detection",
+    functionText:
+      "Helps detect when two signals compete, such as a word meaning one thing while the visual cue suggests another.",
+    cueLensTie:
+      "This is the closest cognitive link to Stroop interference: noticing when text, color, hierarchy, or layout send competing messages.",
+    position: { x: 52, y: 47 },
+  },
+  {
+    id: "visual",
+    name: "Visual Cortex",
+    shortLabel: "Visual input",
+    functionText:
+      "Processes what the user sees first, including color, contrast, shape, spacing, and visual emphasis.",
+    cueLensTie:
+      "CueLens uses this idea when it checks whether the strongest visual signal on a page matches the message the user is supposed to understand.",
+    position: { x: 34, y: 48 },
+  },
+  {
+    id: "temporal",
+    name: "Temporal Lobe",
+    shortLabel: "Word meaning",
+    functionText:
+      "Supports language understanding and helps attach meaning to words, labels, and instructions.",
+    cueLensTie:
+      "CueLens connects this to labels, warnings, button text, and medical or financial wording that may be easy to misread.",
+    position: { x: 42, y: 62 },
+  },
+  {
+    id: "parietal",
+    name: "Parietal Lobe",
+    shortLabel: "Spatial attention",
+    functionText:
+      "Helps users locate information, compare regions of a screen, and understand what belongs together.",
+    cueLensTie:
+      "CueLens connects this to layout problems, hidden context, weak disclosures, and information that appears visually separated from the action it affects.",
+    position: { x: 48, y: 34 },
+  },
+  {
+    id: "motor",
+    name: "Motor Cortex",
+    shortLabel: "Response selection",
+    functionText:
+      "Supports choosing and preparing an action, such as clicking a button or ignoring a misleading cue.",
+    cueLensTie:
+      "CueLens connects this to calls to action that may push users toward the wrong next step before they understand the full context.",
+    position: { x: 57, y: 30 },
+  },
+]
+
+// ─── Region point button with tooltip ──────────────────────────────────────────
+
+function RegionPoint({
+  region,
+  selected,
+  onSelect,
+}: {
+  region: BrainRegion
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-label={`Learn about ${region.name}`}
+      aria-pressed={selected}
+      className="group pointer-events-auto absolute flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2"
+      style={{
+        left: `${region.position.x}%`,
+        top: `${region.position.y}%`,
+        transform: "translate(-50%, -50%)",
+        width: 24,
+        height: 24,
+        background: "transparent",
+        border: "none",
+        padding: 0,
+        cursor: "pointer",
+        outlineColor: "var(--color-coral)",
+      }}
+    >
+      {/* Glowing dot + outer ring */}
+      <span
+        aria-hidden="true"
+        className={`cuelens-point-pulse block rounded-full transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125`}
+        style={{
+          width: selected ? 12 : 9,
+          height: selected ? 12 : 9,
+          background: selected ? "var(--color-coral)" : "var(--color-amber)",
+          border: "2px solid rgba(255,253,248,0.9)",
+          boxShadow: selected
+            ? "0 0 8px 2px rgba(232,93,79,0.4)"
+            : "0 0 6px 1px rgba(244,185,66,0.35)",
+          transition: "width 0.2s ease, height 0.2s ease, background 0.2s ease, transform 0.2s ease",
+        }}
+      />
+
+      {/* Tooltip — shown on hover / keyboard focus */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[160px] -translate-x-1/2 translate-y-1 rounded-lg border px-2.5 py-1.5 text-left opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+        style={{
+          background: "rgba(255,253,248,0.97)",
+          borderColor: "rgba(34,27,22,0.12)",
+          boxShadow: "0 2px 12px rgba(34,27,22,0.12)",
+          zIndex: 30,
+        }}
+      >
+        <span
+          className="block text-[11px] font-semibold leading-tight"
+          style={{
+            fontFamily: "var(--font-kameron), serif",
+            color: "var(--color-ink)",
+          }}
+        >
+          {region.name}
+        </span>
+        <span
+          className="block text-[10px] leading-tight"
+          style={{
+            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            color: "var(--color-coral)",
+            letterSpacing: "0.06em",
+          }}
+        >
+          {region.shortLabel}
+        </span>
+      </span>
+    </button>
+  )
+}
+
 // ─── Scale constants ───────────────────────────────────────────────────────────
 
 const SCALE_MIN = 0.35
@@ -96,6 +252,10 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
   const [exploreMode, setExploreMode] = useState(false)
   const [webglOk, setWebglOk] = useState<boolean | null>(null)
   const [brainScale, setBrainScale] = useState(SCALE_DEFAULT)
+  const [selectedId, setSelectedId] = useState("anterior-cingulate")
+
+  const selectedRegion =
+    BRAIN_REGIONS.find((r) => r.id === selectedId) ?? BRAIN_REGIONS[1]
 
   useEffect(() => {
     try {
@@ -175,6 +335,22 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           <Brain2DFallback />
         )}
 
+        {/* Region points — HTML overlay, educational metaphor (not anatomical) */}
+        <div
+          className="pointer-events-none absolute inset-0 z-20"
+          aria-label="Brain region map"
+          role="group"
+        >
+          {BRAIN_REGIONS.map((region) => (
+            <RegionPoint
+              key={region.id}
+              region={region}
+              selected={region.id === selectedId}
+              onSelect={() => setSelectedId(region.id)}
+            />
+          ))}
+        </div>
+
         {/* Subtle drag hint */}
         {webglOk && (
           <p
@@ -184,12 +360,12 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
               color: "rgba(34,27,22,0.25)",
             }}
           >
-            Drag to rotate
+            Drag to rotate · Tap a point to learn
           </p>
         )}
       </div>
 
-      {/* Bottom: explore button + info card */}
+      {/* Bottom: explore button + selected-region detail panel */}
       <div className="relative z-10 flex flex-col gap-3 p-5 pt-3">
         <button
           type="button"
@@ -206,50 +382,57 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           {exploreMode ? "Exit explore" : "Explore the brain"}
         </button>
 
+        {/* Selected region detail panel */}
         <div
           style={{
-            minHeight: 66,
+            minHeight: 132,
             background: "rgba(34,27,22,0.03)",
             borderRadius: 12,
             border: "1px solid rgba(34,27,22,0.07)",
-            padding: "10px 14px",
+            padding: "12px 14px",
           }}
+          aria-live="polite"
         >
-          {exploreMode ? (
-            <>
+          <div key={selectedRegion.id} className="cuelens-status-in">
+            <div className="flex items-baseline gap-2">
               <p
-                className="text-[11px] font-semibold tracking-wide"
+                className="text-[12px] font-semibold tracking-wide"
                 style={{
                   fontFamily: "var(--font-kameron), serif",
                   color: "var(--color-ink)",
-                  marginBottom: 4,
                 }}
               >
-                Drag to rotate
+                {selectedRegion.name}
               </p>
               <p
-                className="text-[11px] leading-relaxed"
+                className="text-[10px] tracking-[0.08em]"
                 style={{
-                  fontFamily: "var(--font-proza-libre), sans-serif",
-                  color: "rgba(34,27,22,0.52)",
+                  fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+                  color: "var(--color-coral)",
                 }}
               >
-                Rotate the brain and explore how perception, attention, and
-                meaning shape interface review.
+                {selectedRegion.shortLabel}
               </p>
-            </>
-          ) : (
+            </div>
             <p
-              className="text-xs leading-relaxed"
+              className="mt-1.5 text-[11px] leading-relaxed"
               style={{
                 fontFamily: "var(--font-proza-libre), sans-serif",
-                color: "rgba(34,27,22,0.42)",
+                color: "rgba(34,27,22,0.58)",
               }}
             >
-              Hover regions to learn how perception, language, and attention
-              shape interface review.
+              {selectedRegion.functionText}
             </p>
-          )}
+            <p
+              className="mt-1.5 text-[11px] leading-relaxed"
+              style={{
+                fontFamily: "var(--font-proza-libre), sans-serif",
+                color: "rgba(34,27,22,0.46)",
+              }}
+            >
+              {selectedRegion.cueLensTie}
+            </p>
+          </div>
         </div>
       </div>
     </div>
