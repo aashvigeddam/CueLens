@@ -134,8 +134,8 @@ function RegionPoint({
         left: `${region.position.x}%`,
         top: `${region.position.y}%`,
         transform: "translate(-50%, -50%)",
-        width: 28,
-        height: 28,
+        width: 30,
+        height: 30,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -145,7 +145,7 @@ function RegionPoint({
         margin: 0,
         cursor: "pointer",
         pointerEvents: "auto",
-        zIndex: 25,
+        zIndex: 999,
         opacity: 1,
         outlineColor: "#E85D4F",
       }}
@@ -171,8 +171,8 @@ function RegionPoint({
         className="cuelens-point-pulse transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125"
         style={{
           display: "block",
-          width: 14,
-          height: 14,
+          width: 16,
+          height: 16,
           borderRadius: "9999px",
           background: selected ? "#E85D4F" : "#F4B942",
           border: "2px solid #FFFDF8",
@@ -351,6 +351,29 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         />
       )}
 
+      {/* TEMP DIAGNOSTIC BADGE — proves explore state toggles in the mounted
+          component. Remove once dots are confirmed visible locally. */}
+      {exploreMode && (
+        <div
+          style={{
+            position: "absolute",
+            top: 12,
+            right: 12,
+            zIndex: 999,
+            pointerEvents: "none",
+            background: "#F4B942",
+            color: "#221B16",
+            fontSize: 11,
+            fontWeight: 600,
+            padding: "4px 10px",
+            borderRadius: 999,
+            fontFamily: "var(--font-proza-libre), sans-serif",
+          }}
+        >
+          Brain map active: 7 points
+        </div>
+      )}
+
       {/* Label row: label left, slider right */}
       <div className="relative z-10 flex items-center justify-between p-5 pb-0">
         <p
@@ -390,7 +413,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
             style={{
               position: "absolute",
               inset: 0,
-              zIndex: 20,
+              zIndex: 900,
               pointerEvents: "none",
             }}
           >
