@@ -39,6 +39,7 @@ function Brain2DFallback() {
 type BrainRegion = {
   id: string
   name: string
+  shortLabel: string
   functionText: string
   productText: string
   position: { x: number; y: number }
@@ -48,65 +49,71 @@ const BRAIN_REGIONS: BrainRegion[] = [
   {
     id: "prefrontal",
     name: "Prefrontal Cortex",
+    shortLabel: "Attention control",
     functionText:
-      "Executive control, decision-making, and resolving competing inputs.",
+      "Helps hold the goal in mind, focus attention, and choose the right response.",
     productText:
-      "This is where UI conflicts land. When color says “safe” but label says “warning,” the prefrontal cortex burns cycles arbitrating. Our auditor catches those conflicts before your users pay the cognitive tax.",
+      "CueLens connects this to moments where a screen asks users to ignore a misleading visual cue and follow the actual meaning.",
     position: { x: 41, y: 48 },
   },
   {
-    id: "anterior-cingulate",
-    name: "Anterior Cingulate Cortex",
+    id: "motor",
+    name: "Motor Cortex",
+    shortLabel: "Response selection",
     functionText:
-      "The brain's built-in conflict detector — flags mismatches between expectation and input.",
+      "Helps prepare an action, such as clicking a button or choosing the next step.",
     productText:
-      "This region is literally doing what our tool does. The difference: it fires after the damage is in front of a real user. We catch it in design.",
-    position: { x: 49, y: 50 },
-  },
-  {
-    id: "visual",
-    name: "Visual Cortex (Occipital Lobe)",
-    functionText:
-      "First processor of color, shape, contrast, and motion.",
-    productText:
-      "Bad semantic-visual pairings hit here before conscious thought. A red “Confirm” button fails at this level — not at logic level. That's why heuristic reviews miss it.",
-    position: { x: 58, y: 49 },
+      "CueLens connects this to calls to action that may push users forward before they understand the full context.",
+    position: { x: 47, y: 41 },
   },
   {
     id: "parietal",
     name: "Parietal Lobe",
+    shortLabel: "Spatial attention",
     functionText:
-      "Spatial attention and directing where the eye goes next.",
+      "Helps users locate information and understand what belongs together on a screen.",
     productText:
-      "Competing visual elements force constant attention reallocation. Every unresolved conflict in your UI is a hidden tax on this region across every user session.",
-    position: { x: 50, y: 40 },
+      "CueLens connects this to hidden context, separated disclosures, and layout choices that make important information easy to miss.",
+    position: { x: 53, y: 42 },
+  },
+  {
+    id: "anterior-cingulate",
+    name: "Anterior Cingulate Cortex",
+    shortLabel: "Conflict detection",
+    functionText:
+      "Helps notice when two signals compete, such as a word meaning one thing while the visual cue suggests another.",
+    productText:
+      "This is the closest link to Stroop interference: text, color, hierarchy, or layout sending competing messages.",
+    position: { x: 49, y: 50 },
+  },
+  {
+    id: "temporal",
+    name: "Temporal Lobe / Language Area",
+    shortLabel: "Word meaning",
+    functionText:
+      "Helps users understand words, labels, instructions, and warnings.",
+    productText:
+      "CueLens connects this to buttons, disclosures, financial wording, and medical wording that may be easy to misread.",
+    position: { x: 44, y: 55 },
+  },
+  {
+    id: "visual",
+    name: "Visual Cortex",
+    shortLabel: "Visual input",
+    functionText:
+      "Processes what the user sees first, including color, contrast, shape, spacing, and emphasis.",
+    productText:
+      "CueLens checks whether the strongest visual signal on a page matches what the user is supposed to understand.",
+    position: { x: 58, y: 49 },
   },
   {
     id: "amygdala",
     name: "Amygdala",
-    functionText:
-      "Emotional threat response — frustration, distrust, and anxiety live here.",
+    shortLabel: "Salience and threat",
+    functionText: "Helps flag emotionally important or urgent signals.",
     productText:
-      "Users don't consciously decide your product feels untrustworthy. Their amygdala does, in milliseconds, from a color mismatch or a confusing icon. We surface those triggers.",
-    position: { x: 50, y: 57 },
-  },
-  {
-    id: "hippocampus",
-    name: "Hippocampus",
-    functionText:
-      "Pattern memory and learned interface expectations.",
-    productText:
-      "Users arrive with a mental model built from every interface they've used. Violating those patterns creates friction that's neurological, not just preference. Our taxonomy classifies exactly which patterns your UI breaks.",
-    position: { x: 55, y: 55 },
-  },
-  {
-    id: "broca",
-    name: "Broca's Area",
-    functionText:
-      "Language comprehension — reads labels, messages, and UI copy.",
-    productText:
-      "Semantic-visual conflicts are fundamentally a language problem: what something looks like says one thing; what it's labeled says another. This is the region that catches the contradiction — and the one our auditor was built around.",
-    position: { x: 44, y: 54 },
+      "CueLens connects this to warnings, risk cues, and urgent language that may be visually overplayed or underplayed.",
+    position: { x: 51, y: 57 },
   },
 ]
 
@@ -200,8 +207,133 @@ function RegionPoint({
         >
           {region.name}
         </span>
+        <span
+          className="block text-[10px] leading-tight"
+          style={{
+            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            color: "var(--color-coral)",
+            letterSpacing: "0.06em",
+          }}
+        >
+          {region.shortLabel}
+        </span>
       </span>
     </button>
+  )
+}
+
+// ─── Floating region card, positioned near the selected dot ────────────────────
+
+function RegionCard({
+  region,
+  onClose,
+  cardRef,
+}: {
+  region: BrainRegion
+  onClose: () => void
+  cardRef: React.RefObject<HTMLDivElement | null>
+}) {
+  const { x, y } = region.position
+
+  // Place the card on the side of the dot with the most room, clear of the dot.
+  // clamp() keeps the far edge inside the brain card even for near-center dots.
+  const horizontal =
+    x > 50
+      ? { right: `clamp(8px, ${100 - x + 4}%, calc(100% - 286px))` }
+      : { left: `clamp(8px, ${x + 4}%, calc(100% - 286px))` }
+  const vertical =
+    y > 50
+      ? { bottom: `clamp(8px, ${100 - y + 6}%, calc(100% - 200px))` }
+      : { top: `clamp(8px, ${y + 6}%, calc(100% - 200px))` }
+
+  return (
+    <div
+      ref={cardRef}
+      role="status"
+      aria-live="polite"
+      className="cuelens-card-pop"
+      style={{
+        position: "absolute",
+        ...horizontal,
+        ...vertical,
+        zIndex: 1000,
+        width: "min(270px, 78%)",
+        pointerEvents: "auto",
+        background: "rgba(255,253,248,0.96)",
+        border: "1px solid rgba(244,185,66,0.4)",
+        borderRadius: 14,
+        boxShadow: "0 6px 28px rgba(34,27,22,0.14)",
+        padding: "12px 14px",
+        backdropFilter: "blur(3px)",
+      }}
+    >
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close brain region card"
+        style={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          width: 22,
+          height: 22,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 9999,
+          background: "transparent",
+          border: "none",
+          cursor: "pointer",
+          color: "rgba(34,27,22,0.45)",
+          padding: 0,
+        }}
+        onMouseEnter={(e) => {
+          (e.currentTarget as HTMLElement).style.background = "rgba(34,27,22,0.06)"
+        }}
+        onMouseLeave={(e) => {
+          (e.currentTarget as HTMLElement).style.background = "transparent"
+        }}
+      >
+        <X className="size-3.5" aria-hidden="true" />
+      </button>
+
+      <p
+        className="pr-6 text-[12px] font-semibold leading-snug"
+        style={{
+          fontFamily: "var(--font-kameron), serif",
+          color: "var(--color-ink)",
+        }}
+      >
+        {region.name}
+      </p>
+      <p
+        className="mt-0.5 text-[10px] tracking-[0.08em]"
+        style={{
+          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          color: "var(--color-coral)",
+        }}
+      >
+        {region.shortLabel}
+      </p>
+      <p
+        className="mt-1.5 text-[11px] leading-relaxed"
+        style={{
+          fontFamily: "var(--font-proza-libre), sans-serif",
+          color: "rgba(34,27,22,0.6)",
+        }}
+      >
+        {region.functionText}
+      </p>
+      <p
+        className="mt-1.5 text-[11px] leading-relaxed"
+        style={{
+          fontFamily: "var(--font-proza-libre), sans-serif",
+          color: "rgba(34,27,22,0.46)",
+        }}
+      >
+        {region.productText}
+      </p>
+    </div>
   )
 }
 
@@ -216,9 +348,11 @@ const SCALE_DEFAULT = 0.48
 function SizeSlider({
   value,
   onChange,
+  disabled = false,
 }: {
   value: number
   onChange: (v: number) => void
+  disabled?: boolean
 }) {
   return (
     <div
@@ -226,6 +360,8 @@ function SizeSlider({
         display: "flex",
         alignItems: "center",
         gap: 7,
+        opacity: disabled ? 0.35 : 1,
+        transition: "opacity 0.2s ease",
       }}
     >
       <span
@@ -245,12 +381,13 @@ function SizeSlider({
         max={SCALE_MAX}
         step={0.01}
         value={value}
+        disabled={disabled}
         aria-label="Brain size"
         onChange={(e) => onChange(parseFloat(e.target.value))}
         style={{
           width: 80,
           accentColor: "#E85D4F",
-          cursor: "pointer",
+          cursor: disabled ? "not-allowed" : "pointer",
           height: 3,
         }}
       />
@@ -269,7 +406,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
   const [webglOk, setWebglOk] = useState<boolean | null>(null)
   const [brainScale, setBrainScale] = useState(SCALE_DEFAULT)
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const cardRef = useRef<HTMLDivElement>(null)
 
   const selectedRegion = selectedId
     ? BRAIN_REGIONS.find((r) => r.id === selectedId) ?? null
@@ -285,7 +422,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
     }
   }, [])
 
-  // Close panel on ESC or click outside (region points excluded)
+  // Close floating card on ESC or click outside (region points excluded)
   useEffect(() => {
     if (!selectedId) return
 
@@ -294,7 +431,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
     }
     function onPointerDown(e: PointerEvent) {
       const target = e.target as HTMLElement
-      if (panelRef.current?.contains(target)) return
+      if (cardRef.current?.contains(target)) return
       if (target.closest("[data-region-point]")) return
       setSelectedId(null)
     }
@@ -308,10 +445,8 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
   }, [selectedId])
 
   function handleExploreToggle() {
-    setExploreMode((v) => {
-      if (v) setSelectedId(null) // leaving explore mode closes the panel
-      return !v
-    })
+    setSelectedId(null)
+    setExploreMode((v) => !v)
   }
 
   return (
@@ -351,29 +486,6 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         />
       )}
 
-      {/* TEMP DIAGNOSTIC BADGE — proves explore state toggles in the mounted
-          component. Remove once dots are confirmed visible locally. */}
-      {exploreMode && (
-        <div
-          style={{
-            position: "absolute",
-            top: 12,
-            right: 12,
-            zIndex: 999,
-            pointerEvents: "none",
-            background: "#F4B942",
-            color: "#221B16",
-            fontSize: 11,
-            fontWeight: 600,
-            padding: "4px 10px",
-            borderRadius: 999,
-            fontFamily: "var(--font-proza-libre), sans-serif",
-          }}
-        >
-          Brain map active: 7 points
-        </div>
-      )}
-
       {/* Label row: label left, slider right */}
       <div className="relative z-10 flex items-center justify-between p-5 pb-0">
         <p
@@ -387,7 +499,11 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         </p>
 
         {webglOk && (
-          <SizeSlider value={brainScale} onChange={setBrainScale} />
+          <SizeSlider
+            value={brainScale}
+            onChange={setBrainScale}
+            disabled={exploreMode}
+          />
         )}
       </div>
 
@@ -425,6 +541,16 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
                 onSelect={() => setSelectedId(region.id)}
               />
             ))}
+
+            {/* Floating info card near the selected dot */}
+            {selectedRegion && (
+              <RegionCard
+                key={selectedRegion.id}
+                region={selectedRegion}
+                onClose={() => setSelectedId(null)}
+                cardRef={cardRef}
+              />
+            )}
           </div>
         )}
 
@@ -437,12 +563,12 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
               color: "rgba(34,27,22,0.25)",
             }}
           >
-            {exploreMode ? "Hover a point · Click to learn" : "Drag to rotate"}
+            {exploreMode ? "Click a point to learn" : "Drag to rotate"}
           </p>
         )}
       </div>
 
-      {/* Bottom: explore button + info / region detail panel */}
+      {/* Bottom: explore button + hint box */}
       <div className="relative z-10 flex flex-col gap-3 p-5 pt-3">
         <button
           type="button"
@@ -460,62 +586,15 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         </button>
 
         <div
-          ref={panelRef}
           style={{
-            minHeight: 132,
+            minHeight: 66,
             background: "rgba(34,27,22,0.03)",
             borderRadius: 12,
             border: "1px solid rgba(34,27,22,0.07)",
-            padding: "12px 14px",
+            padding: "10px 14px",
           }}
-          aria-live="polite"
         >
-          {selectedRegion ? (
-            <div key={selectedRegion.id} className="cuelens-status-in relative">
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                aria-label="Close region details"
-                className="absolute right-0 top-0 flex size-5 items-center justify-center rounded-full transition-colors hover:bg-[rgba(34,27,22,0.06)]"
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  cursor: "pointer",
-                  color: "rgba(34,27,22,0.4)",
-                  padding: 0,
-                }}
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-              <p
-                className="pr-7 text-[12px] font-semibold tracking-wide"
-                style={{
-                  fontFamily: "var(--font-kameron), serif",
-                  color: "var(--color-ink)",
-                }}
-              >
-                {selectedRegion.name}
-              </p>
-              <p
-                className="mt-1.5 text-[11px] leading-relaxed"
-                style={{
-                  fontFamily: "var(--font-proza-libre), sans-serif",
-                  color: "rgba(34,27,22,0.58)",
-                }}
-              >
-                {selectedRegion.functionText}
-              </p>
-              <p
-                className="mt-1.5 text-[11px] leading-relaxed"
-                style={{
-                  fontFamily: "var(--font-proza-libre), sans-serif",
-                  color: "rgba(34,27,22,0.46)",
-                }}
-              >
-                {selectedRegion.productText}
-              </p>
-            </div>
-          ) : exploreMode ? (
+          {exploreMode ? (
             <>
               <p
                 className="text-[11px] font-semibold tracking-wide"
@@ -534,9 +613,8 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
                   color: "rgba(34,27,22,0.52)",
                 }}
               >
-                Hover a glowing point to see the region name, then click it to
-                learn what that region does and why it matters for interface
-                review.
+                The brain is paused for mapping. Click a glowing point to see
+                what that region does and why it matters for interface review.
               </p>
             </>
           ) : (

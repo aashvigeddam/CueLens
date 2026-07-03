@@ -10,9 +10,11 @@ import * as THREE from "three"
 function BrainModel({
   isScanning,
   visualScale,
+  exploreMode,
 }: {
   isScanning: boolean
   visualScale: number
+  exploreMode: boolean
 }) {
   const { scene } = useGLTF("/models/brain.glb")
   const floatRef = useRef<THREE.Group>(null)
@@ -63,12 +65,22 @@ function BrainModel({
     // Apply visual scale to outer group — this is how the slider changes size
     floatRef.current.scale.setScalar(visualScale)
 
-    // Float: gentle sine around the origin — keeping the group centered on the
-    // OrbitControls target makes the brain project predictably to canvas center
-    floatRef.current.position.y = Math.sin(Date.now() * 0.00085) * 0.06
+    if (exploreMode) {
+      // Explore: ease to a stable map orientation (nearest full turn) and a
+      // still, centered position so overlay dots stay aligned with the model.
+      const rot = floatRef.current.rotation.y
+      const settled = Math.round(rot / (Math.PI * 2)) * Math.PI * 2
+      const ease = Math.min(1, delta * 4)
+      floatRef.current.rotation.y = rot + (settled - rot) * ease
+      floatRef.current.position.y += (0 - floatRef.current.position.y) * ease
+    } else {
+      // Float: gentle sine around the origin — keeping the group centered on the
+      // OrbitControls target makes the brain project predictably to canvas center
+      floatRef.current.position.y = Math.sin(Date.now() * 0.00085) * 0.06
 
-    // Auto-rotate
-    floatRef.current.rotation.y += delta * 0.22
+      // Auto-rotate
+      floatRef.current.rotation.y += delta * 0.22
+    }
 
     // Scanning: coral emissive pulse
     if (isScanning) {
@@ -151,12 +163,18 @@ export function Brain3D({
         <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />
 
         <Suspense fallback={null}>
-          <BrainModel isScanning={isScanning} visualScale={visualScale} />
+          <BrainModel
+            isScanning={isScanning}
+            visualScale={visualScale}
+            exploreMode={exploreMode}
+          />
         </Suspense>
 
-        {/* Target matches float y so drag-orbit pivots around the brain */}
+        {/* Target matches float y so drag-orbit pivots around the brain.
+            Rotation is locked in explore mode so overlay dots stay aligned. */}
         <OrbitControls
           target={[0, 0, 0]}
+          enableRotate={!exploreMode}
           enablePan={false}
           enableZoom={false}
           minPolarAngle={Math.PI / 5}

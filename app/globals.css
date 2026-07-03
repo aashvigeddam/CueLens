@@ -371,6 +371,23 @@
   animation: cuelens-point-pulse 2.6s ease-in-out infinite;
 }
 
+/* Floating brain-region card: subtle pop up from the selected point */
+@keyframes cuelens-card-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96) rotateX(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+  }
+}
+
+.cuelens-card-pop {
+  animation: cuelens-card-pop 0.22s ease-out forwards;
+  transform-origin: bottom center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cuelens-cell,
   .cuelens-scanline,
@@ -380,7 +397,8 @@
   .cuelens-reveal,
   .cuelens-fade-in,
   .cuelens-card-in,
-  .cuelens-point-pulse {
+  .cuelens-point-pulse,
+  .cuelens-card-pop {
     animation: none;
     opacity: 1;
     transform: none;
