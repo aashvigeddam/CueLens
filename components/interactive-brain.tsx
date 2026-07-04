@@ -54,7 +54,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps hold the goal in mind, focus attention, and choose the right response.",
     productText:
       "CueLens connects this to moments where a screen asks users to ignore a misleading visual cue and follow the actual meaning.",
-    position: { x: 62, y: 39 },
+    position: { x: 59, y: 42 },
   },
   {
     id: "broca",
@@ -74,7 +74,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps users locate information and understand what belongs together on a screen.",
     productText:
       "CueLens connects this to hidden context, separated disclosures, and layout choices that make important information easy to miss.",
-    position: { x: 50, y: 32 },
+    position: { x: 47, y: 35 },
   },
   {
     id: "anterior-cingulate",
