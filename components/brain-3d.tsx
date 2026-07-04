@@ -62,8 +62,14 @@ function BrainModel({
   useFrame((_, delta) => {
     if (!floatRef.current) return
 
-    // Apply visual scale to outer group — this is how the slider changes size
-    floatRef.current.scale.setScalar(visualScale)
+    // Apply visual scale to outer group — this is how the slider changes size.
+    // Explore mode shows the brain ~15% larger; eased so it never snaps.
+    const targetScale = visualScale * (exploreMode ? 1.15 : 1)
+    const currentScale = floatRef.current.scale.x
+    const scaleEase = Math.min(1, delta * 4)
+    floatRef.current.scale.setScalar(
+      currentScale + (targetScale - currentScale) * scaleEase,
+    )
 
     if (exploreMode) {
       // Explore: ease to a stable side-profile view (nearest equivalent of the
