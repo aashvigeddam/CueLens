@@ -16,62 +16,33 @@ const modes: Mode[] = ["general", "finance", "medical"]
 function ScanningCard({ mode }: { mode: Mode }) {
   return (
     <div
-      className="flex flex-col gap-5 rounded-2xl border p-5"
+      className="rounded-2xl border"
       style={{
         background: "var(--color-bone)",
         borderColor: "rgba(34,27,22,0.1)",
       }}
       role="status"
       aria-live="polite"
-      aria-label="Analyzing screenshot for conflicting UI signals"
+      aria-label={`Analyzing ${MODE_LABELS[mode].toLowerCase()} interface screenshot`}
     >
-      {/* Pulsing dots + label */}
-      <div className="flex items-center gap-3">
-        <span className="flex gap-1.5" aria-hidden="true">
-          {[0, 0.22, 0.44].map((delay, i) => (
-            <span
-              key={i}
-              className="block size-2 rounded-full animate-pulse"
-              style={{
-                background: i % 2 === 0 ? "var(--color-coral)" : "var(--color-amber)",
-                animationDelay: `${delay}s`,
-                animationDuration: "1.6s",
-              }}
-            />
-          ))}
-        </span>
-        <span
-          className="text-sm font-medium"
-          style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
-            color: "var(--color-ink)",
-          }}
-        >
-          Analyzing {MODE_LABELS[mode].toLowerCase()} interface…
-        </span>
+      {/* GooeyLoader displayed as in the provided demo */}
+      <div className="flex min-h-[250px] w-full items-center justify-center">
+        <GooeyLoader
+          primaryColor="#f87171"
+          secondaryColor="#fca5a5"
+          borderColor="#e5e7eb"
+        />
       </div>
 
-      {/* Branded gooey scan loader — coral/amber wave in the CueLens palette */}
-      <GooeyLoader
-        aria-hidden="true"
-        className="self-center text-[9px]"
-        primaryColor="#E85D4F"
-        secondaryColor="#F4B942"
-        borderColor="rgba(34,27,22,0.12)"
-      />
-
-      {/* Detail text */}
+      {/* Minimal secondary status text */}
       <p
-        className="text-xs leading-relaxed"
+        className="pb-4 text-center text-xs"
         style={{
           fontFamily: "var(--font-proza-libre), sans-serif",
-          color: "rgba(34,27,22,0.48)",
+          color: "rgba(34,27,22,0.42)",
         }}
       >
-        Reviewing for{" "}
-        <span style={{ color: "var(--color-coral)" }}>color conventions</span>,{" "}
-        <span style={{ color: "var(--color-amber)" }}>spatial grouping</span>, and
-        response priming conflicts.
+        Scanning interface…
       </p>
     </div>
   )
