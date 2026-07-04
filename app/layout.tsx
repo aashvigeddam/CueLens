@@ -1,27 +1,42 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Kameron, Proza_Libre, Alegreya_Sans_SC } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
+const elmsSans = localFont({
+  src: './fonts/elms-sans/ElmsSans-VariableFont_wght.ttf',
+  weight: '100 900',
+  variable: '--font-elms',
+  display: 'swap',
 })
-const kameron = Kameron({
-  variable: '--font-kameron',
-  subsets: ['latin'],
-  weight: ['400', '700'],
+
+const coconat = localFont({
+  src: [
+    {
+      path: './fonts/coconat/coconat-main/fonts/Coconat-Regular.woff2',
+      weight: '400',
+      style: 'normal',
+    },
+    {
+      path: './fonts/coconat/coconat-main/fonts/Coconat-Demi.woff2',
+      weight: '600',
+      style: 'normal',
+    },
+    {
+      path: './fonts/coconat/coconat-main/fonts/Coconat-Bold.woff2',
+      weight: '700',
+      style: 'normal',
+    },
+  ],
+  variable: '--font-coconat',
+  display: 'swap',
 })
-const prozaLibre = Proza_Libre({
-  variable: '--font-proza-libre',
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-})
-const alegreyaSansSC = Alegreya_Sans_SC({
-  variable: '--font-alegreya-sans-sc',
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
+
+const tanker = localFont({
+  src: './fonts/tanker/Tanker_Complete/Fonts/WEB/fonts/Tanker-Regular.woff2',
+  weight: '400',
+  variable: '--font-tanker',
+  display: 'swap',
 })
 
 export const metadata: Metadata = {
@@ -61,7 +76,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark bg-background ${geistSans.variable} ${geistMono.variable} ${kameron.variable} ${prozaLibre.variable} ${alegreyaSansSC.variable}`}
+      className={`dark bg-background ${elmsSans.variable} ${coconat.variable} ${tanker.variable}`}
     >
       <body className="font-sans antialiased">
         {children}

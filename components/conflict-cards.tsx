@@ -51,7 +51,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
           style={{
             background: col.dot,
             color: "#FFFDF8",
-            fontFamily: "var(--font-proza-libre), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
           }}
         >
           {index + 1}
@@ -61,7 +61,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
         <span
           className="self-start rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide"
           style={{
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             background: col.badge,
             borderColor: col.border,
             color: col.dot,
@@ -75,7 +75,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
       <p
         className="mt-3 text-[10px] tracking-[0.15em]"
         style={{
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "rgba(34,27,22,0.40)",
         }}
       >
@@ -86,7 +86,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
       <h3
         className="mt-1 text-sm font-semibold leading-snug"
         style={{
-          fontFamily: "var(--font-kameron), serif",
+          fontFamily: "var(--font-coconat), Georgia, serif",
           color: "#221B16",
         }}
       >
@@ -97,7 +97,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
       <p
         className="mt-2 text-xs leading-relaxed"
         style={{
-          fontFamily: "var(--font-proza-libre), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "rgba(34,27,22,0.56)",
         }}
       >
@@ -115,7 +115,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
         <p
           className="text-[11px] leading-relaxed"
           style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             color: "rgba(34,27,22,0.60)",
           }}
         >
@@ -128,7 +128,7 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
       <p
         className="mt-3 text-[10px] font-medium tracking-wide"
         style={{
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "#E85D4F",
         }}
       >
@@ -154,7 +154,7 @@ export function ConflictCards() {
           <p
             className="text-[11px] tracking-[0.20em]"
             style={{
-              fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+              fontFamily: "var(--font-tanker), Impact, sans-serif",
               color: "rgba(34,27,22,0.42)",
             }}
           >
@@ -163,7 +163,7 @@ export function ConflictCards() {
           <h2
             className="text-2xl tracking-tight sm:text-3xl"
             style={{
-              fontFamily: "var(--font-kameron), serif",
+              fontFamily: "var(--font-coconat), Georgia, serif",
               color: "#221B16",
             }}
           >
@@ -172,7 +172,7 @@ export function ConflictCards() {
           <p
             className="mt-1 max-w-2xl text-sm leading-relaxed"
             style={{
-              fontFamily: "var(--font-proza-libre), sans-serif",
+              fontFamily: "var(--font-elms), system-ui, sans-serif",
               color: "rgba(34,27,22,0.52)",
             }}
           >
@@ -207,7 +207,7 @@ export function ConflictCards() {
             <p
               className="text-xs leading-relaxed"
               style={{
-                fontFamily: "var(--font-proza-libre), sans-serif",
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
                 color: "rgba(143,45,45,0.75)",
               }}
             >
@@ -220,7 +220,7 @@ export function ConflictCards() {
         <p
           className="mt-4 text-center text-xs"
           style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             color: "rgba(34,27,22,0.32)",
           }}
         >

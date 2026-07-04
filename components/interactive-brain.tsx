@@ -201,7 +201,7 @@ function RegionPoint({
         <span
           className="block text-[11px] font-semibold leading-tight"
           style={{
-            fontFamily: "var(--font-kameron), serif",
+            fontFamily: "var(--font-coconat), Georgia, serif",
             color: "var(--color-ink)",
           }}
         >
@@ -210,7 +210,7 @@ function RegionPoint({
         <span
           className="block text-[10px] leading-tight"
           style={{
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             color: "#C0562E",
             letterSpacing: "0.06em",
           }}
@@ -300,7 +300,7 @@ function RegionCard({
       <p
         className="pr-6 text-[12px] font-semibold leading-snug"
         style={{
-          fontFamily: "var(--font-kameron), serif",
+          fontFamily: "var(--font-coconat), Georgia, serif",
           color: "var(--color-ink)",
         }}
       >
@@ -309,7 +309,7 @@ function RegionCard({
       <p
         className="mt-0.5 text-[10px] tracking-[0.08em]"
         style={{
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "#C0562E",
         }}
       >
@@ -318,7 +318,7 @@ function RegionCard({
       <p
         className="mt-1.5 text-[11px] leading-relaxed"
         style={{
-          fontFamily: "var(--font-proza-libre), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "rgba(34,27,22,0.6)",
         }}
       >
@@ -327,7 +327,7 @@ function RegionCard({
       <p
         className="mt-1.5 text-[11px] leading-relaxed"
         style={{
-          fontFamily: "var(--font-proza-libre), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "rgba(34,27,22,0.46)",
         }}
       >
@@ -367,7 +367,7 @@ function SizeSlider({
       <span
         style={{
           fontSize: 9,
-          fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "rgba(34,27,22,0.38)",
           letterSpacing: "0.1em",
           userSelect: "none",
@@ -491,7 +491,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         <p
           className="text-[10px] tracking-[0.22em]"
           style={{
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            fontFamily: "var(--font-tanker), Impact, sans-serif",
             color: "var(--color-coral)",
           }}
         >
@@ -559,7 +559,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           <p
             className="pointer-events-none absolute bottom-2 left-0 right-0 text-center text-[10px] tracking-[0.12em]"
             style={{
-              fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+              fontFamily: "var(--font-elms), system-ui, sans-serif",
               color: "rgba(34,27,22,0.25)",
             }}
           >
@@ -575,7 +575,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           onClick={handleExploreToggle}
           className="self-start rounded-full border px-5 py-2 text-xs font-medium transition-all hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0"
           style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             borderColor: "var(--color-coral)",
             color: "var(--color-coral)",
             background: exploreMode ? "rgba(232,93,79,0.08)" : "transparent",
@@ -599,7 +599,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
               <p
                 className="text-[11px] font-semibold tracking-wide"
                 style={{
-                  fontFamily: "var(--font-kameron), serif",
+                  fontFamily: "var(--font-coconat), Georgia, serif",
                   color: "var(--color-ink)",
                   marginBottom: 4,
                 }}
@@ -609,7 +609,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
               <p
                 className="text-[11px] leading-relaxed"
                 style={{
-                  fontFamily: "var(--font-proza-libre), sans-serif",
+                  fontFamily: "var(--font-elms), system-ui, sans-serif",
                   color: "rgba(34,27,22,0.52)",
                 }}
               >
@@ -621,7 +621,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
             <p
               className="text-xs leading-relaxed"
               style={{
-                fontFamily: "var(--font-proza-libre), sans-serif",
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
                 color: "rgba(34,27,22,0.42)",
               }}
             >

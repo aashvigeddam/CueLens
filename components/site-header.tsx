@@ -46,7 +46,7 @@ export function SiteHeader() {
           <span
             className="text-base"
             style={{
-              fontFamily: "var(--font-kameron), serif",
+              fontFamily: "var(--font-coconat), Georgia, serif",
               color: "#221B16",
               fontWeight: 600,
               letterSpacing: "-0.01em",
@@ -64,7 +64,7 @@ export function SiteHeader() {
               targetId={link.targetId}
               className="rounded-md px-3 py-2 text-sm"
               style={{
-                fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
                 color: "rgba(34,27,22,0.52)",
                 background: "none",
                 border: "none",
@@ -88,7 +88,7 @@ export function SiteHeader() {
           targetId="run"
           className="inline-flex h-9 items-center justify-center rounded-full px-5 text-sm font-medium"
           style={{
-            fontFamily: "var(--font-proza-libre), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             background: "#E85D4F",
             color: "#FFFDF8",
             border: "none",

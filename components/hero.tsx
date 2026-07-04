@@ -38,7 +38,7 @@ function ScanningCard({ mode }: { mode: Mode }) {
       <p
         className="pb-4 text-center text-xs"
         style={{
-          fontFamily: "var(--font-proza-libre), sans-serif",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
           color: "rgba(34,27,22,0.42)",
         }}
       >
@@ -85,7 +85,7 @@ export function Hero() {
               <span
                 className="text-[11px] tracking-[0.2em]"
                 style={{
-                  fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+                  fontFamily: "var(--font-tanker), Impact, sans-serif",
                   color: "var(--color-coral)",
                 }}
               >
@@ -97,7 +97,7 @@ export function Hero() {
             <h1
               className="text-balance text-4xl leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.5rem]"
               style={{
-                fontFamily: "var(--font-kameron), serif",
+                fontFamily: "var(--font-coconat), Georgia, serif",
                 color: "var(--color-ink)",
               }}
             >
@@ -108,7 +108,7 @@ export function Hero() {
             <p
               className="max-w-[480px] text-base leading-relaxed lg:text-lg"
               style={{
-                fontFamily: "var(--font-proza-libre), sans-serif",
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
                 color: "rgba(34,27,22,0.62)",
               }}
             >
@@ -162,7 +162,7 @@ export function Hero() {
                       <span
                         className="block truncate text-sm font-medium"
                         style={{
-                          fontFamily: "var(--font-proza-libre), sans-serif",
+                          fontFamily: "var(--font-elms), system-ui, sans-serif",
                           color: "var(--color-ink)",
                         }}
                       >
@@ -173,7 +173,7 @@ export function Hero() {
                         <span
                           className="block text-sm font-medium"
                           style={{
-                            fontFamily: "var(--font-proza-libre), sans-serif",
+                            fontFamily: "var(--font-elms), system-ui, sans-serif",
                             color: "var(--color-ink)",
                           }}
                         >
@@ -182,7 +182,7 @@ export function Hero() {
                         <span
                           className="mt-0.5 block text-xs"
                           style={{
-                            fontFamily: "var(--font-proza-libre), sans-serif",
+                            fontFamily: "var(--font-elms), system-ui, sans-serif",
                             color: "rgba(34,27,22,0.42)",
                           }}
                         >
@@ -212,7 +212,7 @@ export function Hero() {
                       aria-pressed={mode === m}
                       className="rounded-full border px-4 py-1.5 text-xs font-medium transition-all duration-150 hover:-translate-y-px"
                       style={{
-                        fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+                        fontFamily: "var(--font-elms), system-ui, sans-serif",
                         ...(mode === m
                           ? {
                               background: "var(--color-coral)",
@@ -243,7 +243,7 @@ export function Hero() {
                       : "cursor-not-allowed",
                   )}
                   style={{
-                    fontFamily: "var(--font-proza-libre), sans-serif",
+                    fontFamily: "var(--font-elms), system-ui, sans-serif",
                     ...(fileName
                       ? {
                           background: "var(--color-coral)",
@@ -277,7 +277,7 @@ export function Hero() {
                     <p
                       className="text-xs leading-relaxed"
                       style={{
-                        fontFamily: "var(--font-proza-libre), sans-serif",
+                        fontFamily: "var(--font-elms), system-ui, sans-serif",
                         color: "rgba(34,27,22,0.72)",
                       }}
                     >
@@ -300,7 +300,7 @@ export function Hero() {
                     <p
                       className="text-xs leading-relaxed"
                       style={{
-                        fontFamily: "var(--font-proza-libre), sans-serif",
+                        fontFamily: "var(--font-elms), system-ui, sans-serif",
                         color: "rgba(143,45,45,0.75)",
                       }}
                     >

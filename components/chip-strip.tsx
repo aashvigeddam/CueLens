@@ -22,7 +22,7 @@ export function ChipStrip() {
         <p
           className="text-center text-xs tracking-[0.18em]"
           style={{
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
             color: "rgba(34,27,22,0.45)",
           }}
         >
@@ -50,7 +50,7 @@ export function ChipStrip() {
                 key={`${chip}-${i}`}
                 className="whitespace-nowrap rounded-full border px-4 py-2 text-xs"
                 style={{
-                  fontFamily: "var(--font-proza-libre), sans-serif",
+                  fontFamily: "var(--font-elms), system-ui, sans-serif",
                   borderColor: "rgba(34,27,22,0.12)",
                   background: "#FFFDF8",
                   color: "rgba(34,27,22,0.58)",

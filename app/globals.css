@@ -5,11 +5,11 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-body: var(--font-proza-libre), sans-serif;
-  --font-label: var(--font-alegreya-sans-sc), sans-serif;
-  --font-sans: var(--font-geist-sans), 'Geist Fallback';
-  --font-mono: var(--font-geist-mono), 'Geist Mono Fallback';
+  --font-heading: var(--font-coconat), Georgia, serif;
+  --font-body: var(--font-elms), system-ui, sans-serif;
+  --font-label: var(--font-tanker), Impact, sans-serif;
+  --font-sans: var(--font-elms), system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
   /* CueLens named color tokens — additive, do not remap semantic vars yet */
   --color-ivory: #FAF7EF;
   --color-bone: #FFFDF8;
@@ -172,10 +172,24 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-elms), system-ui, sans-serif;
   }
   html {
     @apply font-sans;
   }
+}
+
+/* CueLens typography utilities */
+.font-heading {
+  font-family: var(--font-coconat), Georgia, serif;
+}
+
+.font-accent {
+  font-family: var(--font-tanker), Impact, sans-serif;
+}
+
+.font-ui {
+  font-family: var(--font-elms), system-ui, sans-serif;
 }
 
 @keyframes cuelens-marquee {

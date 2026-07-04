@@ -29,7 +29,7 @@ export function AnnotatedPreview() {
         <p
           className="text-[11px] tracking-[0.20em]"
           style={{
-            fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+            fontFamily: "var(--font-tanker), Impact, sans-serif",
             color: "rgba(34,27,22,0.42)",
           }}
         >
@@ -40,7 +40,7 @@ export function AnnotatedPreview() {
           key={status}
           className="cuelens-status-in mt-2 text-2xl tracking-tight sm:text-3xl"
           style={{
-            fontFamily: "var(--font-kameron), serif",
+            fontFamily: "var(--font-coconat), Georgia, serif",
             color: "#221B16",
           }}
         >
@@ -77,7 +77,7 @@ export function AnnotatedPreview() {
               style={{
                 background: "rgba(34,27,22,0.05)",
                 color: "rgba(34,27,22,0.35)",
-                fontFamily: "var(--font-proza-libre), sans-serif",
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
               }}
             >
               {fileName ?? "screenshot.png"}
@@ -88,7 +88,7 @@ export function AnnotatedPreview() {
                 style={{
                   background: "rgba(232,93,79,0.09)",
                   color: "#E85D4F",
-                  fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
+                  fontFamily: "var(--font-elms), system-ui, sans-serif",
                   letterSpacing: "0.12em",
                 }}
               >
@@ -119,7 +119,7 @@ export function AnnotatedPreview() {
                 <p
                   className="text-sm"
                   style={{
-                    fontFamily: "var(--font-proza-libre), sans-serif",
+                    fontFamily: "var(--font-elms), system-ui, sans-serif",
                     color: "rgba(34,27,22,0.30)",
                   }}
                 >
@@ -175,7 +175,7 @@ export function AnnotatedPreview() {
                   <p
                     className="text-xs tracking-wide"
                     style={{
-                      fontFamily: "var(--font-proza-libre), sans-serif",
+                      fontFamily: "var(--font-elms), system-ui, sans-serif",
                       color: "rgba(34,27,22,0.55)",
                     }}
                   >
@@ -200,7 +200,7 @@ export function AnnotatedPreview() {
                       background: severityDot(r.severity),
                       color: "#FFFDF8",
                       boxShadow: `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
-                      fontFamily: "var(--font-proza-libre), sans-serif",
+                      fontFamily: "var(--font-elms), system-ui, sans-serif",
                     }}
                   >
                     {i + 1}
