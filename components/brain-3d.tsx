@@ -66,10 +66,12 @@ function BrainModel({
     floatRef.current.scale.setScalar(visualScale)
 
     if (exploreMode) {
-      // Explore: ease to a stable map orientation (nearest full turn) and a
-      // still, centered position so overlay dots stay aligned with the model.
+      // Explore: ease to a stable side-profile view (nearest equivalent of the
+      // map angle) and a still, centered position so overlay dots stay aligned.
+      const MAP_ANGLE = -Math.PI / 2 // side profile of the GLB
       const rot = floatRef.current.rotation.y
-      const settled = Math.round(rot / (Math.PI * 2)) * Math.PI * 2
+      const settled =
+        Math.round((rot - MAP_ANGLE) / (Math.PI * 2)) * Math.PI * 2 + MAP_ANGLE
       const ease = Math.min(1, delta * 4)
       floatRef.current.rotation.y = rot + (settled - rot) * ease
       floatRef.current.position.y += (0 - floatRef.current.position.y) * ease

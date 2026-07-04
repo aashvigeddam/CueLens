@@ -54,17 +54,17 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps hold the goal in mind, focus attention, and choose the right response.",
     productText:
       "CueLens connects this to moments where a screen asks users to ignore a misleading visual cue and follow the actual meaning.",
-    position: { x: 41, y: 48 },
+    position: { x: 39, y: 45 },
   },
   {
-    id: "motor",
-    name: "Motor Cortex",
-    shortLabel: "Response selection",
+    id: "broca",
+    name: "Broca's Area",
+    shortLabel: "Language cues",
     functionText:
-      "Helps prepare an action, such as clicking a button or choosing the next step.",
+      "Helps users process labels, messages, and interface copy.",
     productText:
-      "CueLens connects this to calls to action that may push users forward before they understand the full context.",
-    position: { x: 47, y: 41 },
+      "CueLens connects this to wording that says one thing while the visuals suggest another.",
+    position: { x: 41, y: 52 },
   },
   {
     id: "parietal",
@@ -74,7 +74,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps users locate information and understand what belongs together on a screen.",
     productText:
       "CueLens connects this to hidden context, separated disclosures, and layout choices that make important information easy to miss.",
-    position: { x: 53, y: 42 },
+    position: { x: 51, y: 38 },
   },
   {
     id: "anterior-cingulate",
@@ -84,17 +84,17 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps notice when two signals compete, such as a word meaning one thing while the visual cue suggests another.",
     productText:
       "This is the closest link to Stroop interference: text, color, hierarchy, or layout sending competing messages.",
-    position: { x: 49, y: 50 },
+    position: { x: 45, y: 47 },
   },
   {
-    id: "temporal",
-    name: "Temporal Lobe / Language Area",
-    shortLabel: "Word meaning",
+    id: "hippocampus",
+    name: "Hippocampus",
+    shortLabel: "Pattern memory",
     functionText:
-      "Helps users understand words, labels, instructions, and warnings.",
+      "Supports memory for familiar patterns and learned interface expectations.",
     productText:
-      "CueLens connects this to buttons, disclosures, financial wording, and medical wording that may be easy to misread.",
-    position: { x: 44, y: 55 },
+      "CueLens connects this to designs that break the patterns users have learned from every other interface.",
+    position: { x: 50, y: 55 },
   },
   {
     id: "visual",
@@ -104,7 +104,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Processes what the user sees first, including color, contrast, shape, spacing, and emphasis.",
     productText:
       "CueLens checks whether the strongest visual signal on a page matches what the user is supposed to understand.",
-    position: { x: 58, y: 49 },
+    position: { x: 58, y: 47 },
   },
   {
     id: "amygdala",
@@ -113,7 +113,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
     functionText: "Helps flag emotionally important or urgent signals.",
     productText:
       "CueLens connects this to warnings, risk cues, and urgent language that may be visually overplayed or underplayed.",
-    position: { x: 51, y: 57 },
+    position: { x: 45, y: 56 },
   },
 ]
 
@@ -165,11 +165,11 @@ function RegionPoint({
           inset: 0,
           borderRadius: "9999px",
           border: selected
-            ? "2px solid rgba(143,45,45,0.55)"
-            : "2px solid rgba(244,185,66,0.5)",
+            ? "2px solid rgba(143,45,45,0.6)"
+            : "2px solid rgba(192,86,46,0.55)",
           background: selected
-            ? "rgba(232,93,79,0.14)"
-            : "rgba(244,185,66,0.14)",
+            ? "rgba(154,52,24,0.16)"
+            : "rgba(192,86,46,0.15)",
         }}
       />
       {/* Inner solid dot — visible warm fill, no animation dependency */}
@@ -181,7 +181,7 @@ function RegionPoint({
           width: 16,
           height: 16,
           borderRadius: "9999px",
-          background: selected ? "#E85D4F" : "#F4B942",
+          background: selected ? "#9A3412" : "#C0562E",
           border: "2px solid #FFFDF8",
           opacity: 1,
         }}
@@ -211,7 +211,7 @@ function RegionPoint({
           className="block text-[10px] leading-tight"
           style={{
             fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-            color: "var(--color-coral)",
+            color: "#C0562E",
             letterSpacing: "0.06em",
           }}
         >
@@ -260,7 +260,7 @@ function RegionCard({
         width: "min(270px, 78%)",
         pointerEvents: "auto",
         background: "rgba(255,253,248,0.96)",
-        border: "1px solid rgba(244,185,66,0.4)",
+        border: "1px solid rgba(192,86,46,0.35)",
         borderRadius: 14,
         boxShadow: "0 6px 28px rgba(34,27,22,0.14)",
         padding: "12px 14px",
@@ -310,7 +310,7 @@ function RegionCard({
         className="mt-0.5 text-[10px] tracking-[0.08em]"
         style={{
           fontFamily: "var(--font-alegreya-sans-sc), sans-serif",
-          color: "var(--color-coral)",
+          color: "#C0562E",
         }}
       >
         {region.shortLabel}

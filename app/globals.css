@@ -360,10 +360,10 @@
 @keyframes cuelens-point-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(244, 185, 66, 0.35);
+    box-shadow: 0 0 0 0 rgba(192, 86, 46, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(244, 185, 66, 0);
+    box-shadow: 0 0 0 6px rgba(192, 86, 46, 0);
   }
 }
 
