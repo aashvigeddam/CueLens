@@ -54,7 +54,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps hold the goal in mind, focus attention, and choose the right response.",
     productText:
       "CueLens connects this to moments where a screen asks users to ignore a misleading visual cue and follow the actual meaning.",
-    position: { x: 39, y: 45 },
+    position: { x: 36, y: 41 },
   },
   {
     id: "broca",
@@ -64,7 +64,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps users process labels, messages, and interface copy.",
     productText:
       "CueLens connects this to wording that says one thing while the visuals suggest another.",
-    position: { x: 41, y: 52 },
+    position: { x: 41, y: 53 },
   },
   {
     id: "parietal",
@@ -74,7 +74,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps users locate information and understand what belongs together on a screen.",
     productText:
       "CueLens connects this to hidden context, separated disclosures, and layout choices that make important information easy to miss.",
-    position: { x: 51, y: 38 },
+    position: { x: 51, y: 35 },
   },
   {
     id: "anterior-cingulate",
@@ -84,7 +84,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps notice when two signals compete, such as a word meaning one thing while the visual cue suggests another.",
     productText:
       "This is the closest link to Stroop interference: text, color, hierarchy, or layout sending competing messages.",
-    position: { x: 45, y: 47 },
+    position: { x: 45, y: 48 },
   },
   {
     id: "hippocampus",
@@ -94,7 +94,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Supports memory for familiar patterns and learned interface expectations.",
     productText:
       "CueLens connects this to designs that break the patterns users have learned from every other interface.",
-    position: { x: 50, y: 55 },
+    position: { x: 55, y: 58 },
   },
   {
     id: "visual",
@@ -104,7 +104,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Processes what the user sees first, including color, contrast, shape, spacing, and emphasis.",
     productText:
       "CueLens checks whether the strongest visual signal on a page matches what the user is supposed to understand.",
-    position: { x: 58, y: 47 },
+    position: { x: 63, y: 46 },
   },
   {
     id: "amygdala",
@@ -113,7 +113,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
     functionText: "Helps flag emotionally important or urgent signals.",
     productText:
       "CueLens connects this to warnings, risk cues, and urgent language that may be visually overplayed or underplayed.",
-    position: { x: 45, y: 56 },
+    position: { x: 47, y: 57 },
   },
 ]
 
