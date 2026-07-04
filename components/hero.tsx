@@ -5,6 +5,7 @@ import { Upload, ScanSearch, ArrowRight, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
 import { MODE_LABELS } from "@/lib/analysis/types"
+import { GooeyLoader } from "@/components/ui/loader-10"
 import { CognitiveShaderBackground } from "@/components/cognitive-shader-background"
 import { InteractiveBrain } from "@/components/interactive-brain"
 
@@ -50,20 +51,14 @@ function ScanningCard({ mode }: { mode: Mode }) {
         </span>
       </div>
 
-      {/* Warm shimmer progress bar */}
-      <div
-        className="relative h-1.5 overflow-hidden rounded-full"
-        style={{ background: "rgba(34,27,22,0.07)" }}
-      >
-        <div
-          aria-hidden="true"
-          className="cuelens-shimmer absolute inset-y-0 w-1/3 rounded-full"
-          style={{
-            background:
-              "linear-gradient(to right, transparent, var(--color-coral), transparent)",
-          }}
-        />
-      </div>
+      {/* Branded gooey scan loader — coral/amber wave in the CueLens palette */}
+      <GooeyLoader
+        aria-hidden="true"
+        className="self-center text-[9px]"
+        primaryColor="#E85D4F"
+        secondaryColor="#F4B942"
+        borderColor="rgba(34,27,22,0.12)"
+      />
 
       {/* Detail text */}
       <p
