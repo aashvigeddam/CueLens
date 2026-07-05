@@ -15,7 +15,15 @@ function severityDot(severity: string) {
 
 // ─── Exported component ────────────────────────────────────────────────────────
 
-export function AnnotatedPreview() {
+interface AnnotatedPreviewProps {
+  onMarkerClick?: (index: number) => void
+  focusedIndex?: number | null
+}
+
+export function AnnotatedPreview({
+  onMarkerClick,
+  focusedIndex = null,
+}: AnnotatedPreviewProps) {
   const { status, previewUrl, fileName, results } = useAnalysis()
 
   const isScanning = status === "scanning"
@@ -188,24 +196,39 @@ export function AnnotatedPreview() {
             {/* ── Numbered markers after scan ── */}
             {isDone &&
               results.map((r, i) => (
-                <div
+                <button
                   key={r.id}
-                  className="absolute cuelens-fade-in"
-                  style={{ top: r.marker.top, left: r.marker.left, animationDelay: `${i * 80}ms` }}
-                  aria-label={`Flag ${r.label}: ${r.title}`}
+                  type="button"
+                  data-issue-marker
+                  onClick={() => onMarkerClick?.(i)}
+                  aria-label={`View finding ${i + 1}: ${r.title}`}
+                  aria-pressed={focusedIndex === i}
+                  className="absolute cuelens-fade-in transition-transform duration-150 hover:scale-110"
+                  style={{
+                    top: r.marker.top,
+                    left: r.marker.left,
+                    animationDelay: `${i * 80}ms`,
+                    background: "transparent",
+                    border: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                  }}
                 >
                   <span
                     className="flex size-7 items-center justify-center rounded-full text-[11px] font-semibold"
                     style={{
                       background: severityDot(r.severity),
                       color: "#FFFDF8",
-                      boxShadow: `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
+                      boxShadow:
+                        focusedIndex === i
+                          ? `0 0 0 3px rgba(232,93,79,0.55), 0 2px 10px ${severityDot(r.severity)}55`
+                          : `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
                       fontFamily: "var(--font-elms), system-ui, sans-serif",
                     }}
                   >
                     {i + 1}
                   </span>
-                </div>
+                </button>
               ))}
           </div>
         </div>

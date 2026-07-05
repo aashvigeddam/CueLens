@@ -403,6 +403,20 @@
   transform-origin: bottom center;
 }
 
+/* Spotlight dim layer fade-in */
+@keyframes cuelens-dim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.cuelens-dim-in {
+  animation: cuelens-dim-in 0.18s ease both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cuelens-cell,
   .cuelens-scanline,
@@ -413,7 +427,8 @@
   .cuelens-fade-in,
   .cuelens-card-in,
   .cuelens-point-pulse,
-  .cuelens-card-pop {
+  .cuelens-card-pop,
+  .cuelens-dim-in {
     animation: none;
     opacity: 1;
     transform: none;

@@ -140,7 +140,15 @@ function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: nu
 
 // ─── Exported component ────────────────────────────────────────────────────────
 
-export function ConflictCards() {
+interface ConflictCardsProps {
+  focusedIndex?: number | null
+  registerCardRef?: (index: number, el: HTMLDivElement | null) => void
+}
+
+export function ConflictCards({
+  focusedIndex = null,
+  registerCardRef,
+}: ConflictCardsProps) {
   const { results, disclaimer } = useAnalysis()
 
   if (!results.length) return null
@@ -183,11 +191,40 @@ export function ConflictCards() {
 
         {/* Cards grid */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((r, i) => (
-            <div key={r.id} className="cuelens-card-in" style={{ animationDelay: `${i * 70}ms` }}>
-              <ConflictCard conflict={r} index={i} />
-            </div>
-          ))}
+          {results.map((r, i) => {
+            const focused = focusedIndex === i
+            return (
+              <div
+                key={r.id}
+                ref={(el) => registerCardRef?.(i, el)}
+                className="cuelens-card-in"
+                style={{
+                  animationDelay: `${i * 70}ms`,
+                  scrollMarginTop: 90,
+                  // Spotlight: lift above the dim layer. animation:none drops
+                  // the entrance animation's fill so the transform applies.
+                  ...(focused
+                    ? {
+                        animation: "none",
+                        position: "relative" as const,
+                        zIndex: 40,
+                        transform: "translateY(-4px) scale(1.015)",
+                        boxShadow:
+                          "0 24px 70px rgba(34,27,22,0.18), 0 0 0 2px rgba(232,93,79,0.45)",
+                        borderRadius: 16,
+                        transition:
+                          "transform 180ms ease, box-shadow 180ms ease",
+                      }
+                    : {
+                        transition:
+                          "transform 180ms ease, box-shadow 180ms ease",
+                      }),
+                }}
+              >
+                <ConflictCard conflict={r} index={i} />
+              </div>
+            )
+          })}
         </div>
 
         {/* Mode disclaimer (Finance & Medical) */}
