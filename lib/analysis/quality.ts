@@ -1,0 +1,201 @@
+// ─── Validation, repair, and quality gate for AI analysis output ──────────────
+// Structural validity is not enough: a payload can be schema-correct and still
+// be generic filler, duplicated, unsafe, or mis-annotated. Everything here runs
+// server-side before a payload is allowed to reach the UI. If the gate fails,
+// the caller falls back to the mock payload instead of showing weak output.
+
+import type {
+  AnalysisPayload,
+  AnalysisResult,
+  Confidence,
+  Mode,
+  Severity,
+} from "./types"
+
+// Canonical mode disclaimers — always stamped server-side; the model's own
+// disclaimer text is never trusted or forwarded.
+export const MODE_DISCLAIMERS: Record<Mode, string | null> = {
+  general: null,
+  finance:
+    "This mode identifies potential cognitive conflicts in financial interface design. It does not constitute financial advice, evaluate the suitability of any product or investment, or make recommendations about financial decisions. All flags require review by a qualified human reviewer.",
+  medical:
+    "This mode formats potential conflicts as draft use-error review entries for evaluation by a qualified human factors reviewer. It is not a regulatory submission tool, does not establish FDA or IEC 62366 compliance, and does not constitute medical advice, diagnosis, or treatment recommendation. All entries require expert human review before any design decision is made.",
+}
+
+const SEVERITIES: Severity[] = ["Critical", "High", "Medium", "Low"]
+const CONFIDENCES: Confidence[] = ["low", "medium", "high"]
+
+const MIN_USABLE_FINDINGS = 3
+const MAX_FINDINGS = 6
+
+// Generic-filler phrases that indicate a finding is not tied to visible
+// evidence. A finding matching one of these AND containing no quoted UI text
+// is rejected.
+const GENERIC_PHRASES =
+  /\b(the design|the interface could|could be clearer|improve (the )?contrast|consider adjusting|users? (may|might) be confused|visual hierarchy issue|general(ly)? confusing)\b/i
+
+// Unsafe phrasing per mode — checked on recommendations only, because
+// explanations legitimately quote diagnosis-sounding or promise-sounding text
+// that is visible in the screenshot.
+const SAFETY_VIOLATIONS: Partial<Record<Mode, RegExp>> = {
+  finance:
+    /\b(you should (buy|sell|invest)|investment advice|guaranteed returns?|non-?compliant|violates (the )?(law|regulations?)|is illegal)\b/i,
+  medical:
+    /\b(you (have|likely have) [a-z]|diagnos(is|ed) (is|with)|(start|stop) taking (this|your)|take this (medication|drug)|clinically (proven|validated)|seek treatment for your)\b/i,
+}
+
+const HAS_QUOTED_TEXT = /["“”'‘’][^"“”'‘’]{2,}["“”'‘’]/
+
+export type GateResult =
+  | { ok: true; payload: AnalysisPayload; dropped: string[] }
+  | { ok: false; reason: string }
+
+function normalize(s: string): string {
+  return s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim()
+}
+
+/** Parse a CSS percentage string; returns null if unusable. */
+function parsePct(v: unknown): number | null {
+  if (typeof v !== "string") return null
+  const n = parseFloat(v)
+  return Number.isFinite(n) ? n : null
+}
+
+function clampPct(n: number): string {
+  return `${Math.min(95, Math.max(5, Math.round(n)))}%`
+}
+
+function isNonEmptyString(v: unknown, min = 1): v is string {
+  return typeof v === "string" && v.trim().length >= min
+}
+
+/**
+ * Validate/repair a single raw finding. Returns the repaired finding, or a
+ * string describing why it was dropped.
+ */
+function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
+  if (!raw || typeof raw !== "object") return "not_an_object"
+  const o = raw as Record<string, unknown>
+
+  // Required text fields — repair is unsafe here, so reject when missing.
+  for (const field of ["title", "type", "mechanism", "explanation", "recommendation"]) {
+    if (!isNonEmptyString(o[field], 3)) return `missing_${field}`
+  }
+  const title = (o.title as string).trim()
+  const explanation = (o.explanation as string).trim()
+  const recommendation = (o.recommendation as string).trim()
+
+  // Severity: repair capitalization; reject anything else.
+  const sevRaw = typeof o.severity === "string" ? o.severity.trim() : ""
+  const severity = SEVERITIES.find((s) => s.toLowerCase() === sevRaw.toLowerCase())
+  if (!severity) return `invalid_severity:${sevRaw || "missing"}`
+
+  // Confidence: optional; normalize, drop silently if invalid.
+  const confRaw = typeof o.confidence === "string" ? o.confidence.trim().toLowerCase() : ""
+  const confidence = CONFIDENCES.find((c) => c === confRaw)
+
+  // Evidence: optional field, but its content requirements are enforced by the
+  // generic-filler check below (evidence may also live at the start of the
+  // explanation, which the prompt mandates).
+  const evidence = isNonEmptyString(o.evidence, 10) ? (o.evidence as string).trim() : undefined
+
+  // Marker: parse and clamp into the visible 5–95% band; reject if unparsable.
+  const m = o.marker as Record<string, unknown> | undefined
+  const top = parsePct(m?.top)
+  const left = parsePct(m?.left)
+  if (top === null || left === null) return "invalid_marker"
+
+  // Generic-filler check: a finding whose text trips the filler patterns and
+  // contains no quoted visible UI text anywhere is not evidence-based.
+  const allText = `${title} ${evidence ?? ""} ${explanation}`
+  if (GENERIC_PHRASES.test(allText) && !HAS_QUOTED_TEXT.test(allText)) {
+    return "generic_no_evidence"
+  }
+  if (explanation.length < 80) return "explanation_too_thin"
+
+  // Safety: recommendations must stay in interface-review territory.
+  const safety = SAFETY_VIOLATIONS[mode]
+  if (safety && safety.test(recommendation)) return "safety_violation"
+
+  return {
+    id: "0", // restamped after filtering
+    label: "0",
+    title,
+    severity,
+    type: (o.type as string).trim(),
+    mechanism: (o.mechanism as string).trim(),
+    explanation,
+    recommendation,
+    marker: { top: clampPct(top), left: clampPct(left) },
+    ...(evidence ? { evidence } : {}),
+    ...(confidence ? { confidence } : {}),
+  }
+}
+
+/**
+ * Full pipeline: structural repair per finding, dedupe, safety, count gate,
+ * canonical disclaimer stamping, id restamping. Never throws.
+ */
+export function repairAndGate(parsed: unknown, mode: Mode): GateResult {
+  if (!parsed || typeof parsed !== "object") return { ok: false, reason: "not_an_object" }
+  const o = parsed as Record<string, unknown>
+  if (!Array.isArray(o.results)) return { ok: false, reason: "results_not_array" }
+  if (o.results.length === 0) return { ok: false, reason: "empty_results" }
+
+  const dropped: string[] = []
+  const seenTitles = new Set<string>()
+  const seenRecs = new Set<string>()
+  const usable: AnalysisResult[] = []
+
+  for (const raw of o.results as unknown[]) {
+    const repaired = repairFinding(raw, mode)
+    if (typeof repaired === "string") {
+      dropped.push(repaired)
+      continue
+    }
+    // Dedupe on normalized title and normalized recommendation — repeated
+    // wording is a strong signal of low-effort output.
+    const tKey = normalize(repaired.title)
+    const rKey = normalize(repaired.recommendation)
+    if (seenTitles.has(tKey)) {
+      dropped.push("duplicate_title")
+      continue
+    }
+    if (seenRecs.has(rKey)) {
+      dropped.push("duplicate_recommendation")
+      continue
+    }
+    seenTitles.add(tKey)
+    seenRecs.add(rKey)
+    usable.push(repaired)
+  }
+
+  if (usable.length < MIN_USABLE_FINDINGS) {
+    return {
+      ok: false,
+      reason: `too_few_usable:${usable.length} dropped=[${dropped.join(",")}]`,
+    }
+  }
+
+  // Cap at MAX_FINDINGS, keeping the most severe first when trimming.
+  let results = usable
+  if (results.length > MAX_FINDINGS) {
+    results = [...results]
+      .sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+      .slice(0, MAX_FINDINGS)
+  }
+
+  // Restamp sequential ids/labels so markers and cards always align 1:1.
+  results = results.map((r, i) => ({ ...r, id: String(i + 1), label: String(i + 1) }))
+
+  return {
+    ok: true,
+    dropped,
+    payload: {
+      mode,
+      // Server-stamped: the model's disclaimer text is never forwarded.
+      disclaimer: MODE_DISCLAIMERS[mode],
+      results,
+    },
+  }
+}

@@ -63,8 +63,10 @@ Schema:
       "severity": "Critical" | "High" | "Medium" | "Low",
       "type": "<conflict category specific to the mode>",
       "mechanism": "<name of the cognitive mechanism triggered>",
-      "explanation": "<what is visible, what conflict it creates, what user misunderstanding results — 2-5 sentences>",
+      "evidence": "<what is LITERALLY visible that supports this flag — quote visible text exactly where possible. Visible facts only, no inference.>",
+      "explanation": "<what conflict the visible evidence creates and what user misunderstanding results — 2-5 sentences. Clearly separate inference from evidence: inference belongs here, evidence belongs in the evidence field.>",
       "recommendation": "<concrete action for a human reviewer — 1-3 sentences>",
+      "confidence": "low" | "medium" | "high",
       "marker": { "top": "<CSS % pointing at the flagged element>", "left": "<CSS % pointing at the flagged element>" }
     }
   ]
@@ -73,11 +75,25 @@ Schema:
 Hard constraints:
 - id and label must be identical strings: "1", "2", "3", etc.
 - severity must be exactly one of: Critical, High, Medium, Low
+- confidence must be exactly one of: low, medium, high — use "low" whenever the
+  screenshot evidence is partial, blurry, cropped, or ambiguous
 - marker top and left must be percentage strings, e.g. "23%", "67%"
 - marker values must be between "5%" and "95%"
 - Markers must point to the actual element being flagged — not random positions
-- Produce between 1 and 7 results — quality over quantity
+- Produce between 3 and 6 results when the screenshot supports them; never pad
+  with weak flags to reach a count
+- Each finding must be meaningfully different from every other finding — no
+  repeated titles, no repeated recommendation wording
 - Do not give medical advice, financial advice, clinical diagnosis, or investment recommendations
+
+Bad-output rules — output violating any of these will be rejected:
+- No finding like "button could be clearer" unless it names the visible button/label and its location.
+- No "improve contrast" style advice unless it points to a specific visible element.
+- No findings based only on assumptions about screens, states, or text not visible in this screenshot.
+- No claims about user intent ("the designer wanted", "users are trying to").
+- No legal, medical, or financial conclusions; no compliance judgments.
+- No citations to external sources, studies, or guidelines.
+- No markdown, code fences, or commentary outside the single JSON object.
 `.trim()
 
 // ─── Severity guide ────────────────────────────────────────────────────────────
@@ -217,11 +233,13 @@ export function buildUserPrompt(mode: Mode): string {
     `Analyze the attached interface screenshot in ${modeLabel} mode.\n\n` +
     `For each flag you identify:\n` +
     `1. Name the specific visible element or quote the visible text in the title.\n` +
-    `2. Describe what is visually present, what conflict it creates, and what ` +
-    `user misunderstanding it could produce — in the explanation.\n` +
-    `3. Place the marker on or near the actual element in the screenshot.\n` +
-    `4. Only flag things that are genuinely visible. If the interface is clean ` +
-    `and has few conflicts, return fewer flags — do not pad.\n\n` +
+    `2. Put ONLY what is literally visible in the evidence field — quote text exactly.\n` +
+    `3. Explain in the explanation what conflict that evidence creates and what ` +
+    `user misunderstanding it could produce. Inference goes here, never in evidence.\n` +
+    `4. Rate your confidence low/medium/high based purely on evidence strength.\n` +
+    `5. Place the marker on or near the actual element in the screenshot.\n` +
+    `6. Only flag things that are genuinely visible. If the interface is clean, ` +
+    `return fewer, stronger flags with honest confidence ratings — do not pad.\n\n` +
     `Return only the JSON object. No commentary before or after.`
   )
 }

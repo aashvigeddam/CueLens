@@ -5,11 +5,11 @@
 // The frontend sees the same AnalysisPayload shape either way.
 
 import Anthropic from "@anthropic-ai/sdk"
-import type { Mode, AnalysisPayload, AnalysisResult, Severity } from "@/lib/analysis/types"
+import type { Mode, AnalysisPayload } from "@/lib/analysis/types"
 import { getMockPayload } from "@/lib/analysis/mock-results"
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/analysis/prompts"
+import { repairAndGate } from "@/lib/analysis/quality"
 
-const VALID_SEVERITIES = new Set<string>(["Critical", "High", "Medium", "Low"])
 const MODEL = "claude-sonnet-4-6"
 const MAX_TOKENS = 2048
 const TIMEOUT_MS = 30_000 // 30 s — fall back to mock if AI hasn't responded
@@ -22,7 +22,7 @@ type LogReason =
   | "timeout"
   | "api_error"
   | "parse_error"
-  | "validation_error"
+  | "quality_gate"
   | "success"
 
 function log(source: LogSource, reason: LogReason, detail?: string) {
@@ -34,39 +34,6 @@ function log(source: LogSource, reason: LogReason, detail?: string) {
   } else {
     console.error(`${tag} ${reason}${detail ? `: ${detail}` : ""}`)
   }
-}
-
-// ─── Schema validation ─────────────────────────────────────────────────────────
-
-function isValidResult(r: unknown): r is AnalysisResult {
-  if (!r || typeof r !== "object") return false
-  const o = r as Record<string, unknown>
-  return (
-    typeof o.id === "string" &&
-    typeof o.label === "string" &&
-    typeof o.title === "string" &&
-    VALID_SEVERITIES.has(o.severity as string) &&
-    typeof o.type === "string" &&
-    typeof o.mechanism === "string" &&
-    typeof o.explanation === "string" &&
-    typeof o.recommendation === "string" &&
-    typeof o.marker === "object" &&
-    o.marker !== null &&
-    typeof (o.marker as Record<string, unknown>).top === "string" &&
-    typeof (o.marker as Record<string, unknown>).left === "string"
-  )
-}
-
-function isValidPayload(p: unknown): p is AnalysisPayload {
-  if (!p || typeof p !== "object") return false
-  const o = p as Record<string, unknown>
-  return (
-    typeof o.mode === "string" &&
-    (o.disclaimer === null || typeof o.disclaimer === "string") &&
-    Array.isArray(o.results) &&
-    (o.results as unknown[]).length > 0 &&
-    (o.results as unknown[]).every(isValidResult)
-  )
 }
 
 // ─── JSON extraction ───────────────────────────────────────────────────────────
@@ -169,24 +136,21 @@ export async function analyzeScreenshot(
       return getMockPayload(mode)
     }
 
-    // Validate against AnalysisPayload schema.
-    if (!isValidPayload(parsed)) {
-      log("mock", "validation_error", "response did not match AnalysisPayload schema")
+    // Repair, dedupe, safety-check, and quality-gate the parsed output.
+    // Weak, generic, duplicated, or unsafe findings never reach the UI.
+    const gate = repairAndGate(parsed, mode)
+    if (!gate.ok) {
+      log("mock", "quality_gate", gate.reason)
       return getMockPayload(mode)
     }
-
-    // Stamp the canonical mode and cast severity literals.
-    const validated: AnalysisPayload = {
-      ...parsed,
-      mode,
-      results: parsed.results.map((r) => ({
-        ...r,
-        severity: r.severity as Severity,
-      })),
+    if (gate.dropped.length > 0) {
+      console.log(
+        `[analyzeScreenshot][ai] dropped_findings=[${gate.dropped.join(",")}]`,
+      )
     }
 
     log("ai", "success")
-    return validated
+    return gate.payload
   } catch (err) {
     clearTimeout(timeoutId)
 

@@ -13,6 +13,9 @@ export const MODE_LABELS: Record<Mode, string> = {
 
 export type Severity = "Critical" | "High" | "Medium" | "Low"
 
+/** Model self-reported confidence for a finding (validated server-side). */
+export type Confidence = "low" | "medium" | "high"
+
 /** One flagged conflict item — same shape across all modes. */
 export type AnalysisResult = {
   /** Short numeric identifier shown on the marker, e.g. "1" */
@@ -37,6 +40,10 @@ export type AnalysisResult = {
   recommendation: string
   /** Where to place the marker on the uploaded screenshot (CSS %) */
   marker: { top: string; left: string }
+  /** Literal visible screenshot evidence supporting the flag (optional; AI path). */
+  evidence?: string
+  /** Model confidence in the finding, based on evidence strength (optional; AI path). */
+  confidence?: Confidence
 }
 
 /** Top-level result payload — what a future backend would return. */
