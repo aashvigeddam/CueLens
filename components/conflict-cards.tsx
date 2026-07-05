@@ -224,7 +224,7 @@ export function ConflictCards() {
             color: "rgba(34,27,22,0.32)",
           }}
         >
-          Prototype output — requires human review. No accuracy claim is made or implied.
+          Review output before using it. No accuracy claim is made or implied.
         </p>
       </div>
     </section>

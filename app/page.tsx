@@ -45,7 +45,7 @@ export default function Page() {
               color: "rgba(34,27,22,0.42)",
             }}
           >
-            Prototype output requires human review.
+            Review output before using it.
           </span>
         </div>
       </footer>

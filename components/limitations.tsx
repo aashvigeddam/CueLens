@@ -3,7 +3,7 @@ import { SectionHeading } from "@/components/section-heading"
 
 const points = [
   "Outputs are heuristic flags, not findings. Every item needs human review.",
-  "CueLens is a prototype and does not measure accuracy or prevent harm.",
+  "CueLens does not measure accuracy or prevent harm.",
   "Medical mode produces draft use-error review entries only — not a regulatory artifact.",
   "Context matters: a flagged signal may be intentional and correct for your product.",
   "Results depend on screenshot quality and what is visible in a single frame.",
@@ -17,7 +17,7 @@ export function Limitations() {
         <SectionHeading
           eyebrow="Limitations"
           title="What CueLens does not do"
-          description="Honest boundaries for a cognitive UI review prototype. Read these before relying on any output."
+          description="Honest boundaries for cognitive UI review. Read these before relying on any output."
         />
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">

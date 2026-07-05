@@ -630,39 +630,18 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           {exploreMode ? "Exit explore" : "Explore the brain"}
         </button>
 
-        <div
-          style={{
-            minHeight: 66,
-            background: "rgba(34,27,22,0.03)",
-            borderRadius: 12,
-            border: "1px solid rgba(34,27,22,0.07)",
-            padding: "10px 14px",
-          }}
-        >
-          {exploreMode ? (
-            <>
-              <p
-                className="text-[11px] font-semibold tracking-wide"
-                style={{
-                  fontFamily: "var(--font-coconat), Georgia, serif",
-                  color: "var(--color-ink)",
-                  marginBottom: 4,
-                }}
-              >
-                Explore mode
-              </p>
-              <p
-                className="text-[11px] leading-relaxed"
-                style={{
-                  fontFamily: "var(--font-elms), system-ui, sans-serif",
-                  color: "rgba(34,27,22,0.52)",
-                }}
-              >
-                The brain is paused for mapping. Click a glowing point to see
-                what that region does and why it matters for interface review.
-              </p>
-            </>
-          ) : (
+        {/* Idle hint only — in explore mode the floating region cards carry
+            the explanation, so no helper box is shown. */}
+        {!exploreMode && (
+          <div
+            style={{
+              minHeight: 66,
+              background: "rgba(34,27,22,0.03)",
+              borderRadius: 12,
+              border: "1px solid rgba(34,27,22,0.07)",
+              padding: "10px 14px",
+            }}
+          >
             <p
               className="text-xs leading-relaxed"
               style={{
@@ -673,8 +652,8 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
               Hover regions to learn how perception, language, and attention
               shape interface review.
             </p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   )

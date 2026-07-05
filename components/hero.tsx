@@ -89,7 +89,7 @@ export function Hero() {
                   color: "var(--color-coral)",
                 }}
               >
-                COGNITIVE UI REVIEW PROTOTYPE
+                COGNITIVE UI REVIEW
               </span>
             </div>
 
