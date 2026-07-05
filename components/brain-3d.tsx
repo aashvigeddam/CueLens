@@ -1,9 +1,45 @@
 "use client"
 
 import { Suspense, useRef, useEffect } from "react"
-import { Canvas, useFrame } from "@react-three/fiber"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useGLTF, OrbitControls } from "@react-three/drei"
+import type { OrbitControls as OrbitControlsImpl } from "three-stdlib"
 import * as THREE from "three"
+
+// ─── Canonical Explore pose ────────────────────────────────────────────────────
+// The map view every Explore session must end at, no matter how the brain was
+// rotated, dragged, floated, or resized beforehand.
+
+const EXPLORE_ROTATION_Y = -Math.PI / 2 // clean side profile of the GLB
+const EXPLORE_SCALE = 1.104 // default slider scale (0.96) x 1.15 explore boost
+const EXPLORE_CAMERA_POS = new THREE.Vector3(0, 0.1, 3.0)
+const EXPLORE_TARGET = new THREE.Vector3(0, 0, 0)
+
+// Eases the camera and OrbitControls target back to the canonical side view
+// while explore mode is active — this is what makes the pose deterministic
+// even after the user has drag-orbited the camera in normal mode.
+function ExploreCameraRig({
+  exploreMode,
+  controlsRef,
+}: {
+  exploreMode: boolean
+  controlsRef: React.RefObject<OrbitControlsImpl | null>
+}) {
+  const { camera } = useThree()
+
+  useFrame((_, delta) => {
+    if (!exploreMode) return
+    const ease = Math.min(1, delta * 4)
+    camera.position.lerp(EXPLORE_CAMERA_POS, ease)
+    const controls = controlsRef.current
+    if (controls) {
+      controls.target.lerp(EXPLORE_TARGET, ease)
+      controls.update()
+    }
+  })
+
+  return null
+}
 
 // ─── Brain mesh ────────────────────────────────────────────────────────────────
 
@@ -63,8 +99,9 @@ function BrainModel({
     if (!floatRef.current) return
 
     // Apply visual scale to outer group — this is how the slider changes size.
-    // Explore mode shows the brain ~15% larger; eased so it never snaps.
-    const targetScale = visualScale * (exploreMode ? 1.15 : 1)
+    // Explore mode locks to a fixed canonical scale so the map frame and dots
+    // always match, regardless of the slider value before entering explore.
+    const targetScale = exploreMode ? EXPLORE_SCALE : visualScale
     const currentScale = floatRef.current.scale.x
     const scaleEase = Math.min(1, delta * 4)
     floatRef.current.scale.setScalar(
@@ -72,14 +109,16 @@ function BrainModel({
     )
 
     if (exploreMode) {
-      // Explore: ease to a stable side-profile view (nearest equivalent of the
-      // map angle) and a still, centered position so overlay dots stay aligned.
-      const MAP_ANGLE = -Math.PI / 2 // side profile of the GLB
+      // Explore: ease to the canonical side-profile pose. The end state is
+      // exact and never depends on the pre-explore rotation or float phase.
       const rot = floatRef.current.rotation.y
       const settled =
-        Math.round((rot - MAP_ANGLE) / (Math.PI * 2)) * Math.PI * 2 + MAP_ANGLE
+        Math.round((rot - EXPLORE_ROTATION_Y) / (Math.PI * 2)) * Math.PI * 2 +
+        EXPLORE_ROTATION_Y
       const ease = Math.min(1, delta * 4)
       floatRef.current.rotation.y = rot + (settled - rot) * ease
+      floatRef.current.rotation.x += (0 - floatRef.current.rotation.x) * ease
+      floatRef.current.rotation.z += (0 - floatRef.current.rotation.z) * ease
       floatRef.current.position.y += (0 - floatRef.current.position.y) * ease
     } else {
       // Float: gentle sine around the origin — keeping the group centered on the
@@ -134,6 +173,7 @@ export function Brain3D({
   // Map slider range 0.35–0.85 to a strong visual group scale range 0.7–1.7
   // This is a direct 2.4× spread so min vs max is obviously different
   const visualScale = 0.7 + ((brainScale - 0.35) / (0.85 - 0.35)) * (1.7 - 0.7)
+  const controlsRef = useRef<OrbitControlsImpl | null>(null)
 
   return (
     <div
@@ -178,9 +218,12 @@ export function Brain3D({
           />
         </Suspense>
 
+        <ExploreCameraRig exploreMode={exploreMode} controlsRef={controlsRef} />
+
         {/* Target matches float y so drag-orbit pivots around the brain.
             Rotation is locked in explore mode so overlay dots stay aligned. */}
         <OrbitControls
+          ref={controlsRef}
           target={[0, 0, 0]}
           enableRotate={!exploreMode}
           enablePan={false}

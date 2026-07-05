@@ -54,7 +54,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps hold the goal in mind, focus attention, and choose the right response.",
     productText:
       "CueLens connects this to moments where a screen asks users to ignore a misleading visual cue and follow the actual meaning.",
-    position: { x: 59, y: 42 },
+    position: { x: 72.5, y: 35 },
   },
   {
     id: "broca",
@@ -64,7 +64,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps users process labels, messages, and interface copy.",
     productText:
       "CueLens connects this to wording that says one thing while the visuals suggest another.",
-    position: { x: 58, y: 52 },
+    position: { x: 70, y: 60 },
   },
   {
     id: "parietal",
@@ -74,7 +74,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps users locate information and understand what belongs together on a screen.",
     productText:
       "CueLens connects this to hidden context, separated disclosures, and layout choices that make important information easy to miss.",
-    position: { x: 47, y: 35 },
+    position: { x: 42.5, y: 17.5 },
   },
   {
     id: "anterior-cingulate",
@@ -84,7 +84,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Helps notice when two signals compete, such as a word meaning one thing while the visual cue suggests another.",
     productText:
       "This is the closest link to Stroop interference: text, color, hierarchy, or layout sending competing messages.",
-    position: { x: 49, y: 45 },
+    position: { x: 47.5, y: 42.5 },
   },
   {
     id: "hippocampus",
@@ -94,7 +94,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Supports memory for familiar patterns and learned interface expectations.",
     productText:
       "CueLens connects this to designs that break the patterns users have learned from every other interface.",
-    position: { x: 44, y: 56 },
+    position: { x: 35, y: 70 },
   },
   {
     id: "visual",
@@ -104,7 +104,7 @@ const BRAIN_REGIONS: BrainRegion[] = [
       "Processes what the user sees first, including color, contrast, shape, spacing, and emphasis.",
     productText:
       "CueLens checks whether the strongest visual signal on a page matches what the user is supposed to understand.",
-    position: { x: 35, y: 45 },
+    position: { x: 12.5, y: 42.5 },
   },
   {
     id: "amygdala",
@@ -113,9 +113,20 @@ const BRAIN_REGIONS: BrainRegion[] = [
     functionText: "Helps flag emotionally important or urgent signals.",
     productText:
       "CueLens connects this to warnings, risk cues, and urgent language that may be visually overplayed or underplayed.",
-    position: { x: 52, y: 59 },
+    position: { x: 55, y: 77.5 },
   },
 ]
+
+// ─── Brain map frame ───────────────────────────────────────────────────────────
+// A fixed-size overlay box centered on the settled explore brain. The brain's
+// on-screen size is fixed in explore mode (locked canonical scale + 400px
+// canvas), so this frame is defined in px and stays glued to the brain mass
+// at any card width. Region coordinates are percentages of THIS frame.
+
+const FRAME_W = 217 // px — width of the settled side-view silhouette box
+const FRAME_H = 160 // px — height of the silhouette box
+const FRAME_CX = 50 // % — frame center x within the canvas container
+const FRAME_CY = 48 // % — frame center y within the canvas container
 
 // ─── Region point button with tooltip ──────────────────────────────────────────
 
@@ -226,14 +237,17 @@ function RegionPoint({
 
 function RegionCard({
   region,
+  anchor,
   onClose,
   cardRef,
 }: {
   region: BrainRegion
+  /** Dot position as percentages of the canvas container (not the map frame). */
+  anchor: { x: number; y: number }
   onClose: () => void
   cardRef: React.RefObject<HTMLDivElement | null>
 }) {
-  const { x, y } = region.position
+  const { x, y } = anchor
 
   // Place the card on the side of the dot with the most room, clear of the dot.
   // clamp() keeps the far edge inside the brain card even for near-center dots.
@@ -407,6 +421,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
   const [brainScale, setBrainScale] = useState(SCALE_DEFAULT)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const canvasWrapRef = useRef<HTMLDivElement>(null)
 
   const selectedRegion = selectedId
     ? BRAIN_REGIONS.find((r) => r.id === selectedId) ?? null
@@ -443,6 +458,19 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
       document.removeEventListener("pointerdown", onPointerDown)
     }
   }, [selectedId])
+
+  // Convert a map-frame percentage position to canvas-container percentages
+  // so the floating card (which clamps against the container) anchors to the
+  // actual on-screen dot.
+  function frameToContainerPct(pos: { x: number; y: number }) {
+    const rect = canvasWrapRef.current?.getBoundingClientRect()
+    const W = rect?.width ?? 542
+    const H = rect?.height ?? 400
+    return {
+      x: FRAME_CX + ((pos.x / 100 - 0.5) * FRAME_W * 100) / W / 100 * 100,
+      y: FRAME_CY + ((pos.y / 100 - 0.5) * FRAME_H * 100) / H / 100 * 100,
+    }
+  }
 
   function handleExploreToggle() {
     setSelectedId(null)
@@ -508,7 +536,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
       </div>
 
       {/* 3D canvas — no wheel handler */}
-      <div className="relative z-10 flex-1 px-2">
+      <div ref={canvasWrapRef} className="relative z-10 flex-1 px-2">
         {webglOk === null ? (
           <div style={{ height: exploreMode ? 340 : 300 }} />
         ) : webglOk ? (
@@ -533,20 +561,37 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
               pointerEvents: "none",
             }}
           >
-            {BRAIN_REGIONS.map((region) => (
-              <RegionPoint
-                key={region.id}
-                region={region}
-                selected={region.id === selectedId}
-                onSelect={() => setSelectedId(region.id)}
-              />
-            ))}
+            {/* Brain map frame — fixed px box centered on the settled brain.
+                Dots are positioned as percentages of this frame, so they stay
+                glued to the brain mass instead of drifting with card width. */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: `${FRAME_CX}%`,
+                top: `${FRAME_CY}%`,
+                width: FRAME_W,
+                height: FRAME_H,
+                transform: "translate(-50%, -50%)",
+                pointerEvents: "none",
+              }}
+            >
+              {BRAIN_REGIONS.map((region) => (
+                <RegionPoint
+                  key={region.id}
+                  region={region}
+                  selected={region.id === selectedId}
+                  onSelect={() => setSelectedId(region.id)}
+                />
+              ))}
+            </div>
 
             {/* Floating info card near the selected dot */}
             {selectedRegion && (
               <RegionCard
                 key={selectedRegion.id}
                 region={selectedRegion}
+                anchor={frameToContainerPct(selectedRegion.position)}
                 onClose={() => setSelectedId(null)}
                 cardRef={cardRef}
               />
