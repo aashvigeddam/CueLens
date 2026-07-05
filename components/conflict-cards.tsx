@@ -31,16 +31,32 @@ const SEVERITY_COLORS: Record<Severity, { badge: string; dot: string; border: st
 
 // ─── Single conflict card ─────────────────────────────────────────────────────
 
-function ConflictCard({ conflict, index }: { conflict: AnalysisResult; index: number }) {
+function ConflictCard({
+  conflict,
+  index,
+  focused = false,
+}: {
+  conflict: AnalysisResult
+  index: number
+  focused?: boolean
+}) {
   const col = SEVERITY_COLORS[conflict.severity]
 
   return (
     <div
-      className="rounded-2xl border p-5 transition-shadow hover:shadow-md"
+      className="rounded-2xl border p-5 hover:shadow-md"
       style={{
         background: "#FFFDF8",
-        borderColor: "rgba(34,27,22,0.08)",
-        boxShadow: "0 1px 8px rgba(34,27,22,0.04)",
+        // Focus strengthens the card's own border — one surface, one frame.
+        borderWidth: 2,
+        borderColor: focused
+          ? "rgba(232,93,79,0.55)"
+          : "rgba(34,27,22,0.08)",
+        boxShadow: focused
+          ? "0 24px 70px rgba(34,27,22,0.18)"
+          : "0 1px 8px rgba(34,27,22,0.04)",
+        transition:
+          "border-color 180ms ease, box-shadow 180ms ease",
       }}
     >
       {/* Header row */}
@@ -201,27 +217,22 @@ export function ConflictCards({
                 style={{
                   animationDelay: `${i * 70}ms`,
                   scrollMarginTop: 90,
-                  // Spotlight: lift above the dim layer. animation:none drops
-                  // the entrance animation's fill so the transform applies.
+                  transition: "transform 180ms ease",
+                  // Spotlight: the wrapper only lifts and stacks — all visible
+                  // framing (border/shadow) lives on the card surface itself.
+                  // animation:none drops the entrance animation's fill so the
+                  // transform applies.
                   ...(focused
                     ? {
                         animation: "none",
                         position: "relative" as const,
                         zIndex: 40,
                         transform: "translateY(-4px) scale(1.015)",
-                        boxShadow:
-                          "0 24px 70px rgba(34,27,22,0.18), 0 0 0 2px rgba(232,93,79,0.45)",
-                        borderRadius: 16,
-                        transition:
-                          "transform 180ms ease, box-shadow 180ms ease",
                       }
-                    : {
-                        transition:
-                          "transform 180ms ease, box-shadow 180ms ease",
-                      }),
+                    : {}),
                 }}
               >
-                <ConflictCard conflict={r} index={i} />
+                <ConflictCard conflict={r} index={i} focused={focused} />
               </div>
             )
           })}
