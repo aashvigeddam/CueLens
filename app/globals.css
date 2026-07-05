@@ -349,9 +349,11 @@
   }
 }
 
+/* fill-mode "both" covers the stagger delay (backwards) and the end state
+   (forwards) — the base style stays visible so a dropped animation can never
+   leave the element stuck at opacity 0. */
 .cuelens-fade-in {
-  animation: cuelens-fade-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
-  opacity: 0;
+  animation: cuelens-fade-in 0.28s cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
 
 @keyframes cuelens-card-in {
@@ -366,8 +368,7 @@
 }
 
 .cuelens-card-in {
-  animation: cuelens-card-in 0.36s ease forwards;
-  opacity: 0;
+  animation: cuelens-card-in 0.36s ease both;
 }
 
 /* Brain-region point: soft outer-ring pulse */
