@@ -2,7 +2,7 @@
 
 import { Suspense, useRef, useEffect } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
-import { useGLTF, OrbitControls } from "@react-three/drei"
+import { useGLTF, OrbitControls, Html } from "@react-three/drei"
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib"
 import * as THREE from "three"
 
@@ -14,6 +14,134 @@ const EXPLORE_ROTATION_Y = -Math.PI / 2 // clean side profile of the GLB
 const EXPLORE_SCALE = 1.104 // default slider scale (0.96) x 1.15 explore boost
 const EXPLORE_CAMERA_POS = new THREE.Vector3(0, 0.1, 3.0)
 const EXPLORE_TARGET = new THREE.Vector3(0, 0, 0)
+
+// ─── Region hotspots ───────────────────────────────────────────────────────────
+// 3D anchors in the brain group's local space (model normalized to 1.0 on its
+// longest axis, centered at origin). Because the Html hotspots render inside
+// the same group as the mesh, they inherit the group's position, rotation and
+// scale — if the brain moves, the dots move with it.
+
+export type BrainHotspotRegion = {
+  id: string
+  name: string
+  shortLabel: string
+}
+
+const REGION_ANCHORS: Record<string, [number, number, number]> = {
+  // local = (0, screenY, -screenX) for the -PI/2 canonical yaw
+  prefrontal: [0, 0.185, -0.282],
+  broca: [0, -0.046, -0.25],
+  "anterior-cingulate": [0, 0.115, 0.031],
+  parietal: [0, 0.346, 0.094],
+  visual: [0, 0.115, 0.41],
+  hippocampus: [0, -0.139, 0.188],
+  amygdala: [0, -0.207, -0.063],
+}
+
+function RegionHotspot({
+  region,
+  anchor,
+  selected,
+  onSelect,
+}: {
+  region: BrainHotspotRegion
+  anchor: [number, number, number]
+  selected: boolean
+  onSelect: (id: string, rect: DOMRect) => void
+}) {
+  return (
+    <Html position={anchor} center zIndexRange={[950, 900]}>
+      <button
+        type="button"
+        data-region-point
+        aria-label={`Learn about ${region.name}`}
+        aria-pressed={selected}
+        className="group"
+        onClick={(e) => {
+          e.stopPropagation()
+          onSelect(region.id, (e.currentTarget as HTMLElement).getBoundingClientRect())
+        }}
+        onPointerDown={(e) => e.stopPropagation()}
+        style={{
+          position: "relative",
+          width: 30,
+          height: 30,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "transparent",
+          border: "none",
+          padding: 0,
+          margin: 0,
+          cursor: "pointer",
+          pointerEvents: "auto",
+          opacity: 1,
+          outlineColor: "#E85D4F",
+        }}
+      >
+        {/* Outer translucent ring — always visible, no animation dependency */}
+        <span
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "9999px",
+            border: selected
+              ? "2px solid rgba(143,45,45,0.6)"
+              : "2px solid rgba(192,86,46,0.55)",
+            background: selected
+              ? "rgba(154,52,24,0.16)"
+              : "rgba(192,86,46,0.15)",
+          }}
+        />
+        {/* Inner solid dot — visible warm fill, no animation dependency */}
+        <span
+          aria-hidden="true"
+          className="cuelens-point-pulse transition-transform duration-200 group-hover:scale-125 group-focus-visible:scale-125"
+          style={{
+            display: "block",
+            width: 16,
+            height: 16,
+            borderRadius: "9999px",
+            background: selected ? "#9A3412" : "#C0562E",
+            border: "2px solid #FFFDF8",
+            opacity: 1,
+          }}
+        />
+        {/* Tooltip — region name, shown on hover / keyboard focus */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[170px] -translate-x-1/2 translate-y-1 rounded-lg border px-2.5 py-1.5 text-left opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
+          style={{
+            background: "rgba(255,253,248,0.97)",
+            borderColor: "rgba(34,27,22,0.12)",
+            boxShadow: "0 2px 12px rgba(34,27,22,0.12)",
+          }}
+        >
+          <span
+            className="block text-[11px] font-semibold leading-tight"
+            style={{
+              fontFamily: "var(--font-coconat), Georgia, serif",
+              color: "var(--color-ink)",
+            }}
+          >
+            {region.name}
+          </span>
+          <span
+            className="block text-[10px] leading-tight"
+            style={{
+              fontFamily: "var(--font-elms), system-ui, sans-serif",
+              color: "#C0562E",
+              letterSpacing: "0.06em",
+            }}
+          >
+            {region.shortLabel}
+          </span>
+        </span>
+      </button>
+    </Html>
+  )
+}
 
 // Eases the camera and OrbitControls target back to the canonical side view
 // while explore mode is active — this is what makes the pose deterministic
@@ -47,10 +175,16 @@ function BrainModel({
   isScanning,
   visualScale,
   exploreMode,
+  regions,
+  selectedId,
+  onSelectRegion,
 }: {
   isScanning: boolean
   visualScale: number
   exploreMode: boolean
+  regions: BrainHotspotRegion[]
+  selectedId: string | null
+  onSelectRegion: (id: string, rect: DOMRect) => void
 }) {
   const { scene } = useGLTF("/models/brain.glb")
   const floatRef = useRef<THREE.Group>(null)
@@ -99,8 +233,8 @@ function BrainModel({
     if (!floatRef.current) return
 
     // Apply visual scale to outer group — this is how the slider changes size.
-    // Explore mode locks to a fixed canonical scale so the map frame and dots
-    // always match, regardless of the slider value before entering explore.
+    // Explore mode locks to a fixed canonical scale so the hotspots always
+    // match, regardless of the slider value before entering explore.
     const targetScale = exploreMode ? EXPLORE_SCALE : visualScale
     const currentScale = floatRef.current.scale.x
     const scaleEase = Math.min(1, delta * 4)
@@ -152,6 +286,23 @@ function BrainModel({
   return (
     <group ref={floatRef}>
       <primitive object={scene} />
+
+      {/* 3D-anchored hotspots — inside the same transform as the mesh, so
+          they inherit the brain's position, rotation, and scale exactly. */}
+      {exploreMode &&
+        regions.map((region) => {
+          const anchor = REGION_ANCHORS[region.id]
+          if (!anchor) return null
+          return (
+            <RegionHotspot
+              key={region.id}
+              region={region}
+              anchor={anchor}
+              selected={selectedId === region.id}
+              onSelect={onSelectRegion}
+            />
+          )
+        })}
     </group>
   )
 }
@@ -163,12 +314,18 @@ interface Brain3DProps {
   exploreMode?: boolean
   // 0.35–0.85 slider value; mapped to direct group scale
   brainScale?: number
+  regions?: BrainHotspotRegion[]
+  selectedId?: string | null
+  onSelectRegion?: (id: string, rect: DOMRect) => void
 }
 
 export function Brain3D({
   isScanning = false,
   exploreMode = false,
   brainScale = 0.48,
+  regions = [],
+  selectedId = null,
+  onSelectRegion = () => {},
 }: Brain3DProps) {
   // Map slider range 0.35–0.85 to a strong visual group scale range 0.7–1.7
   // This is a direct 2.4× spread so min vs max is obviously different
@@ -215,13 +372,15 @@ export function Brain3D({
             isScanning={isScanning}
             visualScale={visualScale}
             exploreMode={exploreMode}
+            regions={regions}
+            selectedId={selectedId}
+            onSelectRegion={onSelectRegion}
           />
         </Suspense>
 
         <ExploreCameraRig exploreMode={exploreMode} controlsRef={controlsRef} />
 
-        {/* Target matches float y so drag-orbit pivots around the brain.
-            Rotation is locked in explore mode so overlay dots stay aligned. */}
+        {/* Rotation is locked in explore mode so the side view stays put. */}
         <OrbitControls
           ref={controlsRef}
           target={[0, 0, 0]}
