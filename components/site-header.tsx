@@ -9,14 +9,7 @@ const navLinks = [
 
 export function SiteHeader() {
   return (
-    <header
-      className="sticky top-0 z-50"
-      style={{
-        background: "#FAF7EF",
-        borderBottom: "1px solid rgba(34,27,22,0.09)",
-        boxShadow: "0 1px 16px rgba(34,27,22,0.06)",
-      }}
-    >
+    <header className="header-glass sticky top-0 z-50">
       <div
         className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12"
       >
