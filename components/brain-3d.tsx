@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, useRef, useEffect } from "react"
+import { Suspense, useRef, useEffect, useState } from "react"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useGLTF, OrbitControls, Html } from "@react-three/drei"
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib"
@@ -49,14 +49,39 @@ function RegionHotspot({
   selected: boolean
   onSelect: (id: string, rect: DOMRect) => void
 }) {
+  // Hovered/focused/selected hotspots get a strictly higher zIndexRange than
+  // inactive ones, so the label always paints above every other dot. Each
+  // drei <Html> wrapper is its own stacking context — the tooltip can never
+  // escape it, so the wrapper itself must be raised.
+  const [raised, setRaised] = useState(false)
+  const onTop = raised || selected
+  const btnRef = useRef<HTMLButtonElement>(null)
+
+  // drei's <Html> only rewrites its wrapper z-index when the camera or object
+  // moves, so a dynamic zIndexRange prop is ignored in the settled explore
+  // pose. Instead, write the z-index straight onto the wrapper element (the
+  // nearest ancestor drei gave a numeric z-index).
+  useEffect(() => {
+    let node = btnRef.current?.parentElement ?? null
+    while (node && getComputedStyle(node).zIndex === "auto") {
+      node = node.parentElement
+    }
+    if (node) node.style.zIndex = onTop ? "1300" : "950"
+  }, [onTop])
+
   return (
     <Html position={anchor} center zIndexRange={[950, 900]}>
       <button
+        ref={btnRef}
         type="button"
         data-region-point
         aria-label={`Learn about ${region.name}`}
         aria-pressed={selected}
         className="group"
+        onMouseEnter={() => setRaised(true)}
+        onMouseLeave={() => setRaised(false)}
+        onFocus={() => setRaised(true)}
+        onBlur={() => setRaised(false)}
         onClick={(e) => {
           e.stopPropagation()
           onSelect(region.id, (e.currentTarget as HTMLElement).getBoundingClientRect())
