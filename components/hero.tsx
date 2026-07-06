@@ -98,7 +98,7 @@ export function Hero() {
                 color: "var(--color-ink)",
               }}
             >
-              See where your interface sends mixed signals.
+              Find the moments where your UI sends the wrong signal.
             </h1>
 
             {/* Subtitle */}
@@ -109,9 +109,9 @@ export function Hero() {
                 color: "rgba(34,27,22,0.62)",
               }}
             >
-              CueLens reviews UI screenshots for potential semantic-visual
-              conflicts, helping teams spot confusing cues before they become
-              user-facing friction.
+              CueLens reviews screenshots for confusing cues in labels, colors,
+              hierarchy, and warnings, helping teams and creators catch friction
+              before users do.
             </p>
 
             {/* Upload card / scanning card */}
