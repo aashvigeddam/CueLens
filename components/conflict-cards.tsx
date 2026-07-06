@@ -63,17 +63,31 @@ function ConflictCard({
           {index + 1}
         </span>
 
-        {/* Severity pill */}
-        <span
-          className="self-start rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide"
-          style={{
-            fontFamily: "var(--font-elms), system-ui, sans-serif",
-            background: col.badge,
-            borderColor: col.border,
-            color: col.dot,
-          }}
-        >
-          {conflict.severity}
+        {/* Severity pill + subtle confidence note */}
+        <span className="flex flex-col items-end gap-1">
+          <span
+            className="self-end rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide"
+            style={{
+              fontFamily: "var(--font-elms), system-ui, sans-serif",
+              background: col.badge,
+              borderColor: col.border,
+              color: col.dot,
+            }}
+          >
+            {conflict.severity}
+          </span>
+          {conflict.confidence && (
+            <span
+              className="text-[9px] tracking-wide"
+              style={{
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
+                color: "rgba(34,27,22,0.38)",
+              }}
+            >
+              {conflict.confidence.charAt(0).toUpperCase() + conflict.confidence.slice(1)}{" "}
+              confidence
+            </span>
+          )}
         </span>
       </div>
 
@@ -99,6 +113,20 @@ function ConflictCard({
         {conflict.title}
       </h3>
 
+      {/* Observed evidence — only when the finding carries it */}
+      {conflict.evidence && (
+        <p
+          className="mt-2 text-xs leading-relaxed"
+          style={{
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
+            color: "rgba(34,27,22,0.56)",
+          }}
+        >
+          <span style={{ color: "#C0562E", fontWeight: 600 }}>Observed evidence: </span>
+          {conflict.evidence}
+        </p>
+      )}
+
       {/* Explanation */}
       <p
         className="mt-2 text-xs leading-relaxed"
@@ -109,6 +137,20 @@ function ConflictCard({
       >
         {conflict.explanation}
       </p>
+
+      {/* Why this matters — one-sentence harm summary */}
+      {conflict.whyItMatters && (
+        <p
+          className="mt-2 text-xs leading-relaxed"
+          style={{
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
+            color: "rgba(34,27,22,0.66)",
+          }}
+        >
+          <span style={{ color: "#8F2D2D", fontWeight: 600 }}>Why this matters: </span>
+          {conflict.whyItMatters}
+        </p>
+      )}
 
       {/* Recommendation */}
       <div className="recommendation-box mt-3 rounded-lg border px-3 py-2.5">
@@ -123,6 +165,22 @@ function ConflictCard({
           {conflict.recommendation}
         </p>
       </div>
+
+      {/* Verify before acting — short human check */}
+      {conflict.verify && (
+        <p
+          className="mt-2.5 text-[11px] leading-relaxed"
+          style={{
+            fontFamily: "var(--font-elms), system-ui, sans-serif",
+            color: "rgba(34,27,22,0.52)",
+          }}
+        >
+          <span style={{ color: "rgba(34,27,22,0.62)", fontWeight: 600 }}>
+            Verify before acting:{" "}
+          </span>
+          {conflict.verify}
+        </p>
+      )}
 
       {/* Human review tag */}
       <p

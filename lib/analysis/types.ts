@@ -42,6 +42,10 @@ export type AnalysisResult = {
   marker: { top: string; left: string }
   /** Literal visible screenshot evidence supporting the flag (optional; AI path). */
   evidence?: string
+  /** One concise sentence of concrete user harm (optional; hidden when absent). */
+  whyItMatters?: string
+  /** Short question a human should answer before acting (optional; hidden when absent). */
+  verify?: string
   /** Model confidence in the finding, based on evidence strength (optional; AI path). */
   confidence?: Confidence
 }

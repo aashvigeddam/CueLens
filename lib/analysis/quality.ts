@@ -125,6 +125,13 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
   // explanation, which the prompt mandates).
   const evidence = isNonEmptyString(o.evidence, 10) ? (o.evidence as string).trim() : undefined
 
+  // Optional one-liners: harm sentence and verification question. Sanitized
+  // and passed through when present; the card hides them when absent.
+  const whyItMatters = isNonEmptyString(o.whyItMatters, 10)
+    ? (o.whyItMatters as string).trim()
+    : undefined
+  const verify = isNonEmptyString(o.verify, 10) ? (o.verify as string).trim() : undefined
+
   // Marker: parse and clamp into the visible 5–95% band; reject if unparsable.
   const m = o.marker as Record<string, unknown> | undefined
   const top = parsePct(m?.top)
@@ -180,6 +187,8 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
     recommendation: stripDashes(recommendation),
     marker: { top: clampPct(top), left: clampPct(left) },
     ...(evidence ? { evidence: stripDashes(evidence) } : {}),
+    ...(whyItMatters ? { whyItMatters: stripDashes(whyItMatters) } : {}),
+    ...(verify ? { verify: stripDashes(verify) } : {}),
     ...(confidence ? { confidence } : {}),
   }
 }

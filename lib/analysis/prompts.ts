@@ -72,6 +72,10 @@ Recommendation rules:
   promotional banner, or move the banner below the action area."
 - One primary change per recommendation; an alternative may follow after "or".
 - Never end a finding with only "review this" or "consider whether".
+- whyItMatters must be exactly one sentence of concrete user harm, no
+  restatement of the evidence, no design commentary.
+- verify must be exactly one short question a human reviewer can answer by
+  looking at the product, phrased so answering it confirms or dismisses the flag.
 `.trim()
 
 // ─── Honesty and scope rules ──────────────────────────────────────────────────
@@ -106,7 +110,9 @@ Schema:
       "mechanism": "<name of the cognitive mechanism triggered>",
       "evidence": "<what is LITERALLY visible that supports this flag, quote visible text exactly where possible. Visible facts only, no inference.>",
       "explanation": "<what conflict the visible evidence creates and what user misunderstanding results, 2-5 sentences. Clearly separate inference from evidence: inference belongs here, evidence belongs in the evidence field.>",
+      "whyItMatters": "<ONE concise sentence of concrete user harm, e.g. 'Users may act before reading the caution, especially when the action button has stronger visual weight.'>",
       "recommendation": "<concrete action for a human reviewer, 1-3 sentences>",
+      "verify": "<ONE short question a human should answer before acting on this flag, e.g. 'Confirm whether this action is immediate or opens a confirmation step.'>",
       "confidence": "low" | "medium" | "high",
       "marker": { "top": "<CSS % pointing at the flagged element>", "left": "<CSS % pointing at the flagged element>" }
     }
