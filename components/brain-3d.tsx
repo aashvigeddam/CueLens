@@ -334,7 +334,7 @@ export function Brain3D({
 
   return (
     <div
-      aria-label="3D brain model — drag to rotate"
+      aria-label="3D brain model, drag to rotate"
       role="img"
       style={{
         width: "100%",

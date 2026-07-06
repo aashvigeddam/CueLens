@@ -28,7 +28,7 @@ const results: AnalysisResult[] = [
     type: "Attention hierarchy conflict",
     mechanism: "Visual weight competition",
     explanation:
-      "A secondary element — such as a promotional banner, illustration, or supporting text — carries similar or greater visual weight than the primary call to action. This may draw attention away from the intended next step.",
+      "A secondary element, such as a promotional banner, illustration, or supporting text, carries similar or greater visual weight than the primary call to action. This may draw attention away from the intended next step.",
     recommendation:
       "Review whether the hierarchy of visual emphasis clearly guides the user toward the intended primary action before any supporting content.",
     marker: { top: "46%", left: "62%" },

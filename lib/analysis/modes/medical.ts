@@ -18,7 +18,7 @@ const results: AnalysisResult[] = [
     type: "Draft use-error flag",
     mechanism: "Color-based response priming",
     explanation:
-      "A control that performs a safety-critical action — such as stopping therapy, silencing a clinical alarm, or confirming an administration — is styled with a success or confirmatory visual treatment. In a clinical context, this may cause a user to under-weight the significance of the action or execute it without intended caution.",
+      "A control that performs a safety-critical action, such as stopping therapy, silencing a clinical alarm, or confirming an administration, is styled with a success or confirmatory visual treatment. In a clinical context, this may cause a user to under-weight the significance of the action or execute it without intended caution.",
     recommendation:
       "Draft use-error review entry: have a human factors reviewer evaluate whether safety-critical actions require a clearly distinct visual treatment that reflects their clinical weight.",
     marker: { top: "20%", left: "26%" },
@@ -31,7 +31,7 @@ const results: AnalysisResult[] = [
     type: "Draft use-error flag",
     mechanism: "Semantic interpretation conflict",
     explanation:
-      "Copy on the screen uses language such as 'your result is', 'you have', 'detected', or 'confirmed' in a context where the output is a screening score, risk estimate, or symptom checklist — not a clinical diagnosis. Users may interpret probabilistic or screening outputs as medical conclusions.",
+      "Copy on the screen uses language such as 'your result is', 'you have', 'detected', or 'confirmed' in a context where the output is a screening score, risk estimate, or symptom checklist, not a clinical diagnosis. Users may interpret probabilistic or screening outputs as medical conclusions.",
     recommendation:
       "Draft use-error review entry: review whether screening or risk tool outputs are clearly framed as non-diagnostic and whether the language could reasonably be interpreted as a clinical finding.",
     marker: { top: "36%", left: "54%" },
@@ -70,7 +70,7 @@ const results: AnalysisResult[] = [
     type: "Draft use-error flag",
     mechanism: "Asymmetric emphasis",
     explanation:
-      "A reassuring statement — such as 'most people experience no side effects' or 'this is a routine procedure' — is displayed in larger, bolder, or higher-contrast text than the adjacent caution or contraindication. The visual hierarchy may cause the caution to be under-weighted.",
+      "A reassuring statement, such as 'most people experience no side effects' or 'this is a routine procedure', is displayed in larger, bolder, or higher-contrast text than the adjacent caution or contraindication. The visual hierarchy may cause the caution to be under-weighted.",
     recommendation:
       "Draft use-error review entry: review whether reassurance and caution statements carry visual emphasis proportionate to their relative clinical significance.",
     marker: { top: "46%", left: "18%" },

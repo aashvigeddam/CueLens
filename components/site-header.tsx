@@ -23,7 +23,7 @@ export function SiteHeader() {
 
         {/* Logo — scrolls to top */}
         <SectionScrollLink
-          ariaLabel="CueLens — scroll to top"
+          ariaLabel="CueLens, scroll to top"
           className="flex items-center gap-2.5"
           style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.opacity = "0.8" }}

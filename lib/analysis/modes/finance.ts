@@ -31,7 +31,7 @@ const results: AnalysisResult[] = [
     explanation:
       "Information about fees, ongoing charges, or total cost of the transaction is positioned below or after the primary action control. A user who commits before reading the full screen may not have encountered the cost context.",
     recommendation:
-      "Review whether full cost disclosure — including fees and charges — is positioned before or alongside the primary action, not after it.",
+      "Review whether full cost disclosure, including fees and charges, is positioned before or alongside the primary action, not after it.",
     marker: { top: "72%", left: "32%" },
   },
   {
@@ -68,7 +68,7 @@ const results: AnalysisResult[] = [
     type: "Semantic-visual conflict",
     mechanism: "Label-style mismatch",
     explanation:
-      "A message containing risk, caution, or limitation language is displayed using a visual treatment — such as green, a checkmark, or a success card — commonly associated with positive confirmation. The label meaning and the visual tone point in different directions.",
+      "A message containing risk, caution, or limitation language is displayed using a visual treatment, such as green, a checkmark, or a success card, commonly associated with positive confirmation. The label meaning and the visual tone point in different directions.",
     recommendation:
       "Review whether cautionary financial disclosures use a visual treatment that is consistent with their cautionary content.",
     marker: { top: "28%", left: "44%" },

@@ -186,7 +186,7 @@ export function Hero() {
                             color: "rgba(34,27,22,0.42)",
                           }}
                         >
-                          PNG, JPG, WebP — any interface frame
+                          PNG, JPG, or WebP, any interface frame
                         </span>
                       </>
                     )}

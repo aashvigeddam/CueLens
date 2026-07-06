@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/section-heading"
 const points = [
   "Outputs are heuristic flags, not findings. Every item needs human review.",
   "CueLens does not measure accuracy or prevent harm.",
-  "Medical mode produces draft use-error review entries only — not a regulatory artifact.",
+  "Medical mode produces draft use-error review entries only, not a regulatory artifact.",
   "Context matters: a flagged signal may be intentional and correct for your product.",
   "Results depend on screenshot quality and what is visible in a single frame.",
   "No claim of compliance with FDA, IEC, or any standard is made or implied.",

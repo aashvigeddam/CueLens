@@ -6,19 +6,19 @@ const rows = [
     id: "UE-01",
     element: "Primary confirm control",
     note: "Color may be read as a non-destructive action.",
-    severity: "Draft — review",
+    severity: "Draft: review",
   },
   {
     id: "UE-02",
     element: "Dosage input grouping",
     note: "Adjacent fields could be perceived as a single unit.",
-    severity: "Draft — review",
+    severity: "Draft: review",
   },
   {
     id: "UE-03",
     element: "Status indicator",
     note: "Indicator weight competes with the primary message.",
-    severity: "Draft — review",
+    severity: "Draft: review",
   },
 ]
 

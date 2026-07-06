@@ -70,6 +70,17 @@ function isNonEmptyString(v: unknown, min = 1): v is string {
 }
 
 /**
+ * House style: no em/en dashes in user-visible text. Numeric ranges become
+ * hyphens; prose dashes become commas. Never rejects, only rewrites.
+ */
+export function stripDashes(text: string): string {
+  return text
+    .replace(/(\d)\s*[—–]\s*(\d)/g, "$1-$2")
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/,\s*,/g, ",")
+}
+
+/**
  * Validate/repair a single raw finding. Returns the repaired finding, or a
  * string describing why it was dropped.
  */
@@ -120,14 +131,14 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
   return {
     id: "0", // restamped after filtering
     label: "0",
-    title,
+    title: stripDashes(title),
     severity,
-    type: (o.type as string).trim(),
-    mechanism: (o.mechanism as string).trim(),
-    explanation,
-    recommendation,
+    type: stripDashes((o.type as string).trim()),
+    mechanism: stripDashes((o.mechanism as string).trim()),
+    explanation: stripDashes(explanation),
+    recommendation: stripDashes(recommendation),
     marker: { top: clampPct(top), left: clampPct(left) },
-    ...(evidence ? { evidence } : {}),
+    ...(evidence ? { evidence: stripDashes(evidence) } : {}),
     ...(confidence ? { confidence } : {}),
   }
 }

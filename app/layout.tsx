@@ -40,7 +40,7 @@ const tanker = localFont({
 })
 
 export const metadata: Metadata = {
-  title: 'CueLens — Cognitive UI Review',
+  title: 'CueLens: Cognitive UI Review',
   description:
     'CueLens reviews uploaded interface screenshots and flags potential semantic-visual conflicts for human review.',
   generator: 'v0.app',
