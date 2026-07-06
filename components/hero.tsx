@@ -98,7 +98,7 @@ export function Hero() {
                 color: "var(--color-ink)",
               }}
             >
-              Find the moments where your UI sends the wrong signal.
+              Find the places where your UI sends mixed signals.
             </h1>
 
             {/* Subtitle */}
