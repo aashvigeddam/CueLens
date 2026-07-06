@@ -9,10 +9,8 @@ const navLinks = [
 
 export function SiteHeader() {
   return (
-    <header className="header-glass sticky top-0 z-50">
-      <div
-        className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-12"
-      >
+    <header className="sticky top-0 z-50 px-4 pt-3 sm:px-6">
+      <div className="header-glass-shell mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl px-4 sm:px-6 lg:px-8">
 
         {/* Logo — scrolls to top */}
         <SectionScrollLink

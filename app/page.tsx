@@ -7,7 +7,7 @@ import { AnalysisProvider } from "@/components/analysis-context"
 export default function Page() {
   return (
     <div
-      className="relative min-h-screen overflow-x-hidden"
+      className="relative min-h-screen overflow-x-clip"
       style={{ background: "#FAF7EF" }}
     >
       <AnalysisProvider>
