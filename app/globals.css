@@ -357,27 +357,47 @@
    so toggling focus never shifts layout. */
 .result-card-glass {
   position: relative;
-  background:
-    radial-gradient(
-      130% 70% at 18% 0%,
-      rgba(255, 255, 255, 0.42),
-      transparent 55%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(255, 253, 248, 0.88),
-      rgba(250, 241, 226, 0.7)
-    );
-  -webkit-backdrop-filter: blur(16px) saturate(145%);
-  backdrop-filter: blur(16px) saturate(145%);
-  border: 2px solid rgba(192, 86, 46, 0.28);
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34),
+    rgba(255, 248, 238, 0.16)
+  );
+  border: 1px solid rgba(192, 86, 46, 0.24);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -1px 0 rgba(192, 86, 46, 0.06),
-    0 18px 42px rgba(88, 48, 32, 0.13);
+    inset 0 -1px 0 rgba(192, 86, 46, 0.08),
+    0 22px 54px rgba(88, 48, 32, 0.13);
+  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(24px) saturate(175%);
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease;
+}
+
+/* Glass glare: reflection sweep that sits under the content layer */
+.result-card-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.56), transparent 34%),
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.22),
+      transparent 28%,
+      transparent 72%,
+      rgba(232, 93, 79, 0.06)
+    );
+  opacity: 0.75;
+}
+
+/* Keep card content above the glare layer */
+.result-card-glass > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Marker-click spotlight state: coral frame hugging this same surface */
@@ -385,8 +405,29 @@
   border-color: rgba(232, 93, 79, 0.68);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 0 26px rgba(255, 255, 255, 0.2),
     0 24px 60px rgba(143, 45, 45, 0.24),
     0 0 0 6px rgba(232, 93, 79, 0.1);
+}
+
+/* Warm field behind the results grid so the card blur has something to frost */
+.results-glass-field {
+  position: relative;
+}
+
+.results-glass-field::before {
+  content: "";
+  position: absolute;
+  inset: -48px -16px;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 48% at 24% 14%, rgba(232, 93, 79, 0.1), transparent 70%),
+    radial-gradient(48% 44% at 78% 72%, rgba(244, 185, 66, 0.1), transparent 70%),
+    linear-gradient(120deg, rgba(255, 255, 255, 0.55), rgba(255, 248, 238, 0) 62%);
+}
+
+.results-glass-field > * {
+  position: relative;
 }
 
 /* Warm glass card surfaces */

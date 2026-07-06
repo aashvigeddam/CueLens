@@ -114,7 +114,7 @@ function ConflictCard({
       <div
         className="mt-3 rounded-lg border px-3 py-2.5"
         style={{
-          background: "rgba(244,185,66,0.06)",
+          background: "rgba(255,251,240,0.66)",
           borderColor: "rgba(244,185,66,0.18)",
         }}
       >
@@ -161,7 +161,7 @@ export function ConflictCards({
 
   return (
     <section className="px-4 pb-16 pt-10 sm:px-6">
-      <div className="mx-auto max-w-6xl">
+      <div className="results-glass-field mx-auto max-w-6xl">
 
         {/* Section heading */}
         <div className="mb-6 flex flex-col gap-1">
