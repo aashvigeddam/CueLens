@@ -44,22 +44,10 @@ function ConflictCard({
 
   return (
     <div
-      className="rounded-2xl border p-5 hover:shadow-md"
-      style={{
-        background: "rgba(255,253,248,0.82)",
-        backdropFilter: "blur(10px) saturate(120%)",
-        WebkitBackdropFilter: "blur(10px) saturate(120%)",
-        // Focus strengthens the card's own border — one surface, one frame.
-        borderWidth: 2,
-        borderColor: focused
-          ? "rgba(232,93,79,0.55)"
-          : "rgba(192,86,46,0.18)",
-        boxShadow: focused
-          ? "inset 0 1px 0 rgba(255,255,255,0.8), 0 24px 70px rgba(34,27,22,0.2), 0 10px 30px rgba(143,45,45,0.12)"
-          : "inset 0 1px 0 rgba(255,255,255,0.8), 0 4px 18px rgba(34,27,22,0.06)",
-        transition:
-          "border-color 180ms ease, box-shadow 180ms ease",
-      }}
+      className={
+        "result-card-glass rounded-2xl p-5" +
+        (focused ? " result-card-glass-focused" : "")
+      }
     >
       {/* Header row */}
       <div className="flex items-start justify-between gap-3">
