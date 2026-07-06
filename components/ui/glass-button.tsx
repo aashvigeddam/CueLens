@@ -12,9 +12,15 @@ const glassButtonVariants = cva(
         lg: "text-lg font-medium",
         icon: "h-10 w-10",
       },
+      variant: {
+        neutral: "",
+        warm: "glass-button-warm",
+        subtle: "glass-button-subtle",
+      },
     },
     defaultVariants: {
       size: "default",
+      variant: "neutral",
     },
   }
 );
@@ -43,11 +49,11 @@ export interface GlassButtonProps
 }
 
 const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
-  ({ className, children, size, contentClassName, ...props }, ref) => {
+  ({ className, children, size, variant, contentClassName, ...props }, ref) => {
     return (
       <div className={cn("glass-button-wrap cursor-pointer rounded-full", className)}>
         <button
-          className={cn("glass-button", glassButtonVariants({ size }))}
+          className={cn("glass-button", glassButtonVariants({ size, variant }))}
           ref={ref}
           {...props}
         >

@@ -204,9 +204,12 @@ export function Hero() {
                         fontFamily: "var(--font-elms), system-ui, sans-serif",
                         ...(mode === m
                           ? {
-                              background: "var(--color-coral)",
-                              borderColor: "var(--color-coral)",
-                              color: "#ffffff",
+                              background:
+                                "linear-gradient(135deg, rgba(232,93,79,0.4), rgba(192,86,46,0.22))",
+                              backdropFilter: "blur(10px) saturate(140%)",
+                              borderColor: "rgba(232,93,79,0.45)",
+                              color: "#8F2D2D",
+                              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
                             }
                           : {
                               background: "rgba(255,253,248,0.5)",
@@ -227,7 +230,8 @@ export function Hero() {
                   onClick={runScan}
                   disabled={!fileName}
                   size="sm"
-                  className={cn("mt-4 block w-full", fileName && "glass-button-coral")}
+                  variant={fileName ? "warm" : "neutral"}
+                  className="mt-4 block w-full"
                   contentClassName="flex items-center justify-center gap-2 py-3 text-sm font-semibold"
                   style={{ fontFamily: "var(--font-elms), system-ui, sans-serif" }}
                 >

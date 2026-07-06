@@ -473,15 +473,10 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           type="button"
           onClick={handleExploreToggle}
           size="sm"
+          variant="warm"
           className="self-start"
           contentClassName="text-xs font-medium"
-          style={{
-            fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "var(--color-coral)",
-            ...(exploreMode
-              ? { background: "rgba(232,93,79,0.14)" }
-              : {}),
-          }}
+          style={{ fontFamily: "var(--font-elms), system-ui, sans-serif" }}
         >
           {exploreMode ? "Exit explore" : "Explore the brain"}
         </GlassButton>
