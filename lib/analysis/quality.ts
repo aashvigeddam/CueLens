@@ -25,7 +25,6 @@ export const MODE_DISCLAIMERS: Record<Mode, string | null> = {
 const SEVERITIES: Severity[] = ["Critical", "High", "Medium", "Low"]
 const CONFIDENCES: Confidence[] = ["low", "medium", "high"]
 
-const MIN_USABLE_FINDINGS = 3
 const MAX_FINDINGS = 6
 
 // Generic-filler phrases that indicate a finding is not tied to visible
@@ -215,7 +214,6 @@ export function repairAndGate(parsed: unknown, mode: Mode): GateResult {
   if (!parsed || typeof parsed !== "object") return { ok: false, reason: "not_an_object" }
   const o = parsed as Record<string, unknown>
   if (!Array.isArray(o.results)) return { ok: false, reason: "results_not_array" }
-  if (o.results.length === 0) return { ok: false, reason: "empty_results" }
 
   const dropped: string[] = []
   const seenTitles = new Set<string>()
@@ -245,10 +243,24 @@ export function repairAndGate(parsed: unknown, mode: Mode): GateResult {
     usable.push(repaired)
   }
 
-  if (usable.length < MIN_USABLE_FINDINGS) {
+  // Zero usable findings is a valid outcome: either the model declared a clean
+  // scan, or every returned finding was weak/generic and got dropped. Either
+  // way the UI shows the clean-scan state instead of invented findings.
+  if (usable.length === 0) {
+    const rawSummary =
+      typeof o.summary === "string" && o.summary.trim().length >= 10
+        ? limitSentences(stripDashes(o.summary.trim()), 1)
+        : undefined
     return {
-      ok: false,
-      reason: `too_few_usable:${usable.length} dropped=[${dropped.join(",")}]`,
+      ok: true,
+      dropped,
+      payload: {
+        mode,
+        disclaimer: MODE_DISCLAIMERS[mode],
+        results: [],
+        cleanScan: true,
+        ...(rawSummary ? { summary: rawSummary } : {}),
+      },
     }
   }
 

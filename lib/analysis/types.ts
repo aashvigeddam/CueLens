@@ -55,6 +55,10 @@ export type AnalysisPayload = {
   mode: Mode
   disclaimer: string | null  // null for General; non-null for Finance & Medical
   results: AnalysisResult[]
+  /** True when the scan found no strong cognitive conflicts (results is empty). */
+  cleanScan?: boolean
+  /** One-sentence model summary for a clean scan (optional; sanitized server-side). */
+  summary?: string
 }
 
 export const SEVERITY_ORDER: Severity[] = ["Critical", "High", "Medium", "Low"]

@@ -103,8 +103,9 @@ Honesty rules, strictly enforced:
 - Do not invent text, buttons, or visual elements that are not present.
 - Do not assume what is below the fold or outside the crop.
 - If the screenshot shows a simple, clean interface with few conflicts, return
-  fewer results (minimum 1). Do not pad with weak flags to reach a count target.
-- Never fabricate a conflict to hit 5 results. 3 strong results beat 5 weak ones.
+  fewer results, including zero. Do not pad with weak flags to reach a count target.
+- Never fabricate a conflict to hit a count. Prefer a clean scan over weak
+  speculation: an empty results array is better than one unsupported finding.
 - Do not flag general design preferences or aesthetic choices as conflicts.
 `.trim()
 
@@ -117,6 +118,8 @@ Schema:
 {
   "mode": "<mode string>",
   "disclaimer": "<string or null>",
+  "cleanScan": <true ONLY when results is an empty array, otherwise false or omitted>,
+  "summary": "<one short sentence describing why the screenshot looks clear; include ONLY when results is empty>",
   "results": [
     {
       "id": "<string>",
@@ -144,8 +147,12 @@ Hard constraints:
 - marker top and left must be percentage strings, e.g. "23%", "67%"
 - marker values must be between "5%" and "95%"
 - Markers must point to the actual element being flagged, not random positions
-- Produce between 3 and 6 results when the screenshot supports them; never pad
-  with weak flags to reach a count
+- Finding count follows the evidence, never a target:
+  return 0 findings (empty results array) if no strong cognitive conflicts are
+  visible; 1 or 2 if only weak or isolated issues exist; 3 to 5 only when there
+  are genuinely clear issues. A clean scan is a valid, correct answer.
+- If the screenshot appears mostly clear, return an empty results array, set
+  cleanScan to true, and include a one-sentence summary
 - Each finding must be meaningfully different from every other finding, no
   repeated titles, no repeated recommendation wording
 - Do not give medical advice, financial advice, clinical diagnosis, or investment recommendations

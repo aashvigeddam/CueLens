@@ -55,7 +55,9 @@ export function AnnotatedPreview({
           {isScanning
             ? "Reviewing for potential conflicts…"
             : isDone
-            ? `${results.length} heuristic flag${results.length !== 1 ? "s" : ""} found`
+            ? results.length > 0
+              ? `${results.length} heuristic flag${results.length !== 1 ? "s" : ""} found`
+              : "No strong cognitive conflicts found"
             : "Ready to scan"}
         </h2>
 
@@ -103,7 +105,7 @@ export function AnnotatedPreview({
                 }}
               >
                 <ScanSearch className="size-3" aria-hidden="true" />
-                {results.length} flags
+                {results.length > 0 ? `${results.length} flags` : "clean scan"}
               </span>
             )}
           </div>
