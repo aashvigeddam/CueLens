@@ -30,7 +30,7 @@ export function AnnotatedPreview({
   const isDone = status === "done"
 
   return (
-    <section id="examples" className="px-4 pb-0 pt-12 sm:px-6">
+    <section className="px-4 pb-0 pt-12 sm:px-6">
       <div className="mx-auto max-w-6xl">
 
         {/* Section label */}

@@ -5,7 +5,6 @@ import { SectionScrollLink } from "@/components/ui/section-scroll-link"
 
 const navLinks = [
   { label: "Review Modes", targetId: "review-modes" },
-  { label: "Examples",     targetId: "examples"     },
 ]
 
 export function SiteHeader() {
