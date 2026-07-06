@@ -111,13 +111,7 @@ function ConflictCard({
       </p>
 
       {/* Recommendation */}
-      <div
-        className="mt-3 rounded-lg border px-3 py-2.5"
-        style={{
-          background: "rgba(255,251,240,0.66)",
-          borderColor: "rgba(244,185,66,0.18)",
-        }}
-      >
+      <div className="recommendation-box mt-3 rounded-lg border px-3 py-2.5">
         <p
           className="text-[11px] leading-relaxed"
           style={{
