@@ -220,11 +220,12 @@ export function ConflictCards({
                   transition: "transform 180ms ease",
                   // Spotlight: the wrapper only lifts and stacks — all visible
                   // framing (border/shadow) lives on the card surface itself.
-                  // animation:none drops the entrance animation's fill so the
-                  // transform applies.
+                  // animationName (longhand, so it never conflicts with the
+                  // animationDelay longhand above) drops the entrance
+                  // animation and its fill so the transform applies.
                   ...(focused
                     ? {
-                        animation: "none",
+                        animationName: "none",
                         position: "relative" as const,
                         zIndex: 40,
                         transform: "translateY(-4px) scale(1.015)",
