@@ -60,7 +60,7 @@ export function Hero() {
   return (
     <section
       id="run"
-      className="relative overflow-hidden px-6 py-16 sm:py-24 lg:px-12"
+      className="relative overflow-hidden px-6 pb-16 pt-24 sm:pb-24 sm:pt-28 lg:px-12"
       style={{ background: "var(--color-ivory)" }}
     >
       {/* Animated shader background — loads client-side, falls back to CSS */}
