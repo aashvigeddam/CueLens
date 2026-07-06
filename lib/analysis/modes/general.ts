@@ -11,100 +11,100 @@ const results: AnalysisResult[] = [
   {
     id: "1",
     label: "1",
-    title: "Destructive action styled with a success color in the upper action area",
+    title: "Destructive action styled in a success color",
     severity: "Critical",
     type: "Semantic-visual conflict",
     mechanism: "Color-based response priming",
     evidence:
-      "In the top-left action area, an action that removes or discards something is rendered as a filled green button, the same treatment used for save and confirm actions elsewhere on the screen.",
+      "In the top-left action area, a destructive button uses the same green fill as save actions.",
     explanation:
-      "Green fill is a learned safe-to-proceed cue. When a destructive control carries the exact treatment of a constructive one, a user scanning by color rather than reading labels can trigger an irreversible removal while intending to save. The mismatch sits directly on the decision point, not in supporting content.",
+      "Green signals a safe action, so users scanning by color can trigger an irreversible removal.",
     whyItMatters:
-      "Users can permanently destroy data while believing they are confirming a safe action.",
+      "Users can destroy data while believing they are confirming something safe.",
     recommendation:
-      "Make the destructive control visually distinct from constructive ones: use a neutral or cautionary treatment for it, and add a confirmation step before the irreversible action completes.",
+      "Use a caution color and add a confirmation step before the destructive action completes.",
     verify:
-      "Confirm whether the green control actually performs a destructive or irreversible action.",
+      "Does the green control perform a destructive or irreversible action?",
     confidence: "high",
     marker: { top: "22%", left: "24%" },
   },
   {
     id: "2",
     label: "2",
-    title: "Promotional content outweighs the primary action in the right-side panel",
+    title: "Promotion outweighs the primary action",
     severity: "High",
     type: "Attention hierarchy conflict",
     mechanism: "Visual weight competition",
     evidence:
-      "In the right-side panel near mid-screen, a promotional banner uses larger type and stronger color than the primary action button positioned beneath it.",
+      "In the right-side panel, a promotional banner is larger and brighter than the primary button below it.",
     explanation:
-      "The banner captures first fixation because it is bigger and brighter than the control the screen exists to serve. A user's eye lands on the promotion, and the intended next step reads as secondary content. This raises the chance of a wrong first click or of the primary path being missed entirely.",
+      "The banner takes first attention, so the intended next step reads as secondary content.",
     whyItMatters:
-      "Users may click the promotion first and never reach the step the screen is designed for.",
+      "Users may click the promotion first and miss the main action.",
     recommendation:
-      "Make the primary action visually stronger than the promotional banner, or move the banner below the action area so it no longer competes at the decision point.",
+      "Make the primary action stronger than the banner, or move the banner below it.",
     verify:
-      "Confirm which element the product team intends as the primary next step on this screen.",
+      "Which element is meant to be the primary next step here?",
     confidence: "high",
     marker: { top: "46%", left: "62%" },
   },
   {
     id: "3",
     label: "3",
-    title: "Button label in the left column names a state, not the action it triggers",
+    title: "Button label names a state, not an action",
     severity: "High",
     type: "Semantic-visual conflict",
     mechanism: "Label-action mismatch",
     evidence:
-      "In the left column above mid-screen, a button carries a noun-style label that describes a category or status rather than a verb describing what pressing it does.",
+      "In the left column, a button uses a noun label instead of a verb.",
     explanation:
-      "A noun label reads as a description, so the user must guess whether pressing it opens, applies, or toggles something. At a decision point this produces hesitation and misfires: the user either avoids the control or presses it expecting a different outcome than it delivers.",
+      "A noun reads as a description, so users must guess what pressing it does.",
     whyItMatters:
-      "Users hesitate or trigger an unexpected outcome because the label does not state what pressing it does.",
+      "Users hesitate or trigger an outcome they did not expect.",
     recommendation:
-      "Rename the button to a direct action verb that states the outcome, for example change a status-style label to a form like 'Apply filter' or 'Open settings' that matches what actually happens.",
+      "Rename the button to an action verb that states the outcome.",
     verify:
-      "Confirm what pressing the labeled control actually does and whether the outcome matches a verb label.",
+      "What does pressing this control actually do?",
     confidence: "medium",
     marker: { top: "34%", left: "18%" },
   },
   {
     id: "4",
     label: "4",
-    title: "Caution text sits below the action it qualifies in the lower content area",
+    title: "Caution text sits below the action it qualifies",
     severity: "Medium",
     type: "Reading order conflict",
     mechanism: "Spatial sequence priming",
     evidence:
-      "In the lower-center content area, a caution note about a fee or limitation is placed underneath the button it qualifies, outside the natural reading path to that button.",
+      "In the lower-center area, a caution note about a fee sits under the button it qualifies.",
     explanation:
-      "Reading proceeds top to bottom, so the qualifier arrives after the commitment opportunity. A user who acts on first read completes the action without having seen the constraint, then encounters it only afterward. The cost is a surprised user rather than an immediate wrong action, which keeps the risk moderate.",
+      "Reading runs top to bottom, so the warning arrives after the chance to act.",
     whyItMatters:
-      "Users may commit to the action before ever seeing the constraint that qualifies it.",
+      "Users may commit before ever seeing the constraint.",
     recommendation:
-      "Move the caution text above or directly beside the action it qualifies so it is read before the button can be pressed.",
+      "Move the caution text above or beside the action it qualifies.",
     verify:
-      "Confirm whether the caution applies before the action is taken or only afterward.",
+      "Does the caution apply before the action is taken?",
     confidence: "medium",
     marker: { top: "70%", left: "40%" },
   },
   {
     id: "5",
     label: "5",
-    title: "Confirm and cancel carry equal weight in the bottom confirmation area",
+    title: "Confirm and cancel look interchangeable",
     severity: "Medium",
     type: "Spatial grouping conflict",
     mechanism: "Proximity and symmetry grouping",
     evidence:
-      "In the bottom confirmation area, the confirm and cancel controls appear side by side at the same size, same shape, and near-identical fill, with no emphasis difference between them.",
+      "In the bottom confirmation area, confirm and cancel share the same size, shape, and fill.",
     explanation:
-      "Symmetric twins force the user to read both labels carefully before every choice, because nothing about the shapes says which is the expected path. Under time pressure this slows the response and occasionally produces the opposite selection, though the user can usually recover.",
+      "Nothing signals the expected path, so quick choices can land on the wrong button.",
     whyItMatters:
-      "Users choosing quickly may select the opposite action from the one they intend.",
+      "Users choosing quickly may pick the opposite action.",
     recommendation:
-      "Increase the visual emphasis of the intended primary action and reduce the secondary one to a quieter style, or separate the two controls so they no longer read as an interchangeable pair.",
+      "Increase emphasis on the primary action and reduce the secondary one.",
     verify:
-      "Confirm which of the two actions the product expects most users to take here.",
+      "Which action do most users take on this screen?",
     confidence: "medium",
     marker: { top: "82%", left: "55%" },
   },

@@ -96,6 +96,16 @@ export function stripDashes(text: string): string {
 }
 
 /**
+ * Cap a text at N sentences. Safe trim: never cuts mid-sentence, never
+ * rejects. Used to keep card copy scannable when the model over-writes.
+ */
+export function limitSentences(text: string, max: number): string {
+  const sentences = text.match(/[^.!?]+[.!?]+(\s|$)/g)
+  if (!sentences || sentences.length <= max) return text
+  return sentences.slice(0, max).join("").trim()
+}
+
+/**
  * Validate/repair a single raw finding. Returns the repaired finding, or a
  * string describing why it was dropped.
  */
@@ -144,7 +154,7 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
   if (GENERIC_PHRASES.test(allText) && !HAS_QUOTED_TEXT.test(allText)) {
     return "generic_no_evidence"
   }
-  if (explanation.length < 80) return "explanation_too_thin"
+  if (explanation.length < 40) return "explanation_too_thin"
 
   // Evidence-first: a finding must carry visible evidence, either a usable
   // evidence field or quoted UI text somewhere. Generic pattern claims that
@@ -183,12 +193,16 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
     severity,
     type: stripDashes((o.type as string).trim()),
     mechanism: stripDashes((o.mechanism as string).trim()),
-    explanation: stripDashes(explanation),
-    recommendation: stripDashes(recommendation),
+    // Sentence caps are safe trims, never rejections: explanation 2 sentences,
+    // the one-liner fields 1 sentence each.
+    explanation: limitSentences(stripDashes(explanation), 2),
+    recommendation: limitSentences(stripDashes(recommendation), 1),
     marker: { top: clampPct(top), left: clampPct(left) },
-    ...(evidence ? { evidence: stripDashes(evidence) } : {}),
-    ...(whyItMatters ? { whyItMatters: stripDashes(whyItMatters) } : {}),
-    ...(verify ? { verify: stripDashes(verify) } : {}),
+    ...(evidence ? { evidence: limitSentences(stripDashes(evidence), 1) } : {}),
+    ...(whyItMatters
+      ? { whyItMatters: limitSentences(stripDashes(whyItMatters), 1) }
+      : {}),
+    ...(verify ? { verify: limitSentences(stripDashes(verify), 1) } : {}),
     ...(confidence ? { confidence } : {}),
   }
 }

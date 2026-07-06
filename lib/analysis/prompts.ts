@@ -78,6 +78,23 @@ Recommendation rules:
   looking at the product, phrased so answering it confirms or dismisses the flag.
 `.trim()
 
+// ─── Copy length rules ────────────────────────────────────────────────────────
+
+const COPY_LENGTH_RULES = `
+Copy length rules, every field must be short and scannable:
+- title: max 10 words.
+- evidence: 1 sentence, max 24 words, must still include the location phrase.
+- explanation: 1 to 2 sentences, max 45 words total.
+- whyItMatters: 1 sentence, max 22 words.
+- recommendation: 1 sentence, max 28 words.
+- verify: 1 short question, max 20 words.
+Write plain English. No academic wording, no filler, no repeated phrases across
+findings. A reader should be able to scan a finding in a few seconds.
+Example of too long: "The visual channel says all clear while the text says be
+careful. Most users resolve the conflict in favor of the stronger channel."
+Better: "The success styling may make users skim past the caution."
+`.trim()
+
 // ─── Honesty and scope rules ──────────────────────────────────────────────────
 
 const HONESTY_RULES = `
@@ -109,9 +126,9 @@ Schema:
       "type": "<conflict category specific to the mode>",
       "mechanism": "<name of the cognitive mechanism triggered>",
       "evidence": "<what is LITERALLY visible that supports this flag, quote visible text exactly where possible. Visible facts only, no inference.>",
-      "explanation": "<what conflict the visible evidence creates and what user misunderstanding results, 2-5 sentences. Clearly separate inference from evidence: inference belongs here, evidence belongs in the evidence field.>",
+      "explanation": "<what conflict the visible evidence creates and what user misunderstanding results, 1-2 short sentences. Clearly separate inference from evidence: inference belongs here, evidence belongs in the evidence field.>",
       "whyItMatters": "<ONE concise sentence of concrete user harm, e.g. 'Users may act before reading the caution, especially when the action button has stronger visual weight.'>",
-      "recommendation": "<concrete action for a human reviewer, 1-3 sentences>",
+      "recommendation": "<one concrete action sentence for a human reviewer>",
       "verify": "<ONE short question a human should answer before acting on this flag, e.g. 'Confirm whether this action is immediate or opens a confirmation step.'>",
       "confidence": "low" | "medium" | "high",
       "marker": { "top": "<CSS % pointing at the flagged element>", "left": "<CSS % pointing at the flagged element>" }
@@ -288,6 +305,7 @@ export function buildSystemPrompt(mode: Mode): string {
   return [
     SYSTEM_PROMPTS[mode],
     EVIDENCE_RULES,
+    COPY_LENGTH_RULES,
     FALSE_POSITIVE_RULES,
     RECOMMENDATION_RULES,
     HONESTY_RULES,
