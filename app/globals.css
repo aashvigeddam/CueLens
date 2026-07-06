@@ -179,6 +179,145 @@
   }
 }
 
+/* ─── CueLens warm liquid-glass system ──────────────────────────────────────── */
+
+.all-unset {
+  all: unset;
+}
+
+.glass-button-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.glass-button {
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 9999px;
+  background: var(--glass-btn-bg, rgba(255, 253, 248, 0.55));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-btn-border, rgba(192, 86, 46, 0.3));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(34, 27, 22, 0.05);
+  color: var(--glass-btn-text, #221b16);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
+}
+
+.glass-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45),
+    rgba(255, 255, 255, 0) 48%
+  );
+  pointer-events: none;
+}
+
+.glass-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  pointer-events: none;
+}
+
+.glass-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 6px 20px var(--glass-btn-glow, rgba(34, 27, 22, 0.12));
+}
+
+.glass-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+  box-shadow: inset 0 2px 6px rgba(34, 27, 22, 0.08);
+}
+
+.glass-button:focus-visible {
+  outline: 2px solid #e85d4f;
+  outline-offset: 2px;
+}
+
+.glass-button:disabled {
+  cursor: not-allowed;
+}
+
+.glass-button-text {
+  color: inherit;
+}
+
+.glass-button-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -7px;
+  height: 12px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    50% 100% at 50% 0%,
+    rgba(34, 27, 22, 0.16),
+    transparent 70%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Coral primary CTA flavor */
+.glass-button-coral {
+  --glass-btn-bg: rgba(232, 93, 79, 0.85);
+  --glass-btn-border: rgba(232, 93, 79, 0.55);
+  --glass-btn-text: #fffdf8;
+  --glass-btn-glow: rgba(232, 93, 79, 0.35);
+}
+
+/* Warm glass card surfaces */
+.glass-surface {
+  background: rgba(255, 253, 248, 0.72);
+  border: 1px solid rgba(192, 86, 46, 0.16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 18px rgba(34, 27, 22, 0.06);
+}
+
+.glass-surface-strong {
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(192, 86, 46, 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 20px rgba(34, 27, 22, 0.06);
+}
+
+.glass-surface-subtle {
+  background: rgba(255, 253, 248, 0.45);
+  border: 1px solid rgba(192, 86, 46, 0.12);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-button,
+  .glass-button:hover:not(:disabled),
+  .glass-button:active:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+}
+
 /* CueLens typography utilities */
 .font-heading {
   font-family: var(--font-coconat), Georgia, serif;

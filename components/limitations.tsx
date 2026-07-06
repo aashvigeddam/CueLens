@@ -24,7 +24,7 @@ export function Limitations() {
           {points.map((point) => (
             <div
               key={point}
-              className="flex items-start gap-3 rounded-xl border border-border bg-card/50 px-4 py-4 backdrop-blur"
+              className="glass-surface flex items-start gap-3 rounded-xl px-4 py-4"
             >
               <Info
                 className="mt-0.5 size-4 shrink-0 text-muted-foreground"

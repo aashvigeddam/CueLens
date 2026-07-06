@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react"
 import dynamic from "next/dynamic"
 import { X } from "lucide-react"
+import { GlassButton } from "@/components/ui/glass-button"
 import type { BrainHotspotRegion } from "@/components/brain-3d"
 
 const Brain3D = dynamic(
@@ -360,9 +361,11 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
       className="relative flex h-full min-h-[520px] flex-col overflow-hidden rounded-2xl border lg:min-h-[580px]"
       style={{
         background: exploreMode
-          ? "linear-gradient(160deg, #FFFDF8 60%, rgba(255,216,184,0.18) 100%)"
-          : "var(--color-bone)",
-        borderColor: "rgba(34,27,22,0.08)",
+          ? "linear-gradient(160deg, rgba(255,253,248,0.9) 60%, rgba(255,216,184,0.22) 100%)"
+          : "rgba(255,253,248,0.8)",
+        backdropFilter: "blur(10px)",
+        WebkitBackdropFilter: "blur(10px)",
+        borderColor: "rgba(192,86,46,0.14)",
         boxShadow:
           "0 2px 24px rgba(34,27,22,0.06), inset 0 1px 0 rgba(255,255,255,0.85)",
         transition: "background 0.4s ease",
@@ -466,30 +469,27 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
 
       {/* Bottom: explore button + hint box */}
       <div className="relative z-10 flex flex-col gap-3 p-5 pt-3">
-        <button
+        <GlassButton
           type="button"
           onClick={handleExploreToggle}
-          className="self-start rounded-full border px-5 py-2 text-xs font-medium transition-all hover:-translate-y-0.5 hover:shadow-sm active:translate-y-0"
+          size="sm"
+          className="self-start"
+          contentClassName="text-xs font-medium"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            borderColor: "var(--color-coral)",
             color: "var(--color-coral)",
-            background: exploreMode ? "rgba(232,93,79,0.08)" : "transparent",
-            transition: "background 0.2s ease",
+            ...(exploreMode
+              ? { background: "rgba(232,93,79,0.14)" }
+              : {}),
           }}
         >
           {exploreMode ? "Exit explore" : "Explore the brain"}
-        </button>
+        </GlassButton>
 
         {!exploreMode && (
           <div
-            style={{
-              minHeight: 66,
-              background: "rgba(34,27,22,0.03)",
-              borderRadius: 12,
-              border: "1px solid rgba(34,27,22,0.07)",
-              padding: "10px 14px",
-            }}
+            className="glass-surface-subtle"
+            style={{ minHeight: 66, borderRadius: 12, padding: "10px 14px" }}
           >
             <p
               className="text-xs leading-relaxed"

@@ -46,7 +46,9 @@ function ConflictCard({
     <div
       className="rounded-2xl border p-5 hover:shadow-md"
       style={{
-        background: "#FFFDF8",
+        background: "rgba(255,253,248,0.9)",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
         // Focus strengthens the card's own border — one surface, one frame.
         borderWidth: 2,
         borderColor: focused

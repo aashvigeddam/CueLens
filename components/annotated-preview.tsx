@@ -63,9 +63,11 @@ export function AnnotatedPreview({
         <div
           className="relative mt-6 overflow-hidden rounded-2xl border"
           style={{
-            background: "#FFFDF8",
-            borderColor: "rgba(34,27,22,0.09)",
-            boxShadow: "0 4px 32px rgba(34,27,22,0.07)",
+            background: "rgba(255,253,248,0.85)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            borderColor: "rgba(192,86,46,0.14)",
+            boxShadow: "0 4px 32px rgba(34,27,22,0.07), inset 0 1px 0 rgba(255,255,255,0.8)",
           }}
         >
           {/* Fake browser chrome */}

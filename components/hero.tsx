@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
 import { MODE_LABELS } from "@/lib/analysis/types"
 import { GooeyLoader } from "@/components/ui/loader-10"
+import { GlassButton } from "@/components/ui/glass-button"
 import { CognitiveShaderBackground } from "@/components/cognitive-shader-background"
 import { InteractiveBrain } from "@/components/interactive-brain"
 
@@ -16,11 +17,7 @@ const modes: Mode[] = ["general", "finance", "medical"]
 function ScanningCard({ mode }: { mode: Mode }) {
   return (
     <div
-      className="rounded-2xl border"
-      style={{
-        background: "var(--color-bone)",
-        borderColor: "rgba(34,27,22,0.1)",
-      }}
+      className="glass-surface-strong rounded-2xl"
       role="status"
       aria-live="polite"
       aria-label={`Analyzing ${MODE_LABELS[mode].toLowerCase()} interface screenshot`}
@@ -121,15 +118,7 @@ export function Hero() {
             {isScanning ? (
               <ScanningCard mode={mode} />
             ) : (
-              <div
-                className="rounded-2xl border p-5 transition-shadow duration-200 hover:shadow-md"
-                style={{
-                  background: "var(--color-bone)",
-                  borderColor: "rgba(34,27,22,0.1)",
-                  boxShadow:
-                    "0 2px 18px rgba(34,27,22,0.05), inset 0 1px 0 rgba(255,255,255,0.9)",
-                }}
-              >
+              <div className="glass-surface-strong rounded-2xl p-5 transition-shadow duration-200 hover:shadow-md">
                 {/* File upload trigger */}
                 <button
                   type="button"
@@ -220,8 +209,9 @@ export function Hero() {
                               color: "#ffffff",
                             }
                           : {
-                              background: "transparent",
-                              borderColor: "rgba(34,27,22,0.18)",
+                              background: "rgba(255,253,248,0.5)",
+                              backdropFilter: "blur(6px)",
+                              borderColor: "rgba(192,86,46,0.22)",
                               color: "rgba(34,27,22,0.56)",
                             }),
                       }}
@@ -232,33 +222,18 @@ export function Hero() {
                 </div>
 
                 {/* Run scan button */}
-                <button
+                <GlassButton
                   type="button"
                   onClick={runScan}
                   disabled={!fileName}
-                  className={cn(
-                    "mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold transition-all duration-150",
-                    fileName
-                      ? "hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 active:shadow-md"
-                      : "cursor-not-allowed",
-                  )}
-                  style={{
-                    fontFamily: "var(--font-elms), system-ui, sans-serif",
-                    ...(fileName
-                      ? {
-                          background: "var(--color-coral)",
-                          color: "#ffffff",
-                          boxShadow: "0 4px 16px rgba(232,93,79,0.28)",
-                        }
-                      : {
-                          background: "rgba(34,27,22,0.07)",
-                          color: "rgba(34,27,22,0.32)",
-                        }),
-                  }}
+                  size="sm"
+                  className={cn("mt-4 block w-full", fileName && "glass-button-coral")}
+                  contentClassName="flex items-center justify-center gap-2 py-3 text-sm font-semibold"
+                  style={{ fontFamily: "var(--font-elms), system-ui, sans-serif" }}
                 >
                   Run {MODE_LABELS[mode]} Scan
                   <ArrowRight className="size-4" aria-hidden="true" />
-                </button>
+                </GlassButton>
 
                 {/* Inline error message */}
                 {error && (
