@@ -82,33 +82,6 @@ export function SiteHeader() {
             </SectionScrollLink>
           ))}
         </nav>
-
-        {/* Run Audit CTA */}
-        <SectionScrollLink
-          targetId="run"
-          className="inline-flex h-9 items-center justify-center rounded-full px-5 text-sm font-medium"
-          style={{
-            fontFamily: "var(--font-elms), system-ui, sans-serif",
-            background: "#E85D4F",
-            color: "#FFFDF8",
-            border: "none",
-            cursor: "pointer",
-            boxShadow: "0 2px 12px rgba(232,93,79,0.28)",
-            transition: "transform 0.15s ease, box-shadow 0.15s ease",
-          }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget as HTMLElement
-            el.style.transform = "translateY(-1px)"
-            el.style.boxShadow = "0 4px 20px rgba(232,93,79,0.4)"
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget as HTMLElement
-            el.style.transform = "translateY(0)"
-            el.style.boxShadow = "0 2px 12px rgba(232,93,79,0.28)"
-          }}
-        >
-          Run Audit
-        </SectionScrollLink>
       </div>
     </header>
   )
