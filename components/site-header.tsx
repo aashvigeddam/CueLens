@@ -1,7 +1,7 @@
 "use client"
 
-import { ScanEye } from "lucide-react"
 import { SectionScrollLink } from "@/components/ui/section-scroll-link"
+import { LogoMark } from "@/components/ui/logo-mark"
 
 const navLinks = [
   { label: "Review Modes", targetId: "review-modes" },
@@ -24,17 +24,12 @@ export function SiteHeader() {
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1" }}
         >
           <span
-            className="flex size-8 shrink-0 items-center justify-center rounded-lg"
+            className="flex size-8 shrink-0 items-center justify-center"
             style={{
-              background: "rgba(232,93,79,0.12)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.8), 0 1px 3px rgba(232,93,79,0.1)",
+              filter: "drop-shadow(0 1px 3px rgba(192,86,46,0.18))",
             }}
           >
-            <ScanEye
-              className="size-4.5"
-              style={{ color: "#E85D4F" }}
-              aria-hidden="true"
-            />
+            <LogoMark className="size-8" />
           </span>
           <span
             className="text-base"

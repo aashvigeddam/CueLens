@@ -1,26 +1,18 @@
-<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <style>
-    @media (prefers-color-scheme: light) {
-      .background { fill: black; }
-      .foreground { fill: white; }
-    }
-    @media (prefers-color-scheme: dark) {
-      .background { fill: white; }
-      .foreground { fill: black; }
-    }
-  </style>
-  <g clip-path="url(#clip0_7960_43945)">
-    <rect class="background" width="180" height="180" rx="37" />
-    <g style="transform: scale(95%); transform-origin: center">
-      <path class="foreground"
-        d="M101.141 53H136.632C151.023 53 162.689 64.6662 162.689 79.0573V112.904H148.112V79.0573C148.112 78.7105 148.098 78.3662 148.072 78.0251L112.581 112.898C112.701 112.902 112.821 112.904 112.941 112.904H148.112V126.672H112.941C98.5504 126.672 86.5638 114.891 86.5638 100.5V66.7434H101.141V100.5C101.141 101.15 101.191 101.792 101.289 102.422L137.56 66.7816C137.255 66.7563 136.945 66.7434 136.632 66.7434H101.141V53Z" />
-      <path class="foreground"
-        d="M65.2926 124.136L14 66.7372H34.6355L64.7495 100.436V66.7372H80.1365V118.47C80.1365 126.278 70.4953 129.958 65.2926 124.136Z" />
-    </g>
-  </g>
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none">
   <defs>
-    <clipPath id="clip0_7960_43945">
-      <rect width="180" height="180" fill="white" />
-    </clipPath>
+    <linearGradient id="tile" x1="8" y1="4" x2="56" y2="60">
+      <stop offset="0" stop-color="#FFFDF8"/>
+      <stop offset="1" stop-color="#F7EAD6"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="16" y1="14" x2="48" y2="52">
+      <stop offset="0" stop-color="#E85D4F"/>
+      <stop offset="1" stop-color="#9A3418"/>
+    </linearGradient>
   </defs>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#tile)" stroke="rgba(192,86,46,0.35)" stroke-width="2"/>
+  <path d="M14 6 h36 a10 10 0 0 1 7 4 c-12 4 -38 4 -50 0 a10 10 0 0 1 7 -4 Z" fill="rgba(255,255,255,0.65)"/>
+  <path d="M42.2 17.9 A17 17 0 1 0 47.9 25" stroke="url(#ring)" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="47.5" cy="17.5" r="5.4" fill="#E85D4F"/>
+  <circle cx="45.8" cy="15.8" r="1.7" fill="rgba(255,253,248,0.85)"/>
+  <path d="M23.5 36.5 C27.5 29.5, 31 41, 35.5 33.5 S 41 28.5, 42.5 30" stroke="#8F2D2D" stroke-width="4" stroke-linecap="round"/>
 </svg>
