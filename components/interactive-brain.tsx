@@ -1,36 +1,34 @@
 "use client"
 
 import { useState, useEffect, useRef, useCallback } from "react"
-import Image from "next/image"
 import dynamic from "next/dynamic"
 import { X } from "lucide-react"
 import type { BrainHotspotRegion } from "@/components/brain-3d"
 
 const Brain3D = dynamic(
   () => import("@/components/brain-3d").then((m) => ({ default: m.Brain3D })),
-  { ssr: false, loading: () => <Brain2DFallback /> }
+  { ssr: false, loading: () => <BrainLoadingState /> }
 )
 
-// ─── 2D image fallback ─────────────────────────────────────────────────────────
+// ─── Neutral loading / no-WebGL placeholder ────────────────────────────────────
+// Deliberately minimal: no brain image, so nothing outdated can flash while
+// the 3D chunk loads on refresh.
 
-function Brain2DFallback() {
+function BrainLoadingState() {
   return (
     <div
       className="flex items-center justify-center"
       style={{ width: "100%", height: 300 }}
     >
-      <Image
-        src="/cuelens-brain.webp"
-        alt="Side-view anatomical brain illustration"
-        width={480}
-        height={380}
-        className="h-auto w-full object-contain"
+      <p
+        className="text-xs tracking-[0.12em]"
         style={{
-          maxHeight: 280,
-          animation: "cuelens-drift 6s ease-in-out infinite",
+          fontFamily: "var(--font-elms), system-ui, sans-serif",
+          color: "rgba(34,27,22,0.3)",
         }}
-        priority
-      />
+      >
+        Loading brain map…
+      </p>
     </div>
   )
 }
@@ -429,7 +427,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
             onSelectRegion={handleSelectRegion}
           />
         ) : (
-          <Brain2DFallback />
+          <BrainLoadingState />
         )}
 
         {/* Floating info card near the selected hotspot */}
