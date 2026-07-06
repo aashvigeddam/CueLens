@@ -1,18 +1,19 @@
 <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" fill="none">
   <defs>
-    <linearGradient id="tile" x1="8" y1="4" x2="56" y2="60">
+    <linearGradient id="c" x1="14" y1="12" x2="52" y2="52">
+      <stop offset="0" stop-color="#C0562E"/>
+      <stop offset="1" stop-color="#7A2621"/>
+    </linearGradient>
+    <radialGradient id="glass" cx="0.35" cy="0.28" r="0.95">
       <stop offset="0" stop-color="#FFFDF8"/>
-      <stop offset="1" stop-color="#F7EAD6"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="16" y1="14" x2="48" y2="52">
-      <stop offset="0" stop-color="#E85D4F"/>
-      <stop offset="1" stop-color="#9A3418"/>
-    </linearGradient>
+      <stop offset="1" stop-color="#F6D9BC"/>
+    </radialGradient>
   </defs>
-  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#tile)" stroke="rgba(192,86,46,0.35)" stroke-width="2"/>
-  <path d="M14 6 h36 a10 10 0 0 1 7 4 c-12 4 -38 4 -50 0 a10 10 0 0 1 7 -4 Z" fill="rgba(255,255,255,0.65)"/>
-  <path d="M42.2 17.9 A17 17 0 1 0 47.9 25" stroke="url(#ring)" stroke-width="5.5" stroke-linecap="round"/>
-  <circle cx="47.5" cy="17.5" r="5.4" fill="#E85D4F"/>
-  <circle cx="45.8" cy="15.8" r="1.7" fill="rgba(255,253,248,0.85)"/>
-  <path d="M23.5 36.5 C27.5 29.5, 31 41, 35.5 33.5 S 41 28.5, 42.5 30" stroke="#8F2D2D" stroke-width="4" stroke-linecap="round"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#FFF8EE" stroke="rgba(192,86,46,0.3)" stroke-width="2"/>
+  <circle cx="29" cy="27" r="14" fill="url(#glass)"/>
+  <path d="M42.4 16.5 A17 17 0 1 0 42.4 37.5" stroke="url(#c)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M42.5 39.5 L52.5 49.5" stroke="url(#c)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="48" cy="27" r="5" fill="#E85D4F"/>
+  <circle cx="46.4" cy="25.4" r="1.5" fill="rgba(255,253,248,0.9)"/>
+  <path d="M20.5 20 a13.5 13.5 0 0 1 7.5 -5" stroke="rgba(255,255,255,0.85)" stroke-width="2.8" stroke-linecap="round"/>
 </svg>

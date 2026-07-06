@@ -1,6 +1,8 @@
-// CueLens logo mark: a warm glass lens whose ring is broken top-right by a
-// coral cue spark (the noticed signal), with a neural scan curve inside.
-// Inline SVG so it stays crisp at any size and inherits no external assets.
+// CueLens logo mark: a monogram C that is also the magnifying lens.
+// One thick C stroke forms the lens ring, its lower terminal extends into the
+// magnifier handle, and a coral focus dot sits in the C's mouth: the cue
+// caught at the lens opening. Inline SVG, no background tile, so it sits
+// directly in the glass header.
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -13,50 +15,44 @@ export function LogoMark({ className }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id="cuelens-tile" x1="8" y1="4" x2="56" y2="60">
-          <stop offset="0" stopColor="#FFFDF8" stopOpacity="0.95" />
-          <stop offset="1" stopColor="#F7EAD6" stopOpacity="0.85" />
+        <linearGradient id="cuelens-c" x1="14" y1="12" x2="52" y2="52">
+          <stop offset="0" stopColor="#C0562E" />
+          <stop offset="1" stopColor="#7A2621" />
         </linearGradient>
-        <linearGradient id="cuelens-ring" x1="16" y1="14" x2="48" y2="52">
-          <stop offset="0" stopColor="#E85D4F" />
-          <stop offset="1" stopColor="#9A3418" />
-        </linearGradient>
+        <radialGradient id="cuelens-glass" cx="0.35" cy="0.28" r="0.95">
+          <stop offset="0" stopColor="#FFFDF8" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#F4C9A8" stopOpacity="0.35" />
+        </radialGradient>
       </defs>
 
-      {/* Glass tile */}
-      <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="17"
-        fill="url(#cuelens-tile)"
-        stroke="rgba(192,86,46,0.30)"
-        strokeWidth="1.5"
-      />
-      {/* Tile top highlight */}
-      <path
-        d="M14 7 h36 a10 10 0 0 1 7 4 c-12 4 -38 4 -50 0 a10 10 0 0 1 7 -4 Z"
-        fill="rgba(255,255,255,0.65)"
-      />
+      {/* Glass inside the lens */}
+      <circle cx="29" cy="27" r="14" fill="url(#cuelens-glass)" />
 
-      {/* Lens ring, broken where the cue spark sits */}
+      {/* The C: lens ring with its mouth open to the right */}
       <path
-        d="M42.2 17.9 A17 17 0 1 0 47.9 25"
-        stroke="url(#cuelens-ring)"
-        strokeWidth="5"
+        d="M42.4 16.5 A17 17 0 1 0 42.4 37.5"
+        stroke="url(#cuelens-c)"
+        strokeWidth="7.5"
         strokeLinecap="round"
       />
 
-      {/* Cue spark at the ring break */}
-      <circle cx="47.5" cy="17.5" r="5" fill="#E85D4F" />
-      <circle cx="45.8" cy="15.8" r="1.6" fill="rgba(255,253,248,0.85)" />
-
-      {/* Neural scan curve inside the lens */}
+      {/* Handle: the C's lower terminal extends into the magnifier grip */}
       <path
-        d="M23.5 36.5 C27.5 29.5, 31 41, 35.5 33.5 S 41 28.5, 42.5 30"
-        stroke="#8F2D2D"
-        strokeWidth="3.6"
+        d="M42.5 39.5 L52.5 49.5"
+        stroke="url(#cuelens-c)"
+        strokeWidth="7.5"
+        strokeLinecap="round"
+      />
+
+      {/* Coral cue dot held in the C's mouth */}
+      <circle cx="48" cy="27" r="4.6" fill="#E85D4F" />
+      <circle cx="46.4" cy="25.4" r="1.4" fill="rgba(255,253,248,0.9)" />
+
+      {/* Lens highlight */}
+      <path
+        d="M20.5 20 a13.5 13.5 0 0 1 7.5 -5"
+        stroke="rgba(255,255,255,0.85)"
+        strokeWidth="2.6"
         strokeLinecap="round"
       />
     </svg>
