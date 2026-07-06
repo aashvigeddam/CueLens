@@ -2,75 +2,84 @@ import type { AnalysisResult, AnalysisPayload } from "@/lib/analysis/types"
 
 // ─── Finance mode ──────────────────────────────────────────────────────────────
 // Lens: cognitive conflicts that may cause a user to misunderstand financial cost,
-// risk, uncertainty, or downside. Flags overemphasised upside, underemphasised
-// risk, hidden fees, unclear total cost, misleading confidence language, and
-// CTAs that appear before key financial context.
-// This mode does not give financial advice or evaluate products/investments.
+// risk, uncertainty, or downside. Demo fallback payload written to the same
+// evidence-first standard as real AI output. This mode does not give financial
+// advice or evaluate products/investments.
 
 const results: AnalysisResult[] = [
   {
     id: "1",
     label: "1",
-    title: "Upside figure more visually prominent than risk or loss disclosure",
+    title: "Gain figure dominates while the loss disclosure shrinks in the top-right panel",
     severity: "Critical",
     type: "Risk emphasis conflict",
     mechanism: "Salience-driven selective attention",
+    evidence:
+      "In the top-right figures panel, a projected gain is set in large high-contrast type, while the adjacent loss and risk disclosure appears in visibly smaller, lower-contrast text directly beneath it.",
     explanation:
-      "A return, gain, or positive outcome figure is displayed in large, high-contrast typography, while the associated risk, loss potential, or uncertainty disclosure is presented in smaller or lower-contrast text. This asymmetry may cause a user to weight the upside more heavily than they would if both were presented equally.",
+      "Both numbers describe the same decision, but only one is built to be seen. The eye takes the large gain as the headline fact and files the small print as boilerplate, so the user weighs the upside far more heavily than the downside when committing money. Because this sits on a financial commitment, the harm of the skew is direct monetary loss.",
     recommendation:
-      "Have a reviewer assess whether the relative visual weight of upside and risk figures accurately represents the user's potential range of outcomes.",
+      "Increase the loss and risk disclosure to the same visual weight as the gain figure, and place the two side by side so neither can be read without the other.",
     marker: { top: "18%", left: "58%" },
   },
   {
     id: "2",
     label: "2",
-    title: "Fee or total cost information appears after the commitment action",
+    title: "Fee disclosure placed below the commit button in the lower action area",
     severity: "Critical",
     type: "Cost clarity conflict",
     mechanism: "Reading order priming",
+    evidence:
+      "In the lower-left action area, the line stating fees and ongoing charges sits underneath the primary commit button, outside the reading path that leads to the button.",
     explanation:
-      "Information about fees, ongoing charges, or total cost of the transaction is positioned below or after the primary action control. A user who commits before reading the full screen may not have encountered the cost context.",
+      "The screen lets the user commit to a charge before the full cost has entered their view. A user who taps on first read completes a financial transaction with an incomplete picture of what it costs, and the missing information is exactly the kind that changes the decision.",
     recommendation:
-      "Review whether full cost disclosure, including fees and charges, is positioned before or alongside the primary action, not after it.",
+      "Move the full fee and total cost disclosure above or directly beside the commit button so the cost is unavoidable before the action can be taken.",
     marker: { top: "72%", left: "32%" },
   },
   {
     id: "3",
     label: "3",
-    title: "Projected or estimated figure presented without uncertainty framing",
+    title: "Projected figure in the center panel reads as a promised outcome",
     severity: "High",
     type: "Confidence language conflict",
     mechanism: "Precision anchoring",
+    evidence:
+      "In the center figures panel, a future value is displayed as a single precise number with no visible label marking it as an estimate, projection, or model output.",
     explanation:
-      "A future value, return, or outcome figure is displayed as a specific number without clear indication that it is a projection, estimate, or model output. Precise figures without uncertainty framing may be interpreted as guaranteed outcomes.",
+      "A precise unlabelled number anchors as a fact. The user plans around the figure as if it were guaranteed, and variability in the real outcome registers later as a broken promise. The wrong choice here is over-commitment based on perceived certainty.",
     recommendation:
-      "Review whether forecast or projected figures are clearly labelled as estimates and whether the basis and assumptions are accessible to the user before they act.",
+      "Add a visible 'estimate' or 'projected' label to the figure and place a short range or assumption note next to it, so the number reads as a forecast rather than a promise.",
     marker: { top: "38%", left: "22%" },
   },
   {
     id: "4",
     label: "4",
-    title: "Irreversible or high-consequence action without friction signal",
+    title: "Irreversible transfer uses a routine one-tap button in the right action column",
     severity: "High",
     type: "Decision friction conflict",
     mechanism: "Commitment without confirmation",
+    evidence:
+      "In the right-side action column, a transfer action that cannot be reversed is presented as a single standard button, styled identically to routine navigation actions elsewhere on the screen.",
     explanation:
-      "A payment, transfer, or investment action that is difficult or impossible to reverse uses a single-tap or minimal-friction pattern. The visual design does not signal the weight or finality of the commitment.",
+      "Nothing in the control signals that this tap is heavier than any other. The user's motor habits treat it like navigation, so an accidental or premature tap moves money with no chance to reconsider. The design withholds the friction the consequence deserves.",
     recommendation:
-      "Have a reviewer consider whether high-consequence financial actions warrant a confirmation step, summary of consequences, or additional friction before execution.",
+      "Add a confirmation step that summarizes amount, destination, and irreversibility before executing, and make the transfer button visually distinct from routine actions.",
     marker: { top: "54%", left: "66%" },
   },
   {
     id: "5",
     label: "5",
-    title: "Risk or caution label styled with a success or confidence treatment",
+    title: "Caution message dressed in success styling in the mid-left card",
     severity: "Medium",
     type: "Semantic-visual conflict",
     mechanism: "Label-style mismatch",
+    evidence:
+      "In the mid-left card, a message containing limitation and risk wording is displayed inside a green panel with a checkmark icon, the same pattern used for success confirmations.",
     explanation:
-      "A message containing risk, caution, or limitation language is displayed using a visual treatment, such as green, a checkmark, or a success card, commonly associated with positive confirmation. The label meaning and the visual tone point in different directions.",
+      "The visual channel says all clear while the text says be careful. Most users resolve the conflict in favor of the stronger channel, the color and icon, and skim past the caution. The result is a warning that was technically shown but functionally invisible.",
     recommendation:
-      "Review whether cautionary financial disclosures use a visual treatment that is consistent with their cautionary content.",
+      "Change the caution message container to a neutral or warning treatment and replace the checkmark with an icon that matches cautionary content.",
     marker: { top: "28%", left: "44%" },
   },
 ]

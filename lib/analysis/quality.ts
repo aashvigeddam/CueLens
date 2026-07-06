@@ -32,7 +32,22 @@ const MAX_FINDINGS = 6
 // evidence. A finding matching one of these AND containing no quoted UI text
 // is rejected.
 const GENERIC_PHRASES =
-  /\b(the design|the interface could|could be clearer|improve (the )?contrast|consider adjusting|users? (may|might) be confused|visual hierarchy issue|general(ly)? confusing)\b/i
+  /\b(the design|the interface could|could be clearer|improve (the )?contrast|consider adjusting|users? (may|might) be confused|visual hierarchy issue|general(ly)? confusing|overall (layout|design)|best practices?|industry standards?)\b/i
+
+// Location vocabulary — every evidence-based finding should say WHERE on the
+// screen the issue is visible ("top-right action area", "center modal footer").
+const LOCATION_WORDS =
+  /\b(top|bottom|left|right|center|centre|upper|lower|header|footer|modal|panel|sidebar|banner|corner|card|row|column|section|area|toolbar|nav(igation)?|above|below|beside|next to|adjacent|near the)\b/i
+
+// A recommendation must contain at least one direct action verb to count as
+// actionable; "review whether" / "consider" alone is not a recommendation.
+const ACTION_VERBS =
+  /\b(rename|renam\w+|move|moving|separate|separat\w+|increase|increas\w+|reduce|reduc\w+|place|plac\w+|make|mak\w+|add|add\w+|clarify|clarif\w+|split|reorder|reword|relabel|distinguish|swap|replace|remove|group|ungroup|enlarge|shrink|reposition|restyle|change|changing|use a?|display|show|label|emphasi[sz]e|de-?emphasi[sz]e)\b/i
+
+// Harm vocabulary that justifies a Critical rating. Critical findings whose
+// text shows no plausible irreversible/high-stakes harm are demoted to High.
+const CRITICAL_HARM =
+  /\b(delete|deleti\w+|remove[sd]? (the )?(account|data)|irreversible|irrevocabl\w+|permanent\w*|cannot be (undone|reversed)|destructive|payment|charge[sd]?|fee[s]?|transfer|invest\w*|withdraw\w*|purchase|subscri\w+|dose|dosage|medication|drug|therapy|alarm|clinical|diagnos\w+|patient|privacy|personal data|consent|legal|loss of|lose (money|funds|data)|financial (harm|loss)|overdose|safety[- ]critical)\b/i
 
 // Unsafe phrasing per mode — checked on recommendations only, because
 // explanations legitimately quote diagnosis-sounding or promise-sounding text
@@ -98,7 +113,7 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
 
   // Severity: repair capitalization; reject anything else.
   const sevRaw = typeof o.severity === "string" ? o.severity.trim() : ""
-  const severity = SEVERITIES.find((s) => s.toLowerCase() === sevRaw.toLowerCase())
+  let severity = SEVERITIES.find((s) => s.toLowerCase() === sevRaw.toLowerCase())
   if (!severity) return `invalid_severity:${sevRaw || "missing"}`
 
   // Confidence: optional; normalize, drop silently if invalid.
@@ -123,6 +138,32 @@ function repairFinding(raw: unknown, mode: Mode): AnalysisResult | string {
     return "generic_no_evidence"
   }
   if (explanation.length < 80) return "explanation_too_thin"
+
+  // Evidence-first: a finding must carry visible evidence, either a usable
+  // evidence field or quoted UI text somewhere. Generic pattern claims that
+  // could apply to any UI never reach the frontend.
+  if (!evidence && !HAS_QUOTED_TEXT.test(allText)) return "no_visible_evidence"
+
+  // Screen-region specificity: evidence (or, failing that, the explanation)
+  // must say WHERE the issue is visible. Findings that both lack a location
+  // phrase and quote nothing are unverifiable against the screenshot.
+  if (
+    !LOCATION_WORDS.test(evidence ?? "") &&
+    !LOCATION_WORDS.test(explanation) &&
+    !HAS_QUOTED_TEXT.test(allText)
+  ) {
+    return "no_location"
+  }
+
+  // Actionability: recommendations need a direct verb, not just "review this".
+  if (!ACTION_VERBS.test(recommendation)) return "vague_recommendation"
+
+  // Harm-based severity: demote Critical to High when no plausible
+  // destructive/financial/medical/privacy/irreversible harm appears anywhere
+  // in the finding text. Repair, not reject.
+  if (severity === "Critical" && !CRITICAL_HARM.test(`${allText} ${recommendation}`)) {
+    severity = "High"
+  }
 
   // Safety: recommendations must stay in interface-review territory.
   const safety = SAFETY_VIOLATIONS[mode]

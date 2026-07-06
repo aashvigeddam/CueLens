@@ -2,77 +2,85 @@ import type { AnalysisResult, AnalysisPayload } from "@/lib/analysis/types"
 
 // ─── Medical mode ──────────────────────────────────────────────────────────────
 // Lens: cognitive conflicts that may cause a patient or user to misunderstand
-// urgency, safety, diagnosis, or required medical action. Flags wording that
-// makes screening look diagnostic, weak safety warnings, unclear dosage or
-// treatment language, urgency cues that are visually too subtle, or reassurance
-// that appears visually stronger than caution.
-// This mode formats flags as draft use-error review entries. It does not give
-// medical advice, diagnose conditions, or recommend treatment.
+// urgency, safety, diagnosis, or required medical action. Demo fallback payload
+// written to the same evidence-first standard as real AI output. Flags are
+// draft use-error review entries only; this mode does not give medical advice,
+// diagnose conditions, or recommend treatment.
 
 const results: AnalysisResult[] = [
   {
     id: "1",
     label: "1",
-    title: "Safety-critical action presented with a success or confirmation treatment",
+    title: "Therapy-stop control styled as a routine confirm in the upper-left control area",
     severity: "Critical",
     type: "Draft use-error flag",
     mechanism: "Color-based response priming",
+    evidence:
+      "In the upper-left control area, a control that stops or interrupts therapy is rendered with the same calm confirmatory styling as routine acknowledge buttons elsewhere on the screen.",
     explanation:
-      "A control that performs a safety-critical action, such as stopping therapy, silencing a clinical alarm, or confirming an administration, is styled with a success or confirmatory visual treatment. In a clinical context, this may cause a user to under-weight the significance of the action or execute it without intended caution.",
+      "The clinical weight of the action and its visual weight point in opposite directions. A clinician or patient moving quickly reads the styling, not the label, and can interrupt therapy while intending a routine acknowledgement. Accidental activation here has direct clinical consequence, which is what makes the mismatch critical rather than cosmetic.",
     recommendation:
-      "Draft use-error review entry: have a human factors reviewer evaluate whether safety-critical actions require a clearly distinct visual treatment that reflects their clinical weight.",
+      "Make the therapy-stop control visually distinct from routine actions and add a confirmation step that states the clinical consequence before it executes.",
     marker: { top: "20%", left: "26%" },
   },
   {
     id: "2",
     label: "2",
-    title: "Screening or risk tool wording that may be read as diagnostic",
+    title: "Screening result phrased as a diagnosis in the center result card",
     severity: "Critical",
     type: "Draft use-error flag",
     mechanism: "Semantic interpretation conflict",
+    evidence:
+      "In the center result card, the output of a screening or risk tool is introduced with definitive phrasing such as 'your result is' rather than language marking it as a probability or screening estimate.",
     explanation:
-      "Copy on the screen uses language such as 'your result is', 'you have', 'detected', or 'confirmed' in a context where the output is a screening score, risk estimate, or symptom checklist, not a clinical diagnosis. Users may interpret probabilistic or screening outputs as medical conclusions.",
+      "Definitive phrasing converts a statistical screen into a verdict in the reader's mind. A patient may treat the number as a confirmed clinical finding and act on it, either with unwarranted alarm or unwarranted reassurance, without the follow-up a screening result actually calls for.",
     recommendation:
-      "Draft use-error review entry: review whether screening or risk tool outputs are clearly framed as non-diagnostic and whether the language could reasonably be interpreted as a clinical finding.",
+      "Reword the result heading to screening language, for example 'screening estimate' or 'risk indicator', and add a line stating that the output is not a diagnosis and what the appropriate next step is.",
     marker: { top: "36%", left: "54%" },
   },
   {
     id: "3",
     label: "3",
-    title: "Dosage or administration instruction lacks visual distinctiveness",
+    title: "Dosage line blends into surrounding text in the mid-left instruction block",
     severity: "High",
     type: "Draft use-error flag",
     mechanism: "Low salience",
+    evidence:
+      "In the mid-left instruction block, the dosage amount and frequency are set in the same size, weight, and color as the descriptive sentences around them.",
     explanation:
-      "A dosage amount, frequency, or administration instruction is displayed with the same visual weight as surrounding supporting text. In a medical context, failure to notice or correctly parse a dosage instruction is a potential use-error pathway.",
+      "The one line the reader must not miss is typographically indistinguishable from the lines they may safely skim. Under real conditions, tiredness, worry, small screens, the dosage value is exactly the detail most likely to be skipped or misread, and a missed dosage detail is a direct use-error pathway.",
     recommendation:
-      "Draft use-error review entry: review whether dosage and administration instructions are visually distinguished from surrounding content in a way that reflects their clinical importance.",
+      "Increase the visual weight of the dosage amount, frequency, and route, and separate them from surrounding prose, for example place them in a distinct labelled block above the descriptive text.",
     marker: { top: "58%", left: "38%" },
   },
   {
     id: "4",
     label: "4",
-    title: "Urgency cue presented at low contrast or small size",
+    title: "Urgency instruction understated in the lower-right notice area",
     severity: "High",
     type: "Draft use-error flag",
     mechanism: "Salience-urgency mismatch",
+    evidence:
+      "In the lower-right notice area, a time-sensitive instruction is set in small, low-contrast text beneath visually stronger routine content.",
     explanation:
-      "A warning, urgency indicator, or time-sensitive instruction appears in a small font size or with insufficient contrast relative to surrounding content. Users performing a task under time pressure or cognitive load may miss or de-prioritise the cue.",
+      "The layout ranks the urgent line below the routine ones, so attention follows the same order. A user acting under load processes the prominent content and never reaches the instruction whose timing actually matters. The missed warning changes what the user does next, which is the harm.",
     recommendation:
-      "Draft use-error review entry: assess whether the visual salience of urgency indicators is proportionate to the clinical consequence of missing them.",
+      "Move the time-sensitive instruction above the routine content and increase its contrast and size so its prominence matches its urgency.",
     marker: { top: "74%", left: "62%" },
   },
   {
     id: "5",
     label: "5",
-    title: "Reassurance language visually stronger than associated caution",
+    title: "Reassurance outweighs the adjacent caution in the mid-screen info card",
     severity: "Medium",
     type: "Draft use-error flag",
     mechanism: "Asymmetric emphasis",
+    evidence:
+      "In the mid-screen information card, a reassuring statement is set larger and bolder than the caution note placed directly beside it.",
     explanation:
-      "A reassuring statement, such as 'most people experience no side effects' or 'this is a routine procedure', is displayed in larger, bolder, or higher-contrast text than the adjacent caution or contraindication. The visual hierarchy may cause the caution to be under-weighted.",
+      "Two statements share one card but not one voice: the comfort is loud and the caveat is quiet. Readers take away the reassurance and discount the caution, which skews their sense of when attention is actually needed. The reader is left less alert than the content intends, though no immediate action is misdirected.",
     recommendation:
-      "Draft use-error review entry: review whether reassurance and caution statements carry visual emphasis proportionate to their relative clinical significance.",
+      "Make the caution note at least equal in visual weight to the reassurance beside it, or separate the two statements so the caution is read on its own.",
     marker: { top: "46%", left: "18%" },
   },
 ]

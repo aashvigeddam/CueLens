@@ -30,7 +30,48 @@ Evidence requirements, every result MUST follow these:
 - marker: Place the marker on or near the specific element being flagged.
   If the element is in the top-left, set top ~15% and left ~15%.
   If the element is centred near the bottom, set top ~80% and left ~50%.
+  If an issue spans multiple elements, place the marker on the most
+  decision-relevant element (usually the action button, not the supporting text).
   Do not cluster markers, spread them to reflect actual element positions.
+  Never place a marker at a card center just because the card contains the issue.
+- location: Every evidence field MUST include a short visible location phrase,
+  such as "top-right action area", "center modal footer", "bottom-left warning
+  text", "primary card header", "right-side pricing panel", or "lower
+  confirmation area". The location must match where the marker points.
+`.trim()
+
+// ─── False-positive guard ─────────────────────────────────────────────────────
+
+const FALSE_POSITIVE_RULES = `
+False-positive guard, do not flag any of the following:
+- Normal design variation (different button styles across unrelated sections).
+- Aesthetics alone (color taste, spacing taste, font taste).
+- Contrast alone, unless the low contrast changes meaning, hides an action,
+  or inverts hierarchy around a decision.
+- Anything that requires context outside the screenshot (other screens,
+  hover states, what happens after a click).
+- Anything you cannot support with a specific visible detail: exact button or
+  label text, a color cue, a screen position, nearby warning or explanatory
+  text, an icon, grouping or proximity, size or visual weight.
+A finding that could apply to almost any UI is invalid. If you cannot quote or
+precisely describe what you see, do not return the finding. Prefer 3 strong
+findings over 5 weak ones. If the screenshot has no clear cognitive conflicts,
+return fewer findings.
+`.trim()
+
+// ─── Recommendation rules ─────────────────────────────────────────────────────
+
+const RECOMMENDATION_RULES = `
+Recommendation rules:
+- Every recommendation must be a specific, actionable change, phrased with a
+  direct verb: rename, move, separate, increase, reduce, place, make, add,
+  clarify, split, reorder, distinguish.
+- Name the element being changed and, where useful, the target state.
+  Bad: "Review whether the hierarchy is clear."
+  Good: "Make the intended primary action visually stronger than the
+  promotional banner, or move the banner below the action area."
+- One primary change per recommendation; an alternative may follow after "or".
+- Never end a finding with only "review this" or "consider whether".
 `.trim()
 
 // ─── Honesty and scope rules ──────────────────────────────────────────────────
@@ -102,14 +143,17 @@ Bad-output rules, output violating any of these will be rejected:
 // ─── Severity guide ────────────────────────────────────────────────────────────
 
 const SEVERITY_GUIDE = `
-Severity guide:
-- Critical: Could plausibly cause a user to take a significantly wrong action
-  (confirm a destructive action thinking it is safe; miss a safety warning entirely;
-  misread a screening result as a clinical finding).
-- High: Creates a strong cognitive conflict that most users would encounter and
-  that a reviewer should prioritize.
-- Medium: A real conflict, but one that affects fewer users or in lower-stakes moments.
-- Low: A mild signal mismatch, worth noting but unlikely to cause serious errors.
+Severity guide, based on actual user harm, not visual imperfection:
+- Critical: likely to cause a destructive, financial, medical, privacy, or
+  otherwise irreversible wrong action (confirm a deletion thinking it is safe,
+  commit money without seeing a fee, misread a screening result as a diagnosis).
+- High: likely to cause a wrong choice, a missed warning, or major hesitation
+  at or near a primary action.
+- Medium: possible confusion or extra effort, but lower risk of a wrong action.
+- Low: minor clarity issue only.
+Never mark a finding Critical just because it is visually imperfect. If no
+irreversible or high-stakes harm is plausible from this screen, the finding is
+High at most.
 `.trim()
 
 // ─── Mode-specific system prompts ─────────────────────────────────────────────
@@ -142,6 +186,10 @@ Scope, only flag these conflict types in General mode:
 - Elements grouped together that have no semantic relationship, creating false
   implied associations.
 
+Priorities in General mode, in order: confusing labels, semantic-color
+conflicts, hierarchy conflicts, warning placement, unclear action flow,
+grouping and proximity problems.
+
 Out of scope: color accessibility ratios, font size for readability, branding
 consistency, general aesthetic preferences, missing features.
 `.trim(),
@@ -171,6 +219,11 @@ Scope, only flag these conflict types in Finance mode:
   position (small, grey, below fold) while promotional claims occupy prominent space.
 - Asymmetric visual emphasis between potential gain and potential loss that
   distorts how a user perceives the risk-reward balance.
+
+Priorities in Finance mode, in order: fees and total cost visibility,
+irreversible transactions, misleading gain/loss color coding, risk hiding,
+confirmation clarity, destructive financial actions, warnings placed after
+action buttons.
 
 Out of scope: general UX preferences, color choices unrelated to risk/cost
 signalling, font aesthetics, branding decisions, accessibility contrast ratios.
@@ -211,6 +264,11 @@ Scope, only flag these conflict types in Medical mode:
   low-stakes due to its treatment (small, grey, no confirmation prompt), where the
   clinical consequence of accidental activation is significant.
 
+Priorities in Medical mode, in order: dosage clarity, urgency signalling,
+false reassurance, symptom severity presentation, warning placement, patient
+comprehension, ambiguous medical labels, anything that could cause an unsafe
+interpretation.
+
 Out of scope: general UX preferences, branding, color aesthetics unrelated to
 clinical meaning, accessibility contrast ratios, non-medical software interfaces.
 
@@ -224,6 +282,8 @@ export function buildSystemPrompt(mode: Mode): string {
   return [
     SYSTEM_PROMPTS[mode],
     EVIDENCE_RULES,
+    FALSE_POSITIVE_RULES,
+    RECOMMENDATION_RULES,
     HONESTY_RULES,
     SEVERITY_GUIDE,
     SCHEMA_BLOCK,
@@ -236,7 +296,8 @@ export function buildUserPrompt(mode: Mode): string {
     `Analyze the attached interface screenshot in ${modeLabel} mode.\n\n` +
     `For each flag you identify:\n` +
     `1. Name the specific visible element or quote the visible text in the title.\n` +
-    `2. Put ONLY what is literally visible in the evidence field, quote text exactly.\n` +
+    `2. Put ONLY what is literally visible in the evidence field, quote text exactly, ` +
+    `and include a short location phrase (e.g. "top-right action area", "center modal footer").\n` +
     `3. Explain in the explanation what conflict that evidence creates and what ` +
     `user misunderstanding it could produce. Inference goes here, never in evidence.\n` +
     `4. Rate your confidence low/medium/high based purely on evidence strength.\n` +
