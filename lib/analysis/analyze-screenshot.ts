@@ -10,7 +10,7 @@ import { getMockPayload } from "@/lib/analysis/mock-results"
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/analysis/prompts"
 import { repairAndGate } from "@/lib/analysis/quality"
 
-const MODEL = "claude-sonnet-4-6"
+const MODEL = "claude-haiku-4-5-20251001"
 const MAX_TOKENS = 2048
 const TIMEOUT_MS = 30_000 // 30 s — fall back to mock if AI hasn't responded
 
