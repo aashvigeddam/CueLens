@@ -24,12 +24,12 @@ export function SiteHeader() {
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.opacity = "1" }}
         >
           <span
-            className="flex size-8 shrink-0 items-center justify-center"
+            className="flex size-9 shrink-0 items-center justify-center"
             style={{
               filter: "drop-shadow(0 1px 3px rgba(239,111,118,0.18))",
             }}
           >
-            <LogoMark className="size-8" />
+            <LogoMark className="size-9" />
           </span>
           <span
             className="text-base"

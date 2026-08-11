@@ -31,8 +31,8 @@ export const metadata: Metadata = {
     'CueLens reviews uploaded interface screenshots and flags potential semantic-visual conflicts for human review.',
   generator: 'v0.app',
   icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg',
+    icon: '/favicon.png',
+    shortcut: '/favicon.png',
     apple: '/apple-touch-icon.png',
   },
 }
