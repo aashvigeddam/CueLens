@@ -82,7 +82,7 @@ export function Hero() {
               <span
                 className="text-[11px] tracking-[0.2em]"
                 style={{
-                  fontFamily: "var(--font-tanker), Impact, sans-serif",
+                  fontFamily: "var(--font-slab), Georgia, serif",
                   color: "var(--color-coral)",
                 }}
               >
@@ -94,7 +94,7 @@ export function Hero() {
             <h1
               className="text-balance text-4xl leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.5rem]"
               style={{
-                fontFamily: "var(--font-coconat), Georgia, serif",
+                fontFamily: "var(--font-spartan), system-ui, sans-serif",
                 color: "var(--color-ink)",
               }}
             >
@@ -123,24 +123,34 @@ export function Hero() {
                 <button
                   type="button"
                   onClick={() => inputRef.current?.click()}
-                  className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-5 text-left transition-colors duration-150 hover:bg-[rgba(34,27,22,0.02)]"
-                  style={{ borderColor: "rgba(34,27,22,0.13)" }}
+                  className="group flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-all duration-150 hover:-translate-y-px"
+                  style={{
+                    background:
+                      "linear-gradient(160deg, rgba(240,102,110,0.07), rgba(255,253,248,0.6))",
+                    boxShadow:
+                      "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(217,79,99,0.16)",
+                  }}
                   aria-label="Click to upload interface screenshot"
                 >
                   <span
-                    className="flex size-9 shrink-0 items-center justify-center rounded-lg"
-                    style={{ background: "rgba(232,93,79,0.1)" }}
+                    className="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 group-hover:scale-105"
+                    style={{
+                      background:
+                        "linear-gradient(145deg, #F0666E, #D94F63)",
+                      boxShadow:
+                        "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 12px rgba(240,102,110,0.35)",
+                    }}
                   >
                     {fileName ? (
                       <ScanSearch
-                        className="size-4.5"
-                        style={{ color: "var(--color-coral)" }}
+                        className="size-5"
+                        style={{ color: "#FFFDF8" }}
                         aria-hidden="true"
                       />
                     ) : (
                       <Upload
-                        className="size-4.5"
-                        style={{ color: "var(--color-coral)" }}
+                        className="size-5"
+                        style={{ color: "#FFFDF8" }}
                         aria-hidden="true"
                       />
                     )}
@@ -166,7 +176,7 @@ export function Hero() {
                             color: "var(--color-ink)",
                           }}
                         >
-                          Upload your UI screenshot
+                          Drop in a screenshot
                         </span>
                         <span
                           className="mt-0.5 block text-xs"
@@ -175,10 +185,22 @@ export function Hero() {
                             color: "rgba(34,27,22,0.42)",
                           }}
                         >
-                          PNG, JPG, or WebP, any interface frame
+                          PNG, JPG, or WebP
                         </span>
                       </>
                     )}
+                  </span>
+
+                  <span
+                    className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150"
+                    style={{
+                      fontFamily: "var(--font-elms), system-ui, sans-serif",
+                      color: "#D94F63",
+                      background: "rgba(255,253,248,0.85)",
+                      boxShadow: "inset 0 0 0 1px rgba(217,79,99,0.3)",
+                    }}
+                  >
+                    {fileName ? "Replace" : "Browse"}
                   </span>
                 </button>
 
@@ -205,16 +227,16 @@ export function Hero() {
                         ...(mode === m
                           ? {
                               background:
-                                "linear-gradient(135deg, rgba(232,93,79,0.4), rgba(192,86,46,0.22))",
+                                "linear-gradient(135deg, rgba(240,102,110,0.4), rgba(217,79,99,0.22))",
                               backdropFilter: "blur(10px) saturate(140%)",
-                              borderColor: "rgba(232,93,79,0.45)",
+                              borderColor: "rgba(240,102,110,0.45)",
                               color: "#8F2D2D",
                               boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
                             }
                           : {
                               background: "rgba(255,253,248,0.5)",
                               backdropFilter: "blur(6px)",
-                              borderColor: "rgba(192,86,46,0.22)",
+                              borderColor: "rgba(217,79,99,0.22)",
                               color: "rgba(34,27,22,0.56)",
                             }),
                       }}
@@ -243,7 +265,7 @@ export function Hero() {
                 {error && (
                   <div
                     className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2.5"
-                    style={{ background: "rgba(232,93,79,0.07)", border: "1px solid rgba(232,93,79,0.18)" }}
+                    style={{ background: "rgba(240,102,110,0.07)", border: "1px solid rgba(240,102,110,0.18)" }}
                     role="alert"
                   >
                     <span

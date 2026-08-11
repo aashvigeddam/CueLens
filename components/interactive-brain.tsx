@@ -150,7 +150,7 @@ function RegionCard({
         width: "min(270px, 78%)",
         pointerEvents: "auto",
         background: "rgba(255,253,248,0.96)",
-        border: "1px solid rgba(192,86,46,0.35)",
+        border: "1px solid rgba(217,79,99,0.35)",
         borderRadius: 14,
         boxShadow: "0 6px 28px rgba(34,27,22,0.14)",
         padding: "12px 14px",
@@ -190,7 +190,7 @@ function RegionCard({
       <p
         className="pr-6 text-[12px] font-semibold leading-snug"
         style={{
-          fontFamily: "var(--font-coconat), Georgia, serif",
+          fontFamily: "var(--font-spartan), system-ui, sans-serif",
           color: "var(--color-ink)",
         }}
       >
@@ -200,7 +200,7 @@ function RegionCard({
         className="mt-0.5 text-[10px] tracking-[0.08em]"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "#C0562E",
+          color: "#D94F63",
         }}
       >
         {region.shortLabel}
@@ -276,7 +276,7 @@ function SizeSlider({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         style={{
           width: 80,
-          accentColor: "#E85D4F",
+          accentColor: "#F0666E",
           cursor: disabled ? "not-allowed" : "pointer",
           height: 3,
         }}
@@ -361,11 +361,11 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
       className="relative flex h-full min-h-[520px] flex-col overflow-hidden rounded-2xl border lg:min-h-[580px]"
       style={{
         background: exploreMode
-          ? "linear-gradient(160deg, rgba(255,253,248,0.9) 60%, rgba(255,216,184,0.22) 100%)"
+          ? "linear-gradient(160deg, rgba(255,253,248,0.9) 60%, rgba(255,211,216,0.22) 100%)"
           : "rgba(255,253,248,0.8)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",
-        borderColor: "rgba(192,86,46,0.14)",
+        borderColor: "rgba(217,79,99,0.14)",
         boxShadow:
           "0 2px 24px rgba(34,27,22,0.06), inset 0 1px 0 rgba(255,255,255,0.85)",
         transition: "background 0.4s ease",
@@ -377,7 +377,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(340px 240px at 55% 42%, rgba(255,216,184,0.28), transparent 70%), " +
+            "radial-gradient(340px 240px at 55% 42%, rgba(255,211,216,0.28), transparent 70%), " +
             "radial-gradient(220px 180px at 72% 22%, rgba(244,185,66,0.09), transparent 70%)",
         }}
       />
@@ -389,24 +389,14 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 70% 50% at 50% 44%, rgba(232,93,79,0.10), transparent 70%)",
+              "radial-gradient(ellipse 70% 50% at 50% 44%, rgba(240,102,110,0.10), transparent 70%)",
             animation: "cuelens-cell 1.8s ease-in-out infinite",
           }}
         />
       )}
 
-      {/* Label row: label left, slider right */}
-      <div className="relative z-10 flex items-center justify-between p-5 pb-0">
-        <p
-          className="text-[10px] tracking-[0.22em]"
-          style={{
-            fontFamily: "var(--font-tanker), Impact, sans-serif",
-            color: "var(--color-coral)",
-          }}
-        >
-          INTERACTIVE COGNITION MAP
-        </p>
-
+      {/* Control row: slider right */}
+      <div className="relative z-10 flex items-center justify-end p-5 pb-0">
         {webglOk && (
           <SizeSlider
             value={brainScale}

@@ -7,7 +7,7 @@ import { useAnalysis } from "@/components/analysis-context"
 // ─── Severity dot color (warm palette, no blue/purple) ────────────────────────
 
 function severityDot(severity: string) {
-  if (severity === "Critical") return "#E85D4F"
+  if (severity === "Critical") return "#F0666E"
   if (severity === "High") return "#8F2D2D"
   if (severity === "Medium") return "#F4B942"
   return "rgba(34,27,22,0.38)"
@@ -37,7 +37,7 @@ export function AnnotatedPreview({
         <p
           className="text-[11px] tracking-[0.20em]"
           style={{
-            fontFamily: "var(--font-tanker), Impact, sans-serif",
+            fontFamily: "var(--font-slab), Georgia, serif",
             color: "rgba(34,27,22,0.42)",
           }}
         >
@@ -48,7 +48,7 @@ export function AnnotatedPreview({
           key={status}
           className="cuelens-status-in mt-2 text-2xl tracking-tight sm:text-3xl"
           style={{
-            fontFamily: "var(--font-coconat), Georgia, serif",
+            fontFamily: "var(--font-spartan), system-ui, sans-serif",
             color: "#221B16",
           }}
         >
@@ -68,7 +68,7 @@ export function AnnotatedPreview({
             background: "rgba(255,253,248,0.85)",
             backdropFilter: "blur(8px)",
             WebkitBackdropFilter: "blur(8px)",
-            borderColor: "rgba(192,86,46,0.14)",
+            borderColor: "rgba(217,79,99,0.14)",
             boxShadow: "0 4px 32px rgba(34,27,22,0.07), inset 0 1px 0 rgba(255,255,255,0.8)",
           }}
         >
@@ -77,7 +77,7 @@ export function AnnotatedPreview({
             className="flex items-center gap-1.5 border-b px-4 py-3"
             style={{ borderColor: "rgba(34,27,22,0.07)", background: "#FAF7EF" }}
           >
-            {["#E85D4F", "#F4B942", "rgba(34,27,22,0.18)"].map((c, i) => (
+            {["#F0666E", "#F4B942", "rgba(34,27,22,0.18)"].map((c, i) => (
               <span
                 key={i}
                 className="size-2.5 rounded-full"
@@ -98,8 +98,8 @@ export function AnnotatedPreview({
               <span
                 className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px]"
                 style={{
-                  background: "rgba(232,93,79,0.09)",
-                  color: "#E85D4F",
+                  background: "rgba(240,102,110,0.09)",
+                  color: "#F0666E",
                   fontFamily: "var(--font-elms), system-ui, sans-serif",
                   letterSpacing: "0.12em",
                 }}
@@ -151,7 +151,7 @@ export function AnnotatedPreview({
                     top: 0,
                     height: "28%",
                     background:
-                      "linear-gradient(180deg, transparent 0%, rgba(244,185,66,0.06) 30%, rgba(244,185,66,0.22) 50%, rgba(255,216,184,0.28) 65%, rgba(244,185,66,0.08) 80%, transparent 100%)",
+                      "linear-gradient(180deg, transparent 0%, rgba(244,185,66,0.06) 30%, rgba(244,185,66,0.22) 50%, rgba(255,211,216,0.28) 65%, rgba(244,185,66,0.08) 80%, transparent 100%)",
                     filter: "blur(2px)",
                   }}
                 />
@@ -163,7 +163,7 @@ export function AnnotatedPreview({
                     top: 0,
                     height: "3px",
                     background:
-                      "linear-gradient(90deg, transparent 0%, #F4B942 20%, #FFD8B8 50%, #F4B942 80%, transparent 100%)",
+                      "linear-gradient(90deg, transparent 0%, #F4B942 20%, #FFD3D8 50%, #F4B942 80%, transparent 100%)",
                     boxShadow: "0 0 12px 3px rgba(244,185,66,0.45)",
                     animationDelay: "0s",
                   }}
@@ -225,7 +225,7 @@ export function AnnotatedPreview({
                       color: "#FFFDF8",
                       boxShadow:
                         focusedIndex === i
-                          ? `0 0 0 3px rgba(232,93,79,0.55), 0 2px 10px ${severityDot(r.severity)}55`
+                          ? `0 0 0 3px rgba(240,102,110,0.55), 0 2px 10px ${severityDot(r.severity)}55`
                           : `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
                       fontFamily: "var(--font-elms), system-ui, sans-serif",
                     }}

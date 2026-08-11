@@ -47,9 +47,9 @@ function CssFallbackBackground() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 20% 30%, rgba(232,93,79,0.18), transparent 65%)," +
+            "radial-gradient(ellipse 80% 60% at 20% 30%, rgba(240,102,110,0.18), transparent 65%)," +
             "radial-gradient(ellipse 60% 70% at 80% 70%, rgba(244,185,66,0.14), transparent 60%)," +
-            "radial-gradient(ellipse 50% 50% at 50% 10%, rgba(255,216,184,0.20), transparent 60%)",
+            "radial-gradient(ellipse 50% 50% at 50% 10%, rgba(255,211,216,0.20), transparent 60%)",
           animation: "cuelens-drift 8s ease-in-out infinite",
         }}
       />
@@ -93,10 +93,10 @@ function RealShaderBackground() {
       <Swirl colorA="#ffffff" colorB="#f0f0f0" detail={1.7} />
       <ChromaFlow
         baseColor="#ffffff"
-        downColor="#E85D4F"
+        downColor="#F0666E"
         leftColor="#F4B942"
-        rightColor="#E85D4F"
-        upColor="#FFD8B8"
+        rightColor="#F0666E"
+        upColor="#FFD3D8"
         momentum={13}
         radius={3.5}
       />

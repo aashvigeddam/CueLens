@@ -15,13 +15,13 @@ function CleanScanPanel() {
         <div className="glass-surface-strong flex flex-col items-center gap-3 rounded-2xl px-6 py-10 text-center">
           <CheckCircle2
             className="size-8"
-            style={{ color: "#C0562E" }}
+            style={{ color: "#D94F63" }}
             aria-hidden="true"
           />
           <h2
             className="text-xl tracking-tight sm:text-2xl"
             style={{
-              fontFamily: "var(--font-coconat), Georgia, serif",
+              fontFamily: "var(--font-spartan), system-ui, sans-serif",
               color: "#221B16",
             }}
           >

@@ -31,7 +31,7 @@ export default function Page() {
           <span
             className="text-base"
             style={{
-              fontFamily: "var(--font-coconat), Georgia, serif",
+              fontFamily: "var(--font-spartan), system-ui, sans-serif",
               color: "#221B16",
               fontWeight: 600,
             }}

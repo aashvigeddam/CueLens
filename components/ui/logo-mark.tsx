@@ -1,8 +1,6 @@
-// CueLens logo mark: a monogram C that is also the magnifying lens.
-// One thick C stroke forms the lens ring, its lower terminal extends into the
-// magnifier handle, and a coral focus dot sits in the C's mouth: the cue
-// caught at the lens opening. Inline SVG, no background tile, so it sits
-// directly in the glass header.
+// CueLens logo mark: a pinky-coral squircle with the C-lens monogram in cream.
+// The C is the lens ring, its lower terminal runs into the magnifier handle,
+// and the dot in the C's mouth is the cue caught at the lens opening.
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -15,46 +13,36 @@ export function LogoMark({ className }: { className?: string }) {
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id="cuelens-c" x1="14" y1="12" x2="52" y2="52">
-          <stop offset="0" stopColor="#C0562E" />
-          <stop offset="1" stopColor="#7A2621" />
+        <linearGradient id="cuelens-bg" x1="8" y1="4" x2="56" y2="60">
+          <stop offset="0" stopColor="#F0666E" />
+          <stop offset="1" stopColor="#C74458" />
         </linearGradient>
-        <radialGradient id="cuelens-glass" cx="0.35" cy="0.28" r="0.95">
-          <stop offset="0" stopColor="#FFFDF8" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#F4C9A8" stopOpacity="0.35" />
-        </radialGradient>
       </defs>
 
-      {/* Glass inside the lens */}
-      <circle cx="29" cy="27" r="14" fill="url(#cuelens-glass)" />
-
-      {/* The C: lens ring with its mouth open to the right */}
+      {/* Coral squircle */}
+      <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#cuelens-bg)" />
+      {/* Soft top sheen */}
       <path
-        d="M42.4 16.5 A17 17 0 1 0 42.4 37.5"
-        stroke="url(#cuelens-c)"
-        strokeWidth="7.5"
-        strokeLinecap="round"
+        d="M12 6 h40 a10 10 0 0 1 8 5 c-14 4.5 -42 4.5 -56 0 a10 10 0 0 1 8 -5 Z"
+        fill="rgba(255,255,255,0.28)"
       />
 
-      {/* Handle: the C's lower terminal extends into the magnifier grip */}
+      {/* The C: lens ring, mouth open right */}
       <path
-        d="M42.5 39.5 L52.5 49.5"
-        stroke="url(#cuelens-c)"
-        strokeWidth="7.5"
+        d="M41.6 18.2 A15.5 15.5 0 1 0 41.6 37.8"
+        stroke="#FFF6EE"
+        strokeWidth="7"
         strokeLinecap="round"
       />
-
-      {/* Coral cue dot held in the C's mouth */}
-      <circle cx="48" cy="27" r="4.6" fill="#E85D4F" />
-      <circle cx="46.4" cy="25.4" r="1.4" fill="rgba(255,253,248,0.9)" />
-
-      {/* Lens highlight */}
+      {/* Handle: lower terminal extends into the grip */}
       <path
-        d="M20.5 20 a13.5 13.5 0 0 1 7.5 -5"
-        stroke="rgba(255,255,255,0.85)"
-        strokeWidth="2.6"
+        d="M41.8 39.8 L50.5 48.5"
+        stroke="#FFF6EE"
+        strokeWidth="7"
         strokeLinecap="round"
       />
+      {/* Cue dot in the C's mouth */}
+      <circle cx="46.5" cy="28" r="4.4" fill="#FFF6EE" />
     </svg>
   )
 }

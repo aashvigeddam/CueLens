@@ -26,7 +26,7 @@ export function SiteHeader() {
           <span
             className="flex size-8 shrink-0 items-center justify-center"
             style={{
-              filter: "drop-shadow(0 1px 3px rgba(192,86,46,0.18))",
+              filter: "drop-shadow(0 1px 3px rgba(217,79,99,0.18))",
             }}
           >
             <LogoMark className="size-8" />
@@ -34,7 +34,7 @@ export function SiteHeader() {
           <span
             className="text-base"
             style={{
-              fontFamily: "var(--font-coconat), Georgia, serif",
+              fontFamily: "var(--font-spartan), system-ui, sans-serif",
               color: "#221B16",
               fontWeight: 600,
               letterSpacing: "-0.01em",

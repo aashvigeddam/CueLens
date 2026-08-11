@@ -101,7 +101,7 @@ function RegionHotspot({
           cursor: "pointer",
           pointerEvents: "auto",
           opacity: 1,
-          outlineColor: "#E85D4F",
+          outlineColor: "#F0666E",
         }}
       >
         {/* Outer translucent ring — always visible, no animation dependency */}
@@ -113,10 +113,10 @@ function RegionHotspot({
             borderRadius: "9999px",
             border: selected
               ? "2px solid rgba(143,45,45,0.6)"
-              : "2px solid rgba(192,86,46,0.55)",
+              : "2px solid rgba(217,79,99,0.55)",
             background: selected
-              ? "rgba(154,52,24,0.16)"
-              : "rgba(192,86,46,0.15)",
+              ? "rgba(168,50,72,0.16)"
+              : "rgba(217,79,99,0.15)",
           }}
         />
         {/* Inner solid dot — visible warm fill, no animation dependency */}
@@ -128,7 +128,7 @@ function RegionHotspot({
             width: 16,
             height: 16,
             borderRadius: "9999px",
-            background: selected ? "#9A3412" : "#C0562E",
+            background: selected ? "#A83248" : "#D94F63",
             border: "2px solid #FFFDF8",
             opacity: 1,
           }}
@@ -146,7 +146,7 @@ function RegionHotspot({
           <span
             className="block text-[11px] font-semibold leading-tight"
             style={{
-              fontFamily: "var(--font-coconat), Georgia, serif",
+              fontFamily: "var(--font-spartan), system-ui, sans-serif",
               color: "var(--color-ink)",
             }}
           >
@@ -156,7 +156,7 @@ function RegionHotspot({
             className="block text-[10px] leading-tight"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "#C0562E",
+              color: "#D94F63",
               letterSpacing: "0.06em",
             }}
           >
@@ -295,7 +295,7 @@ function BrainModel({
       scene.traverse((child) => {
         const mesh = child as THREE.Mesh
         if (!mesh.isMesh) return
-        ;(mesh.material as THREE.MeshStandardMaterial).emissive.set("#E85D4F")
+        ;(mesh.material as THREE.MeshStandardMaterial).emissive.set("#F0666E")
         ;(mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse * 0.22
       })
     } else if (scanPhase.current !== 0) {
@@ -378,16 +378,16 @@ export function Brain3D({
         <ambientLight intensity={0.55} color="#FFF4EC" />
 
         {/* Key light — warm cream, raking angle from upper-left */}
-        <directionalLight position={[-2.2, 2.8, 1.8]} intensity={2.8} color="#FFE0C0" />
+        <directionalLight position={[-2.2, 2.8, 1.8]} intensity={2.8} color="#FFD9DD" />
 
         {/* Secondary key from right */}
-        <directionalLight position={[2.0, 1.5, 1.5]} intensity={1.0} color="#FFF0E0" />
+        <directionalLight position={[2.0, 1.5, 1.5]} intensity={1.0} color="#FFEDEF" />
 
         {/* Amber fill from lower-right */}
         <pointLight position={[2.5, -0.5, 1.0]} intensity={0.9} color="#F4B942" />
 
         {/* Coral rim from behind */}
-        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#E85D4F" />
+        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#F0666E" />
 
         {/* Soft top highlight */}
         <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />

@@ -8,9 +8,9 @@ import type { AnalysisResult, Severity } from "@/lib/analysis/types"
 
 const SEVERITY_COLORS: Record<Severity, { badge: string; dot: string; border: string }> = {
   Critical: {
-    dot: "#E85D4F",
-    badge: "rgba(232,93,79,0.10)",
-    border: "rgba(232,93,79,0.28)",
+    dot: "#F0666E",
+    badge: "rgba(240,102,110,0.10)",
+    border: "rgba(240,102,110,0.28)",
   },
   High: {
     dot: "#8F2D2D",
@@ -106,7 +106,7 @@ function ConflictCard({
       <h3
         className="mt-1 text-sm font-semibold leading-snug"
         style={{
-          fontFamily: "var(--font-coconat), Georgia, serif",
+          fontFamily: "var(--font-spartan), system-ui, sans-serif",
           color: "#221B16",
         }}
       >
@@ -122,7 +122,7 @@ function ConflictCard({
             color: "rgba(34,27,22,0.56)",
           }}
         >
-          <span style={{ color: "#C0562E", fontWeight: 600 }}>Observed evidence: </span>
+          <span style={{ color: "#D94F63", fontWeight: 600 }}>Observed evidence: </span>
           {conflict.evidence}
         </p>
       )}
@@ -187,7 +187,7 @@ function ConflictCard({
         className="mt-3 text-[10px] font-medium tracking-wide"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "#E85D4F",
+          color: "#F0666E",
         }}
       >
         Human review recommended
@@ -220,7 +220,7 @@ export function ConflictCards({
           <p
             className="text-[11px] tracking-[0.20em]"
             style={{
-              fontFamily: "var(--font-tanker), Impact, sans-serif",
+              fontFamily: "var(--font-slab), Georgia, serif",
               color: "rgba(34,27,22,0.42)",
             }}
           >
@@ -229,7 +229,7 @@ export function ConflictCards({
           <h2
             className="text-2xl tracking-tight sm:text-3xl"
             style={{
-              fontFamily: "var(--font-coconat), Georgia, serif",
+              fontFamily: "var(--font-spartan), system-ui, sans-serif",
               color: "#221B16",
             }}
           >

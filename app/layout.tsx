@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import { League_Spartan, Zilla_Slab } from 'next/font/google'
 import './globals.css'
 
 const elmsSans = localFont({
@@ -10,32 +11,17 @@ const elmsSans = localFont({
   display: 'swap',
 })
 
-const coconat = localFont({
-  src: [
-    {
-      path: './fonts/coconat/coconat-main/fonts/Coconat-Regular.woff2',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: './fonts/coconat/coconat-main/fonts/Coconat-Demi.woff2',
-      weight: '600',
-      style: 'normal',
-    },
-    {
-      path: './fonts/coconat/coconat-main/fonts/Coconat-Bold.woff2',
-      weight: '700',
-      style: 'normal',
-    },
-  ],
-  variable: '--font-coconat',
+const leagueSpartan = League_Spartan({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-spartan',
   display: 'swap',
 })
 
-const tanker = localFont({
-  src: './fonts/tanker/Tanker_Complete/Fonts/WEB/fonts/Tanker-Regular.woff2',
-  weight: '400',
-  variable: '--font-tanker',
+const zillaSlab = Zilla_Slab({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-slab',
   display: 'swap',
 })
 
@@ -64,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark bg-background ${elmsSans.variable} ${coconat.variable} ${tanker.variable}`}
+      className={`dark bg-background ${elmsSans.variable} ${leagueSpartan.variable} ${zillaSlab.variable}`}
     >
       <body className="font-sans antialiased">
         {children}
