@@ -471,23 +471,6 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           {exploreMode ? "Exit explore" : "Explore the brain"}
         </GlassButton>
 
-        {!exploreMode && (
-          <div
-            className="glass-surface-subtle"
-            style={{ minHeight: 66, borderRadius: 12, padding: "10px 14px" }}
-          >
-            <p
-              className="text-xs leading-relaxed"
-              style={{
-                fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(34,27,22,0.42)",
-              }}
-            >
-              Hover regions to learn how perception, language, and attention
-              shape interface review.
-            </p>
-          </div>
-        )}
       </div>
     </div>
   )
