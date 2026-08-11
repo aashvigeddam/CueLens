@@ -407,7 +407,10 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
       </div>
 
       {/* 3D canvas — hotspots render inside the scene via drei Html */}
-      <div ref={canvasWrapRef} className="relative z-10 flex-1 px-2">
+      <div
+        ref={canvasWrapRef}
+        className="relative z-10 flex flex-1 flex-col justify-center px-2"
+      >
         {webglOk === null ? (
           <div style={{ height: exploreMode ? 340 : 300 }} />
         ) : webglOk ? (
