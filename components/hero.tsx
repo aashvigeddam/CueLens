@@ -126,7 +126,7 @@ export function Hero() {
                   className="group flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-all duration-150 hover:-translate-y-px"
                   style={{
                     background:
-                      "linear-gradient(160deg, rgba(248,140,135,0.12), rgba(255,255,255,0.25))",
+                      "linear-gradient(160deg, rgba(248,140,135,0.1), rgba(255,255,255,0.12))",
                     boxShadow:
                       "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(239,111,118,0.16)",
                   }}
@@ -196,7 +196,7 @@ export function Hero() {
                     style={{
                       fontFamily: "var(--font-elms), system-ui, sans-serif",
                       color: "#EF6F76",
-                      background: "rgba(255,255,255,0.5)",
+                      background: "rgba(255,255,255,0.35)",
                       boxShadow: "inset 0 0 0 1px rgba(239,111,118,0.3)",
                     }}
                   >
