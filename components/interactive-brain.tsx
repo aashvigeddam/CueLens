@@ -150,7 +150,7 @@ function RegionCard({
         width: "min(270px, 78%)",
         pointerEvents: "auto",
         background: "rgba(255,253,248,0.96)",
-        border: "1px solid rgba(217,79,99,0.35)",
+        border: "1px solid rgba(239,111,118,0.35)",
         borderRadius: 14,
         boxShadow: "0 6px 28px rgba(34,27,22,0.14)",
         padding: "12px 14px",
@@ -200,7 +200,7 @@ function RegionCard({
         className="mt-0.5 text-[10px] tracking-[0.08em]"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "#D94F63",
+          color: "#EF6F76",
         }}
       >
         {region.shortLabel}
@@ -276,7 +276,7 @@ function SizeSlider({
         onChange={(e) => onChange(parseFloat(e.target.value))}
         style={{
           width: 80,
-          accentColor: "#F0666E",
+          accentColor: "#F88C87",
           cursor: disabled ? "not-allowed" : "pointer",
           height: 3,
         }}
@@ -365,7 +365,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           : "rgba(255,253,248,0.8)",
         backdropFilter: "blur(10px)",
         WebkitBackdropFilter: "blur(10px)",
-        borderColor: "rgba(217,79,99,0.14)",
+        borderColor: "rgba(239,111,118,0.14)",
         boxShadow:
           "0 2px 24px rgba(34,27,22,0.06), inset 0 1px 0 rgba(255,255,255,0.85)",
         transition: "background 0.4s ease",
@@ -389,7 +389,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 70% 50% at 50% 44%, rgba(240,102,110,0.10), transparent 70%)",
+              "radial-gradient(ellipse 70% 50% at 50% 44%, rgba(248,140,135,0.10), transparent 70%)",
             animation: "cuelens-cell 1.8s ease-in-out infinite",
           }}
         />

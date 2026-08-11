@@ -14,8 +14,8 @@ export function LogoMark({ className }: { className?: string }) {
     >
       <defs>
         <linearGradient id="cuelens-bg" x1="8" y1="4" x2="56" y2="60">
-          <stop offset="0" stopColor="#F0666E" />
-          <stop offset="1" stopColor="#C74458" />
+          <stop offset="0" stopColor="#F88C87" />
+          <stop offset="1" stopColor="#E8636E" />
         </linearGradient>
       </defs>
 

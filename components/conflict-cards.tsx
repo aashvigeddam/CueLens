@@ -8,9 +8,9 @@ import type { AnalysisResult, Severity } from "@/lib/analysis/types"
 
 const SEVERITY_COLORS: Record<Severity, { badge: string; dot: string; border: string }> = {
   Critical: {
-    dot: "#F0666E",
-    badge: "rgba(240,102,110,0.10)",
-    border: "rgba(240,102,110,0.28)",
+    dot: "#F88C87",
+    badge: "rgba(248,140,135,0.10)",
+    border: "rgba(248,140,135,0.28)",
   },
   High: {
     dot: "#8F2D2D",
@@ -122,7 +122,7 @@ function ConflictCard({
             color: "rgba(34,27,22,0.56)",
           }}
         >
-          <span style={{ color: "#D94F63", fontWeight: 600 }}>Observed evidence: </span>
+          <span style={{ color: "#EF6F76", fontWeight: 600 }}>Observed evidence: </span>
           {conflict.evidence}
         </p>
       )}
@@ -187,7 +187,7 @@ function ConflictCard({
         className="mt-3 text-[10px] font-medium tracking-wide"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "#F0666E",
+          color: "#F88C87",
         }}
       >
         Human review recommended

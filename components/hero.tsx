@@ -126,9 +126,9 @@ export function Hero() {
                   className="group flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-all duration-150 hover:-translate-y-px"
                   style={{
                     background:
-                      "linear-gradient(160deg, rgba(240,102,110,0.07), rgba(255,253,248,0.6))",
+                      "linear-gradient(160deg, rgba(248,140,135,0.07), rgba(255,253,248,0.6))",
                     boxShadow:
-                      "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(217,79,99,0.16)",
+                      "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(239,111,118,0.16)",
                   }}
                   aria-label="Click to upload interface screenshot"
                 >
@@ -136,9 +136,9 @@ export function Hero() {
                     className="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 group-hover:scale-105"
                     style={{
                       background:
-                        "linear-gradient(145deg, #F0666E, #D94F63)",
+                        "linear-gradient(145deg, #F88C87, #EF6F76)",
                       boxShadow:
-                        "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 12px rgba(240,102,110,0.35)",
+                        "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 12px rgba(248,140,135,0.35)",
                     }}
                   >
                     {fileName ? (
@@ -195,9 +195,9 @@ export function Hero() {
                     className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150"
                     style={{
                       fontFamily: "var(--font-elms), system-ui, sans-serif",
-                      color: "#D94F63",
+                      color: "#EF6F76",
                       background: "rgba(255,253,248,0.85)",
-                      boxShadow: "inset 0 0 0 1px rgba(217,79,99,0.3)",
+                      boxShadow: "inset 0 0 0 1px rgba(239,111,118,0.3)",
                     }}
                   >
                     {fileName ? "Replace" : "Browse"}
@@ -227,16 +227,16 @@ export function Hero() {
                         ...(mode === m
                           ? {
                               background:
-                                "linear-gradient(135deg, rgba(240,102,110,0.4), rgba(217,79,99,0.22))",
+                                "linear-gradient(135deg, rgba(248,140,135,0.4), rgba(239,111,118,0.22))",
                               backdropFilter: "blur(10px) saturate(140%)",
-                              borderColor: "rgba(240,102,110,0.45)",
+                              borderColor: "rgba(248,140,135,0.45)",
                               color: "#8F2D2D",
                               boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
                             }
                           : {
                               background: "rgba(255,253,248,0.5)",
                               backdropFilter: "blur(6px)",
-                              borderColor: "rgba(217,79,99,0.22)",
+                              borderColor: "rgba(239,111,118,0.22)",
                               color: "rgba(34,27,22,0.56)",
                             }),
                       }}
@@ -265,7 +265,7 @@ export function Hero() {
                 {error && (
                   <div
                     className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2.5"
-                    style={{ background: "rgba(240,102,110,0.07)", border: "1px solid rgba(240,102,110,0.18)" }}
+                    style={{ background: "rgba(248,140,135,0.07)", border: "1px solid rgba(248,140,135,0.18)" }}
                     role="alert"
                   >
                     <span

@@ -101,7 +101,7 @@ function RegionHotspot({
           cursor: "pointer",
           pointerEvents: "auto",
           opacity: 1,
-          outlineColor: "#F0666E",
+          outlineColor: "#F88C87",
         }}
       >
         {/* Outer translucent ring — always visible, no animation dependency */}
@@ -113,10 +113,10 @@ function RegionHotspot({
             borderRadius: "9999px",
             border: selected
               ? "2px solid rgba(143,45,45,0.6)"
-              : "2px solid rgba(217,79,99,0.55)",
+              : "2px solid rgba(239,111,118,0.55)",
             background: selected
-              ? "rgba(168,50,72,0.16)"
-              : "rgba(217,79,99,0.15)",
+              ? "rgba(210,85,98,0.16)"
+              : "rgba(239,111,118,0.15)",
           }}
         />
         {/* Inner solid dot — visible warm fill, no animation dependency */}
@@ -128,7 +128,7 @@ function RegionHotspot({
             width: 16,
             height: 16,
             borderRadius: "9999px",
-            background: selected ? "#A83248" : "#D94F63",
+            background: selected ? "#D25562" : "#EF6F76",
             border: "2px solid #FFFDF8",
             opacity: 1,
           }}
@@ -156,7 +156,7 @@ function RegionHotspot({
             className="block text-[10px] leading-tight"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "#D94F63",
+              color: "#EF6F76",
               letterSpacing: "0.06em",
             }}
           >
@@ -295,7 +295,7 @@ function BrainModel({
       scene.traverse((child) => {
         const mesh = child as THREE.Mesh
         if (!mesh.isMesh) return
-        ;(mesh.material as THREE.MeshStandardMaterial).emissive.set("#F0666E")
+        ;(mesh.material as THREE.MeshStandardMaterial).emissive.set("#F88C87")
         ;(mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse * 0.22
       })
     } else if (scanPhase.current !== 0) {
@@ -387,7 +387,7 @@ export function Brain3D({
         <pointLight position={[2.5, -0.5, 1.0]} intensity={0.9} color="#F4B942" />
 
         {/* Coral rim from behind */}
-        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#F0666E" />
+        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#F88C87" />
 
         {/* Soft top highlight */}
         <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />

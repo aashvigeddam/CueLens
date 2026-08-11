@@ -7,7 +7,7 @@ import { useAnalysis } from "@/components/analysis-context"
 // ─── Severity dot color (warm palette, no blue/purple) ────────────────────────
 
 function severityDot(severity: string) {
-  if (severity === "Critical") return "#F0666E"
+  if (severity === "Critical") return "#F88C87"
   if (severity === "High") return "#8F2D2D"
   if (severity === "Medium") return "#F4B942"
   return "rgba(34,27,22,0.38)"
@@ -68,7 +68,7 @@ export function AnnotatedPreview({
             background: "rgba(255,253,248,0.85)",
             backdropFilter: "blur(8px)",
             WebkitBackdropFilter: "blur(8px)",
-            borderColor: "rgba(217,79,99,0.14)",
+            borderColor: "rgba(239,111,118,0.14)",
             boxShadow: "0 4px 32px rgba(34,27,22,0.07), inset 0 1px 0 rgba(255,255,255,0.8)",
           }}
         >
@@ -77,7 +77,7 @@ export function AnnotatedPreview({
             className="flex items-center gap-1.5 border-b px-4 py-3"
             style={{ borderColor: "rgba(34,27,22,0.07)", background: "#FAF7EF" }}
           >
-            {["#F0666E", "#F4B942", "rgba(34,27,22,0.18)"].map((c, i) => (
+            {["#F88C87", "#F4B942", "rgba(34,27,22,0.18)"].map((c, i) => (
               <span
                 key={i}
                 className="size-2.5 rounded-full"
@@ -98,8 +98,8 @@ export function AnnotatedPreview({
               <span
                 className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px]"
                 style={{
-                  background: "rgba(240,102,110,0.09)",
-                  color: "#F0666E",
+                  background: "rgba(248,140,135,0.09)",
+                  color: "#F88C87",
                   fontFamily: "var(--font-elms), system-ui, sans-serif",
                   letterSpacing: "0.12em",
                 }}
@@ -225,7 +225,7 @@ export function AnnotatedPreview({
                       color: "#FFFDF8",
                       boxShadow:
                         focusedIndex === i
-                          ? `0 0 0 3px rgba(240,102,110,0.55), 0 2px 10px ${severityDot(r.severity)}55`
+                          ? `0 0 0 3px rgba(248,140,135,0.55), 0 2px 10px ${severityDot(r.severity)}55`
                           : `0 0 0 3px rgba(255,253,248,0.85), 0 2px 10px ${severityDot(r.severity)}55`,
                       fontFamily: "var(--font-elms), system-ui, sans-serif",
                     }}

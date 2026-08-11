@@ -15,7 +15,7 @@ function CleanScanPanel() {
         <div className="glass-surface-strong flex flex-col items-center gap-3 rounded-2xl px-6 py-10 text-center">
           <CheckCircle2
             className="size-8"
-            style={{ color: "#D94F63" }}
+            style={{ color: "#EF6F76" }}
             aria-hidden="true"
           />
           <h2
