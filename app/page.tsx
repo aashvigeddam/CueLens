@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/hero"
 import { ChipStrip } from "@/components/chip-strip"
@@ -27,7 +28,7 @@ export default function Page() {
           borderTop: "1px solid rgba(34,27,22,0.08)",
         }}
       >
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 sm:flex-row">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
           <span
             className="text-base"
             style={{
@@ -38,15 +39,36 @@ export default function Page() {
           >
             CueLens
           </span>
-          <span
-            className="text-xs"
-            style={{
-              fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(34,27,22,0.42)",
-            }}
-          >
-            Review output before using it.
-          </span>
+
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-5">
+            <span
+              className="text-xs"
+              style={{
+                fontFamily: "var(--font-elms), system-ui, sans-serif",
+                color: "rgba(34,27,22,0.42)",
+              }}
+            >
+              Screenshots are not stored. Review output before using it.
+            </span>
+            <nav aria-label="Legal" className="flex items-center gap-5">
+              {[
+                { href: "/privacy", label: "Privacy" },
+                { href: "/terms", label: "Terms" },
+              ].map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="text-xs transition-opacity hover:opacity-60"
+                  style={{
+                    fontFamily: "var(--font-elms), system-ui, sans-serif",
+                    color: "rgba(34,27,22,0.55)",
+                  }}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </footer>
     </div>

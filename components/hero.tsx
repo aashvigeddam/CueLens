@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef } from "react"
+import Link from "next/link"
 import { Upload, ScanSearch, ArrowRight, ShieldAlert } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
@@ -260,6 +261,35 @@ export function Hero() {
                   Run {MODE_LABELS[mode]} Scan
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </GlassButton>
+
+                {/* Notice at the point of upload, where it is actually read */}
+                <p
+                  className="mt-3 text-[11px] leading-relaxed"
+                  style={{
+                    fontFamily: "var(--font-elms), system-ui, sans-serif",
+                    color: "rgba(34,27,22,0.4)",
+                  }}
+                >
+                  Screenshots are analyzed and discarded, never stored or used for
+                  training. Only upload interfaces you have the right to share, and leave
+                  out personal, confidential, or payment data. See our{" "}
+                  <Link
+                    href="/privacy"
+                    className="underline underline-offset-2 transition-opacity hover:opacity-70"
+                    style={{ color: "rgba(34,27,22,0.6)" }}
+                  >
+                    Privacy Policy
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/terms"
+                    className="underline underline-offset-2 transition-opacity hover:opacity-70"
+                    style={{ color: "rgba(34,27,22,0.6)" }}
+                  >
+                    Terms
+                  </Link>
+                  .
+                </p>
 
                 {/* Inline error message */}
                 {error && (
