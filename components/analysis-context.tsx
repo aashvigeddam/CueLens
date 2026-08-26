@@ -16,12 +16,16 @@ export type AnalysisStatus = "idle" | "scanning" | "done"
 // ─── User-facing error messages ───────────────────────────────────────────────
 
 function toUserMessage(status: number | null, serverMessage: string | null): string {
-  if (status === 400 && serverMessage?.toLowerCase().includes("too large")) {
+  if (status === 413) {
     return "This image is too large. Upload a PNG, JPG, or WebP under 5 MB."
   }
-  if (status === 400 && serverMessage?.toLowerCase().includes("unsupported file type")) {
+  if (status === 415) {
     return "Unsupported file type. Upload a PNG, JPG, or WebP screenshot."
   }
+  if (status === 429) {
+    return "That is a lot of scans in a short time. Please wait a moment and try again."
+  }
+  // The server sends fixed strings only, never reflected user input.
   if (status !== null && status >= 400 && status < 500 && serverMessage) {
     return serverMessage
   }

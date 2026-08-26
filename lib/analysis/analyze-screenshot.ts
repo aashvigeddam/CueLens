@@ -36,6 +36,20 @@ function log(source: LogSource, reason: LogReason, detail?: string) {
   }
 }
 
+/**
+ * Reduce an error to a non-sensitive shape descriptor.
+ *
+ * Errors raised on an upload path can embed the request that produced them,
+ * and the request here contains the user's screenshot as base64. Logging a
+ * raw message or stack would copy private image data into server logs, so
+ * only the class name and any HTTP status are ever recorded.
+ */
+function safeErrorLabel(err: unknown): string {
+  if (!(err instanceof Error)) return typeof err
+  const status = (err as { status?: unknown }).status
+  return typeof status === "number" ? `${err.name}(status=${status})` : err.name
+}
+
 // ─── JSON extraction ───────────────────────────────────────────────────────────
 // Handles: bare JSON, ```json fences, JSON embedded after prose, partial wrapping.
 
@@ -74,6 +88,11 @@ function extractJson(text: string): unknown {
 export async function analyzeScreenshot(
   file: Blob,
   mode: Mode,
+  /**
+   * Media type verified from the file's magic bytes by the API route. The
+   * client's declared type is never used: it is user-controlled input.
+   */
+  verifiedMediaType: "image/png" | "image/jpeg" | "image/webp" = "image/png",
 ): Promise<AnalysisPayload> {
   const apiKey = process.env.ANTHROPIC_API_KEY
 
@@ -90,11 +109,7 @@ export async function analyzeScreenshot(
   try {
     const imageBytes = await file.arrayBuffer()
     const base64 = Buffer.from(imageBytes).toString("base64")
-    const mediaType = (file.type || "image/png") as
-      | "image/png"
-      | "image/jpeg"
-      | "image/webp"
-      | "image/gif"
+    const mediaType = verifiedMediaType
 
     const client = new Anthropic({ apiKey })
 
@@ -132,7 +147,9 @@ export async function analyzeScreenshot(
     try {
       parsed = extractJson(textBlock.text)
     } catch (parseErr) {
-      log("mock", "parse_error", String(parseErr))
+      // The message can quote model output, which is derived from the user's
+      // screenshot, so only the error's shape is recorded.
+      log("mock", "parse_error", safeErrorLabel(parseErr))
       return getMockPayload(mode)
     }
 
@@ -161,7 +178,9 @@ export async function analyzeScreenshot(
     if (isTimeout) {
       log("mock", "timeout", `>${TIMEOUT_MS}ms`)
     } else {
-      log("mock", "api_error", err instanceof Error ? err.message : String(err))
+      // Never log the message: an SDK error can embed the request that caused
+      // it, and this request carries the screenshot as base64.
+      log("mock", "api_error", safeErrorLabel(err))
     }
 
     return getMockPayload(mode)
