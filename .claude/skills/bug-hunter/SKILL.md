@@ -75,3 +75,15 @@ The bug, fixed — plus the short hunt log: the reproduction, the cause in one s
 - Some bugs resist on-demand reproduction — race conditions, environment-specific failures, once-a-week ghosts. The method degrades honestly: reproduce as closely as possible, instrument the gap, and state the confidence level plainly rather than claiming certainty.
 - A manual makes a smaller model debug in the right *order*; it doesn't give it a senior debugger's nose for the genuinely weird. The escalation rule: when three hypotheses die in a row, stop — don't thrash. Package the hunt log (reproduction, what was ruled out, the evidence) and take it to the smartest model available. The evidence transfers; that log is exactly what the smarter model needs to finish the job in one pass.
 - The skill fixes bugs; it can't fix a spec. If the code does exactly what it was told and the told thing is wrong, that's a decision for the owner, and the skill should say so.
+
+## Self-improvement protocol
+
+Read `.claude/skills/self-improve/SKILL.md` (or `~/.claude/skills/self-improve/SKILL.md`, or `/mnt/skills/user/self-improve/SKILL.md`) and run its runtime check before step one, its freshness check once per session, and its five-line retrospective before the final reply.
+
+Skill-specific checks:
+- Reproduction must be pasted as real command output before any hypothesis. If it cannot be reproduced, say so and stop.
+- One hypothesis per test. Log each hypothesis and its result in the retrospective so the pattern of wrong guesses is visible.
+- After the fix, hand off to lie-detector. Skipping that handoff is a Failed line.
+
+## Changelog
+- 2026-09-07: self-improvement protocol added.
