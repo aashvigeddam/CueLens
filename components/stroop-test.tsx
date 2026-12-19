@@ -11,7 +11,7 @@ type Ink = "blue" | "red"
 type Trial = { word: Ink; ink: Ink }
 type Answer = { congruent: boolean; ms: number; correct: boolean }
 
-const INK_HEX: Record<Ink, string> = { blue: "#0F248C", red: "#B5492B" }
+const INK_HEX: Record<Ink, string> = { blue: "#9AABF7", red: "#F2876A" }
 const TRIALS = 6
 
 function makeTrials(): Trial[] {
@@ -96,29 +96,29 @@ export function StroopTest() {
   const errorsOnMismatch = answers.filter((a) => !a.correct && !a.congruent).length
 
   return (
-    <div className="stroop-panel" aria-labelledby="stroop-title">
+    <div className="stroop-panel liquid-glass" aria-labelledby="stroop-title">
       <div className="stroop-head">
         <p id="stroop-title" className="stroop-kicker">
-          Try it: name the ink, not the word
+          {phase === "done" ? "Your hesitation" : "Name the ink, not the word"}
         </p>
         {phase === "running" && (
           <p className="stroop-count" aria-live="polite">
-            {index + 1} / {TRIALS}
+            {index + 1}/{TRIALS}
           </p>
         )}
       </div>
 
       <div className="stroop-stage">
         {phase === "intro" && (
-          <div className="stroop-intro">
+          <>
             <p className="stroop-word" aria-hidden="true">
               <span style={{ color: INK_HEX.red }}>BLUE</span>
             </p>
             <p className="stroop-copy">
-              A word will appear in blue or red ink. Press the button for the
-              color you see. Six words, about ten seconds.
+              Six words in blue or red ink. Press the ink color. About ten
+              seconds.
             </p>
-          </div>
+          </>
         )}
 
         {phase === "running" && trial && (
@@ -133,7 +133,7 @@ export function StroopTest() {
         )}
 
         {phase === "done" && (
-          <div className="stroop-result" role="status" aria-live="polite">
+          <div role="status" aria-live="polite" className="contents">
             {cost > 0 && mismatched.length && matched.length ? (
               <>
                 <p className="stroop-number">
@@ -141,19 +141,20 @@ export function StroopTest() {
                   <span>ms</span>
                 </p>
                 <p className="stroop-copy">
-                  That is how much longer you took when the word and its color
-                  disagreed{errorsOnMismatch ? `, and you picked wrong ${errorsOnMismatch === 1 ? "once" : `${errorsOnMismatch} times`}` : ""}.
-                  A red &ldquo;Save&rdquo; or a green &ldquo;Delete&rdquo; puts
-                  the same pause in front of your users.
+                  Slower when the word and its color disagreed
+                  {errorsOnMismatch
+                    ? `, with ${errorsOnMismatch === 1 ? "one wrong pick" : `${errorsOnMismatch} wrong picks`}`
+                    : ""}
+                  . A red &ldquo;Save&rdquo; does the same to your users.
                 </p>
               </>
             ) : (
               <>
-                <p className="stroop-number stroop-number-small">No slowdown this round</p>
+                <p className="stroop-number stroop-number-small">No slowdown</p>
                 <p className="stroop-copy">
                   {errors
-                    ? `But you picked the wrong color ${errors === 1 ? "once" : `${errors} times`}. Mixed cues cause mistakes as well as pauses.`
-                    : "Six words is a small sample. Run it again, or let CueLens look for the conflict in a real screen."}
+                    ? `But ${errors === 1 ? "one pick was" : `${errors} picks were`} wrong. Mixed cues cause mistakes as well as pauses.`
+                    : "Six words is a small sample. Try again, or scan a real screen."}
                 </p>
               </>
             )}
@@ -163,27 +164,16 @@ export function StroopTest() {
 
       <div className="stroop-controls">
         {phase === "running" ? (
-          <>
-            {(["blue", "red"] as Ink[]).map((c) => (
-              <button
-                key={c}
-                type="button"
-                className="stroop-answer"
-                onClick={() => respond(c)}
-              >
-                <span
-                  className="stroop-swatch"
-                  style={{ background: INK_HEX[c] }}
-                  aria-hidden="true"
-                />
-                {c === "blue" ? "Blue" : "Red"}
-                <kbd>{c === "blue" ? "B" : "R"}</kbd>
-              </button>
-            ))}
-          </>
+          (["blue", "red"] as Ink[]).map((c) => (
+            <button key={c} type="button" className="stroop-answer" onClick={() => respond(c)}>
+              <span className="stroop-swatch" style={{ background: INK_HEX[c] }} aria-hidden="true" />
+              {c === "blue" ? "Blue" : "Red"}
+              <kbd>{c === "blue" ? "B" : "R"}</kbd>
+            </button>
+          ))
         ) : (
           <button type="button" className="stroop-start" onClick={start}>
-            {phase === "intro" ? "Start the test" : "Run it again"}
+            {phase === "intro" ? "Take the 10-second test" : "Run it again"}
           </button>
         )}
       </div>

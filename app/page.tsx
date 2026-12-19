@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/hero"
 import { BrainSection } from "@/components/brain-section"
 import { AnalysisResults } from "@/components/analysis-results"
@@ -12,8 +11,6 @@ export default function Page() {
       style={{ background: "#F2F4FF" }}
     >
       <AnalysisProvider>
-        <SiteHeader />
-
         <main>
           <Hero />
           <AnalysisResults />
