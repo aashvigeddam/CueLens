@@ -15,14 +15,14 @@ function CleanScanPanel() {
         <div className="glass-surface-strong flex flex-col items-center gap-3 rounded-2xl px-6 py-10 text-center">
           <CheckCircle2
             className="size-8"
-            style={{ color: "#EF6F76" }}
+            style={{ color: "#667BE3" }}
             aria-hidden="true"
           />
           <h2
             className="text-xl tracking-tight sm:text-2xl"
             style={{
               fontFamily: "var(--font-spartan), system-ui, sans-serif",
-              color: "#221B16",
+              color: "#0F248C",
             }}
           >
             No strong cognitive conflicts found
@@ -31,7 +31,7 @@ function CleanScanPanel() {
             className="max-w-xl text-sm leading-relaxed"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(34,27,22,0.56)",
+              color: "rgba(15,36,140,0.56)",
             }}
           >
             CueLens did not find clear evidence of semantic, hierarchy, warning
@@ -42,7 +42,7 @@ function CleanScanPanel() {
             className="text-xs"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(34,27,22,0.38)",
+              color: "rgba(15,36,140,0.38)",
             }}
           >
             Try another mode if this screen involves finance or medical decisions.
@@ -159,7 +159,7 @@ export function AnalysisResults() {
             position: "fixed",
             inset: 0,
             zIndex: 30,
-            background: "rgba(34,27,22,0.18)",
+            background: "rgba(15,36,140,0.18)",
             pointerEvents: "none",
           }}
         />

@@ -26,7 +26,7 @@ export function SiteHeader() {
           <span
             className="flex size-9 shrink-0 items-center justify-center"
             style={{
-              filter: "drop-shadow(0 1px 3px rgba(239,111,118,0.18))",
+              filter: "drop-shadow(0 1px 3px rgba(102,123,227,0.18))",
             }}
           >
             <LogoMark className="size-9" />
@@ -35,7 +35,7 @@ export function SiteHeader() {
             className="text-base"
             style={{
               fontFamily: "var(--font-spartan), system-ui, sans-serif",
-              color: "#221B16",
+              color: "#0F248C",
               fontWeight: 600,
               letterSpacing: "-0.01em",
             }}
@@ -53,17 +53,17 @@ export function SiteHeader() {
               className="rounded-md px-3 py-2 text-sm"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(34,27,22,0.52)",
+                color: "rgba(15,36,140,0.52)",
                 background: "none",
                 border: "none",
                 cursor: "pointer",
                 transition: "color 0.15s ease",
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "#221B16"
+                (e.currentTarget as HTMLElement).style.color = "#0F248C"
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "rgba(34,27,22,0.52)"
+                (e.currentTarget as HTMLElement).style.color = "rgba(15,36,140,0.52)"
               }}
             >
               {link.label}

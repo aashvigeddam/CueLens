@@ -4,28 +4,28 @@ import { ShieldAlert } from "lucide-react"
 import { useAnalysis } from "@/components/analysis-context"
 import type { AnalysisResult, Severity } from "@/lib/analysis/types"
 
-// ─── Severity color tokens (warm palette only) ────────────────────────────────
+// ─── Severity colors: coral family = a CueLens flag, darker = more severe ────────────────────────────────
 
 const SEVERITY_COLORS: Record<Severity, { badge: string; dot: string; border: string }> = {
   Critical: {
-    dot: "#F88C87",
-    badge: "rgba(248,140,135,0.10)",
-    border: "rgba(248,140,135,0.28)",
+    dot: "#B5492B",
+    badge: "rgba(181,73,43,0.10)",
+    border: "rgba(181,73,43,0.30)",
   },
   High: {
-    dot: "#8F2D2D",
-    badge: "rgba(143,45,45,0.09)",
-    border: "rgba(143,45,45,0.22)",
+    dot: "#C9603F",
+    badge: "rgba(227,131,102,0.12)",
+    border: "rgba(227,131,102,0.34)",
   },
   Medium: {
-    dot: "#F4B942",
-    badge: "rgba(244,185,66,0.12)",
-    border: "rgba(244,185,66,0.30)",
+    dot: "#A86A52",
+    badge: "rgba(227,131,102,0.08)",
+    border: "rgba(227,131,102,0.22)",
   },
   Low: {
-    dot: "rgba(34,27,22,0.38)",
-    badge: "rgba(34,27,22,0.05)",
-    border: "rgba(34,27,22,0.12)",
+    dot: "rgba(15,36,140,0.62)",
+    badge: "rgba(15,36,140,0.05)",
+    border: "rgba(15,36,140,0.14)",
   },
 }
 
@@ -56,7 +56,7 @@ function ConflictCard({
           className="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
           style={{
             background: col.dot,
-            color: "#FFFDF8",
+            color: "#FAFBFF",
             fontFamily: "var(--font-elms), system-ui, sans-serif",
           }}
         >
@@ -81,7 +81,7 @@ function ConflictCard({
               className="text-[9px] tracking-wide"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(34,27,22,0.38)",
+                color: "rgba(15,36,140,0.38)",
               }}
             >
               {conflict.confidence.charAt(0).toUpperCase() + conflict.confidence.slice(1)}{" "}
@@ -96,7 +96,7 @@ function ConflictCard({
         className="mt-3 text-[10px] tracking-[0.15em]"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "rgba(34,27,22,0.40)",
+          color: "rgba(15,36,140,0.40)",
         }}
       >
         {conflict.type.toUpperCase()}
@@ -107,7 +107,7 @@ function ConflictCard({
         className="mt-1 text-sm font-semibold leading-snug"
         style={{
           fontFamily: "var(--font-spartan), system-ui, sans-serif",
-          color: "#221B16",
+          color: "#0F248C",
         }}
       >
         {conflict.title}
@@ -119,10 +119,10 @@ function ConflictCard({
           className="mt-2 text-xs leading-relaxed"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "rgba(34,27,22,0.56)",
+            color: "rgba(15,36,140,0.56)",
           }}
         >
-          <span style={{ color: "#EF6F76", fontWeight: 600 }}>Observed evidence: </span>
+          <span style={{ color: "#B5492B", fontWeight: 600 }}>Observed evidence: </span>
           {conflict.evidence}
         </p>
       )}
@@ -132,7 +132,7 @@ function ConflictCard({
         className="mt-2 text-xs leading-relaxed"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "rgba(34,27,22,0.56)",
+          color: "rgba(15,36,140,0.56)",
         }}
       >
         {conflict.explanation}
@@ -144,10 +144,10 @@ function ConflictCard({
           className="mt-2 text-xs leading-relaxed"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "rgba(34,27,22,0.66)",
+            color: "rgba(15,36,140,0.66)",
           }}
         >
-          <span style={{ color: "#8F2D2D", fontWeight: 600 }}>Why this matters: </span>
+          <span style={{ color: "#0F248C", fontWeight: 600 }}>Why this matters: </span>
           {conflict.whyItMatters}
         </p>
       )}
@@ -158,10 +158,10 @@ function ConflictCard({
           className="text-[11px] leading-relaxed"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "rgba(34,27,22,0.60)",
+            color: "rgba(15,36,140,0.60)",
           }}
         >
-          <span style={{ color: "#F4B942", fontWeight: 600 }}>Recommendation: </span>
+          <span style={{ color: "#0F248C", fontWeight: 600 }}>Recommendation: </span>
           {conflict.recommendation}
         </p>
       </div>
@@ -172,10 +172,10 @@ function ConflictCard({
           className="mt-2.5 text-[11px] leading-relaxed"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "rgba(34,27,22,0.52)",
+            color: "rgba(15,36,140,0.52)",
           }}
         >
-          <span style={{ color: "rgba(34,27,22,0.62)", fontWeight: 600 }}>
+          <span style={{ color: "rgba(15,36,140,0.62)", fontWeight: 600 }}>
             Verify before acting:{" "}
           </span>
           {conflict.verify}
@@ -187,7 +187,7 @@ function ConflictCard({
         className="mt-3 text-[10px] font-medium tracking-wide"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "#F88C87",
+          color: "rgba(15,36,140,0.7)",
         }}
       >
         Human review recommended
@@ -221,7 +221,7 @@ export function ConflictCards({
             className="text-[11px] tracking-[0.20em]"
             style={{
               fontFamily: "var(--font-slab), Georgia, serif",
-              color: "rgba(34,27,22,0.42)",
+              color: "rgba(15,36,140,0.42)",
             }}
           >
             HEURISTIC FLAGS
@@ -230,7 +230,7 @@ export function ConflictCards({
             className="text-2xl tracking-tight sm:text-3xl"
             style={{
               fontFamily: "var(--font-spartan), system-ui, sans-serif",
-              color: "#221B16",
+              color: "#0F248C",
             }}
           >
             Potential conflicts to review
@@ -239,7 +239,7 @@ export function ConflictCards({
             className="mt-1 max-w-2xl text-sm leading-relaxed"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(34,27,22,0.52)",
+              color: "rgba(15,36,140,0.52)",
             }}
           >
             Each card is a heuristic flag, not a finding. A human reviewer should confirm,
@@ -286,20 +286,20 @@ export function ConflictCards({
           <div
             className="mt-6 flex items-start gap-3 rounded-xl border px-5 py-4"
             style={{
-              background: "rgba(143,45,45,0.04)",
-              borderColor: "rgba(143,45,45,0.15)",
+              background: "rgba(15,36,140,0.04)",
+              borderColor: "rgba(15,36,140,0.15)",
             }}
           >
             <ShieldAlert
               className="mt-0.5 size-4 shrink-0"
-              style={{ color: "#8F2D2D" }}
+              style={{ color: "#0F248C" }}
               aria-hidden="true"
             />
             <p
               className="text-xs leading-relaxed"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(143,45,45,0.75)",
+                color: "rgba(15,36,140,0.75)",
               }}
             >
               {disclaimer}
@@ -312,7 +312,7 @@ export function ConflictCards({
           className="mt-4 text-center text-xs"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "rgba(34,27,22,0.32)",
+            color: "rgba(15,36,140,0.32)",
           }}
         >
           Review output before using it. No accuracy claim is made or implied.

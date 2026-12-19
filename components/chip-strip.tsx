@@ -16,14 +16,14 @@ export function ChipStrip() {
     <section
       id="review-modes"
       className="px-4 py-10 sm:px-6"
-      style={{ background: "#FAF7EF" }}
+      style={{ background: "#F2F4FF" }}
     >
       <div className="mx-auto max-w-6xl">
         <p
           className="text-center text-xs tracking-[0.18em]"
           style={{
             fontFamily: "var(--font-elms), system-ui, sans-serif",
-            color: "rgba(34,27,22,0.45)",
+            color: "rgba(15,36,140,0.45)",
           }}
         >
           REVIEW MODES AND COGNITIVE MECHANISMS
@@ -34,13 +34,13 @@ export function ChipStrip() {
           <div
             className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20"
             style={{
-              background: "linear-gradient(to right, #FAF7EF, transparent)",
+              background: "linear-gradient(to right, #F2F4FF, transparent)",
             }}
           />
           <div
             className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20"
             style={{
-              background: "linear-gradient(to left, #FAF7EF, transparent)",
+              background: "linear-gradient(to left, #F2F4FF, transparent)",
             }}
           />
 
@@ -51,10 +51,10 @@ export function ChipStrip() {
                 className="whitespace-nowrap rounded-full border px-4 py-2 text-xs"
                 style={{
                   fontFamily: "var(--font-elms), system-ui, sans-serif",
-                  borderColor: "rgba(34,27,22,0.12)",
-                  background: "#FFFDF8",
-                  color: "rgba(34,27,22,0.58)",
-                  boxShadow: "0 1px 3px rgba(34,27,22,0.04)",
+                  borderColor: "rgba(15,36,140,0.12)",
+                  background: "#FAFBFF",
+                  color: "rgba(15,36,140,0.58)",
+                  boxShadow: "0 1px 3px rgba(15,36,140,0.04)",
                 }}
               >
                 {chip}

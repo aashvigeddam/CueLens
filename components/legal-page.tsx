@@ -1,9 +1,9 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-const INK = "#221B16"
-const BODY = "rgba(34,27,22,0.66)"
-const MUTED = "rgba(34,27,22,0.45)"
+const INK = "#0F248C"
+const BODY = "rgba(15,36,140,0.66)"
+const MUTED = "rgba(15,36,140,0.45)"
 
 export function Section({ heading, children }: { heading: string; children: ReactNode }) {
   return (
@@ -52,8 +52,8 @@ export function Callout({ children }: { children: ReactNode }) {
     <div
       className="rounded-xl px-4 py-3.5"
       style={{
-        background: "rgba(248,140,135,0.08)",
-        boxShadow: "inset 0 0 0 1px rgba(239,111,118,0.24)",
+        background: "rgba(102,123,227,0.08)",
+        boxShadow: "inset 0 0 0 1px rgba(102,123,227,0.24)",
       }}
     >
       <p
@@ -80,7 +80,7 @@ export function LegalPage({
   children: ReactNode
 }) {
   return (
-    <div className="relative min-h-screen" style={{ background: "#FAF7EF" }}>
+    <div className="relative min-h-screen" style={{ background: "#F2F4FF" }}>
       <main className="mx-auto max-w-3xl px-5 pb-24 pt-14 sm:px-8">
         <Link
           href="/"
@@ -92,7 +92,7 @@ export function LegalPage({
 
         <p
           className="mt-8 text-[11px] tracking-[0.2em]"
-          style={{ fontFamily: "var(--font-slab), Georgia, serif", color: "#EF6F76" }}
+          style={{ fontFamily: "var(--font-slab), Georgia, serif", color: "#0F248C" }}
         >
           {eyebrow}
         </p>

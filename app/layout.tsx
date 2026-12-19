@@ -29,7 +29,6 @@ export const metadata: Metadata = {
   title: 'CueLens: Cognitive UI Review',
   description:
     'CueLens reviews uploaded interface screenshots and flags potential semantic-visual conflicts for human review.',
-  generator: 'v0.app',
   icons: {
     icon: '/favicon.png',
     shortcut: '/favicon.png',
@@ -38,8 +37,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#FAF7EF',
+  colorScheme: 'light',
+  themeColor: '#F2F4FF',
 }
 
 export default function RootLayout({
@@ -50,7 +49,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark bg-background ${elmsSans.variable} ${leagueSpartan.variable} ${zillaSlab.variable}`}
+      className={`bg-background ${elmsSans.variable} ${leagueSpartan.variable} ${zillaSlab.variable}`}
     >
       <body className="font-sans antialiased">
         {children}

@@ -26,9 +26,9 @@ function ScanningCard({ mode }: { mode: Mode }) {
       {/* GooeyLoader displayed as in the provided demo */}
       <div className="flex min-h-[250px] w-full items-center justify-center">
         <GooeyLoader
-          primaryColor="#f87171"
-          secondaryColor="#fca5a5"
-          borderColor="#e5e7eb"
+          primaryColor="#0F248C"
+          secondaryColor="#667BE3"
+          borderColor="#DDE3FA"
         />
       </div>
 
@@ -37,7 +37,7 @@ function ScanningCard({ mode }: { mode: Mode }) {
         className="pb-4 text-center text-xs"
         style={{
           fontFamily: "var(--font-elms), system-ui, sans-serif",
-          color: "rgba(34,27,22,0.42)",
+          color: "rgba(15,36,140,0.42)",
         }}
       >
         Scanning interface…
@@ -62,7 +62,7 @@ export function Hero() {
     <section
       id="run"
       className="relative overflow-hidden px-6 pb-16 pt-24 sm:pb-24 sm:pt-28 lg:px-12"
-      style={{ background: "var(--color-ivory)" }}
+      style={{ background: "var(--color-paper)" }}
     >
       {/* Animated shader background — loads client-side, falls back to CSS */}
       <CognitiveShaderBackground />
@@ -77,14 +77,14 @@ export function Hero() {
             <div className="flex items-center gap-2">
               <span
                 className="size-1.5 shrink-0 rounded-full"
-                style={{ background: "var(--color-coral)" }}
+                style={{ background: "var(--color-periwinkle)" }}
                 aria-hidden="true"
               />
               <span
                 className="text-[11px] tracking-[0.2em]"
                 style={{
                   fontFamily: "var(--font-slab), Georgia, serif",
-                  color: "var(--color-coral)",
+                  color: "var(--color-navy)",
                 }}
               >
                 COGNITIVE UI REVIEW
@@ -107,7 +107,7 @@ export function Hero() {
               className="max-w-[480px] text-base leading-relaxed lg:text-lg"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(34,27,22,0.62)",
+                color: "rgba(15,36,140,0.62)",
               }}
             >
               CueLens reviews screenshots for confusing cues in labels, colors,
@@ -127,31 +127,29 @@ export function Hero() {
                   className="group flex w-full items-center gap-4 rounded-xl px-4 py-4 text-left transition-all duration-150 hover:-translate-y-px"
                   style={{
                     background:
-                      "linear-gradient(160deg, rgba(248,140,135,0.1), rgba(255,255,255,0.12))",
+                      "linear-gradient(160deg, rgba(102,123,227,0.1), rgba(255,255,255,0.12))",
                     boxShadow:
-                      "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(239,111,118,0.16)",
+                      "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 0 1px rgba(102,123,227,0.16)",
                   }}
                   aria-label="Click to upload interface screenshot"
                 >
                   <span
                     className="flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 group-hover:scale-105"
                     style={{
-                      background:
-                        "linear-gradient(145deg, #F88C87, #EF6F76)",
-                      boxShadow:
-                        "inset 0 1px 0 rgba(255,255,255,0.4), 0 4px 12px rgba(248,140,135,0.35)",
+                      background: "#0F248C",
+                      boxShadow: "0 1px 2px rgba(15,36,140,0.2)",
                     }}
                   >
                     {fileName ? (
                       <ScanSearch
                         className="size-5"
-                        style={{ color: "#FFFDF8" }}
+                        style={{ color: "#FAFBFF" }}
                         aria-hidden="true"
                       />
                     ) : (
                       <Upload
                         className="size-5"
-                        style={{ color: "#FFFDF8" }}
+                        style={{ color: "#FAFBFF" }}
                         aria-hidden="true"
                       />
                     )}
@@ -183,7 +181,7 @@ export function Hero() {
                           className="mt-0.5 block text-xs"
                           style={{
                             fontFamily: "var(--font-elms), system-ui, sans-serif",
-                            color: "rgba(34,27,22,0.42)",
+                            color: "rgba(15,36,140,0.42)",
                           }}
                         >
                           PNG, JPG, or WebP
@@ -196,9 +194,9 @@ export function Hero() {
                     className="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150"
                     style={{
                       fontFamily: "var(--font-elms), system-ui, sans-serif",
-                      color: "#EF6F76",
+                      color: "#0F248C",
                       background: "rgba(255,255,255,0.35)",
-                      boxShadow: "inset 0 0 0 1px rgba(239,111,118,0.3)",
+                      boxShadow: "inset 0 0 0 1px rgba(102,123,227,0.3)",
                     }}
                   >
                     {fileName ? "Replace" : "Browse"}
@@ -228,17 +226,17 @@ export function Hero() {
                         ...(mode === m
                           ? {
                               background:
-                                "linear-gradient(135deg, rgba(248,140,135,0.4), rgba(239,111,118,0.22))",
+                                "linear-gradient(135deg, rgba(102,123,227,0.4), rgba(102,123,227,0.22))",
                               backdropFilter: "blur(10px) saturate(140%)",
-                              borderColor: "rgba(248,140,135,0.45)",
-                              color: "#8F2D2D",
+                              borderColor: "rgba(102,123,227,0.45)",
+                              color: "#0F248C",
                               boxShadow: "inset 0 1px 0 rgba(255,255,255,0.45)",
                             }
                           : {
-                              background: "rgba(255,253,248,0.5)",
+                              background: "rgba(250,251,255,0.5)",
                               backdropFilter: "blur(6px)",
-                              borderColor: "rgba(239,111,118,0.22)",
-                              color: "rgba(34,27,22,0.56)",
+                              borderColor: "rgba(102,123,227,0.22)",
+                              color: "rgba(15,36,140,0.56)",
                             }),
                       }}
                     >
@@ -267,7 +265,7 @@ export function Hero() {
                   className="mt-3 text-[11px] leading-relaxed"
                   style={{
                     fontFamily: "var(--font-elms), system-ui, sans-serif",
-                    color: "rgba(34,27,22,0.4)",
+                    color: "rgba(15,36,140,0.4)",
                   }}
                 >
                   Screenshots are analyzed and discarded, never stored or used for
@@ -276,7 +274,7 @@ export function Hero() {
                   <Link
                     href="/privacy"
                     className="underline underline-offset-2 transition-opacity hover:opacity-70"
-                    style={{ color: "rgba(34,27,22,0.6)" }}
+                    style={{ color: "rgba(15,36,140,0.6)" }}
                   >
                     Privacy Policy
                   </Link>{" "}
@@ -284,7 +282,7 @@ export function Hero() {
                   <Link
                     href="/terms"
                     className="underline underline-offset-2 transition-opacity hover:opacity-70"
-                    style={{ color: "rgba(34,27,22,0.6)" }}
+                    style={{ color: "rgba(15,36,140,0.6)" }}
                   >
                     Terms
                   </Link>
@@ -295,13 +293,13 @@ export function Hero() {
                 {error && (
                   <div
                     className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2.5"
-                    style={{ background: "rgba(248,140,135,0.07)", border: "1px solid rgba(248,140,135,0.18)" }}
+                    style={{ background: "rgba(227,131,102,0.08)", border: "1px solid rgba(227,131,102,0.28)" }}
                     role="alert"
                   >
                     <span
                       className="mt-0.5 size-3.5 shrink-0 select-none"
                       aria-hidden="true"
-                      style={{ color: "var(--color-coral)" }}
+                      style={{ color: "var(--color-flag-ink)" }}
                     >
                       ✕
                     </span>
@@ -309,7 +307,7 @@ export function Hero() {
                       className="text-xs leading-relaxed"
                       style={{
                         fontFamily: "var(--font-elms), system-ui, sans-serif",
-                        color: "rgba(34,27,22,0.72)",
+                        color: "rgba(15,36,140,0.72)",
                       }}
                     >
                       {error}
@@ -321,18 +319,18 @@ export function Hero() {
                 {mode === "medical" && (
                   <div
                     className="mt-3 flex items-start gap-2 rounded-lg px-3 py-2.5"
-                    style={{ background: "rgba(143,45,45,0.06)" }}
+                    style={{ background: "rgba(15,36,140,0.06)" }}
                   >
                     <ShieldAlert
                       className="mt-0.5 size-3.5 shrink-0"
-                      style={{ color: "var(--color-oxblood)" }}
+                      style={{ color: "var(--color-flag-ink)" }}
                       aria-hidden="true"
                     />
                     <p
                       className="text-xs leading-relaxed"
                       style={{
                         fontFamily: "var(--font-elms), system-ui, sans-serif",
-                        color: "rgba(143,45,45,0.75)",
+                        color: "rgba(15,36,140,0.75)",
                       }}
                     >
                       Medical mode produces draft use-error review entries only.

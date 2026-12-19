@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <div
       className="relative min-h-screen overflow-x-clip"
-      style={{ background: "#FAF7EF" }}
+      style={{ background: "#F2F4FF" }}
     >
       <AnalysisProvider>
         <SiteHeader />
@@ -24,8 +24,8 @@ export default function Page() {
       <footer
         className="px-4 py-10 sm:px-6"
         style={{
-          background: "#FFFDF8",
-          borderTop: "1px solid rgba(34,27,22,0.08)",
+          background: "#FAFBFF",
+          borderTop: "1px solid rgba(15,36,140,0.08)",
         }}
       >
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 sm:flex-row">
@@ -33,7 +33,7 @@ export default function Page() {
             className="text-base"
             style={{
               fontFamily: "var(--font-spartan), system-ui, sans-serif",
-              color: "#221B16",
+              color: "#0F248C",
               fontWeight: 600,
             }}
           >
@@ -45,7 +45,7 @@ export default function Page() {
               className="text-xs"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(34,27,22,0.42)",
+                color: "rgba(15,36,140,0.42)",
               }}
             >
               Screenshots are not stored. Review output before using it.
@@ -61,7 +61,7 @@ export default function Page() {
                   className="text-xs transition-opacity hover:opacity-60"
                   style={{
                     fontFamily: "var(--font-elms), system-ui, sans-serif",
-                    color: "rgba(34,27,22,0.55)",
+                    color: "rgba(15,36,140,0.55)",
                   }}
                 >
                   {link.label}

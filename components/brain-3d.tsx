@@ -101,7 +101,7 @@ function RegionHotspot({
           cursor: "pointer",
           pointerEvents: "auto",
           opacity: 1,
-          outlineColor: "#F88C87",
+          outlineColor: "#667BE3",
         }}
       >
         {/* Outer translucent ring — always visible, no animation dependency */}
@@ -112,11 +112,11 @@ function RegionHotspot({
             inset: 0,
             borderRadius: "9999px",
             border: selected
-              ? "2px solid rgba(143,45,45,0.6)"
-              : "2px solid rgba(239,111,118,0.55)",
+              ? "2px solid rgba(15,36,140,0.6)"
+              : "2px solid rgba(102,123,227,0.55)",
             background: selected
-              ? "rgba(210,85,98,0.16)"
-              : "rgba(239,111,118,0.15)",
+              ? "rgba(15,36,140,0.16)"
+              : "rgba(102,123,227,0.15)",
           }}
         />
         {/* Inner solid dot — visible warm fill, no animation dependency */}
@@ -128,8 +128,8 @@ function RegionHotspot({
             width: 16,
             height: 16,
             borderRadius: "9999px",
-            background: selected ? "#D25562" : "#EF6F76",
-            border: "2px solid #FFFDF8",
+            background: selected ? "#0F248C" : "#667BE3",
+            border: "2px solid #FAFBFF",
             opacity: 1,
           }}
         />
@@ -138,9 +138,9 @@ function RegionHotspot({
           aria-hidden="true"
           className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-[170px] -translate-x-1/2 translate-y-1 rounded-lg border px-2.5 py-1.5 text-left opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100"
           style={{
-            background: "rgba(255,253,248,0.97)",
-            borderColor: "rgba(34,27,22,0.12)",
-            boxShadow: "0 2px 12px rgba(34,27,22,0.12)",
+            background: "rgba(250,251,255,0.97)",
+            borderColor: "rgba(15,36,140,0.12)",
+            boxShadow: "0 2px 12px rgba(15,36,140,0.12)",
           }}
         >
           <span
@@ -156,7 +156,7 @@ function RegionHotspot({
             className="block text-[10px] leading-tight"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "#EF6F76",
+              color: "#0F248C",
               letterSpacing: "0.06em",
             }}
           >
@@ -238,7 +238,7 @@ function BrainModel({
       if (!mesh.isMesh) return
       const original = mesh.material as THREE.MeshStandardMaterial
       mesh.material = new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#EFA99A"),
+        color: new THREE.Color("#B8C3F2"),
         roughness: 0.58,
         metalness: 0,
         normalMap: original.normalMap ?? null,
@@ -295,7 +295,7 @@ function BrainModel({
       scene.traverse((child) => {
         const mesh = child as THREE.Mesh
         if (!mesh.isMesh) return
-        ;(mesh.material as THREE.MeshStandardMaterial).emissive.set("#F88C87")
+        ;(mesh.material as THREE.MeshStandardMaterial).emissive.set("#667BE3")
         ;(mesh.material as THREE.MeshStandardMaterial).emissiveIntensity = pulse * 0.22
       })
     } else if (scanPhase.current !== 0) {
@@ -375,22 +375,22 @@ export function Brain3D({
         style={{ background: "transparent" }}
       >
         {/* Low ambient to keep normal-map contrast sharp */}
-        <ambientLight intensity={0.55} color="#FFF4EC" />
+        <ambientLight intensity={0.55} color="#FAFBFF" />
 
         {/* Key light — warm cream, raking angle from upper-left */}
-        <directionalLight position={[-2.2, 2.8, 1.8]} intensity={2.8} color="#FFD9DD" />
+        <directionalLight position={[-2.2, 2.8, 1.8]} intensity={2.8} color="#DDE3FA" />
 
         {/* Secondary key from right */}
-        <directionalLight position={[2.0, 1.5, 1.5]} intensity={1.0} color="#FFEDEF" />
+        <directionalLight position={[2.0, 1.5, 1.5]} intensity={1.0} color="#EEF1FD" />
 
         {/* Amber fill from lower-right */}
-        <pointLight position={[2.5, -0.5, 1.0]} intensity={0.9} color="#F4B942" />
+        <pointLight position={[2.5, -0.5, 1.0]} intensity={0.9} color="#667BE3" />
 
         {/* Coral rim from behind */}
-        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#F88C87" />
+        <pointLight position={[0.2, 0.4, -2.5]} intensity={0.8} color="#667BE3" />
 
         {/* Soft top highlight */}
-        <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FFF8F0" />
+        <pointLight position={[0, 3.5, 0.5]} intensity={0.4} color="#FAFBFF" />
 
         <Suspense fallback={null}>
           <BrainModel
