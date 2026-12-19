@@ -1,181 +1,219 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { useAnalysis } from "@/components/analysis-context"
-import { CheckCircle2 } from "lucide-react"
-import { AnnotatedPreview } from "@/components/annotated-preview"
-import { ConflictCards } from "@/components/conflict-cards"
+import type { AnalysisResult, Severity } from "@/lib/analysis/types"
 
-// Calm, glass-styled panel shown when a completed scan returns zero findings.
-// Reads as a successful scan, not an error.
-function CleanScanPanel() {
+// Results: the screenshot with numbered pins on the left, the flags as a
+// reading list on the right. Pins and list items point at each other.
+// Coral appears only here, because only here is CueLens reporting a conflict.
+
+const STRONG: Severity[] = ["Critical", "High"]
+
+function Pin({
+  n,
+  severity,
+  active,
+}: {
+  n: number
+  severity: Severity
+  active?: boolean
+}) {
   return (
-    <section className="px-4 pb-16 pt-10 sm:px-6">
-      <div className="mx-auto max-w-3xl">
-        <div className="glass-surface-strong flex flex-col items-center gap-3 rounded-2xl px-6 py-10 text-center">
-          <CheckCircle2
-            className="size-8"
-            style={{ color: "#667BE3" }}
-            aria-hidden="true"
-          />
-          <h2
-            className="text-xl tracking-tight sm:text-2xl"
-            style={{
-              fontFamily: "var(--font-spartan), system-ui, sans-serif",
-              color: "#0F248C",
-            }}
-          >
-            No strong cognitive conflicts found
-          </h2>
-          <p
-            className="max-w-xl text-sm leading-relaxed"
-            style={{
-              fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(15,36,140,0.56)",
-            }}
-          >
-            CueLens did not find clear evidence of semantic, hierarchy, warning
-            placement, or action conflict issues in this screenshot. A human
-            reviewer should still confirm before relying on it.
-          </p>
-          <p
-            className="text-xs"
-            style={{
-              fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(15,36,140,0.38)",
-            }}
-          >
-            Try another mode if this screen involves finance or medical decisions.
-          </p>
-        </div>
+    <span
+      className={`results-pin ${STRONG.includes(severity) ? "is-strong" : ""} ${active ? "is-active" : ""}`}
+      aria-hidden="true"
+    >
+      {n}
+    </span>
+  )
+}
+
+function Finding({
+  r,
+  n,
+  active,
+  onFocus,
+  itemRef,
+}: {
+  r: AnalysisResult
+  n: number
+  active: boolean
+  onFocus: () => void
+  itemRef: (el: HTMLLIElement | null) => void
+}) {
+  return (
+    <li
+      ref={itemRef}
+      className={`finding ${active ? "is-active" : ""}`}
+      data-finding
+      onMouseEnter={onFocus}
+      onFocus={onFocus}
+      tabIndex={-1}
+    >
+      <div className="finding-meta">
+        <Pin n={n} severity={r.severity} active={active} />
+        <span className="finding-severity">{r.severity}</span>
+        {r.confidence && <span className="finding-dim">· {r.confidence} confidence</span>}
+        <span className="finding-dim finding-type">{r.type}</span>
       </div>
-    </section>
+
+      <h3 className="finding-title">{r.title}</h3>
+
+      {r.evidence && <p className="finding-evidence">{r.evidence}</p>}
+      <p className="finding-text">{r.explanation}</p>
+
+      <dl className="finding-steps">
+        {r.whyItMatters && (
+          <div>
+            <dt>Risk</dt>
+            <dd>{r.whyItMatters}</dd>
+          </div>
+        )}
+        <div>
+          <dt>Fix</dt>
+          <dd>{r.recommendation}</dd>
+        </div>
+        {r.verify && (
+          <div>
+            <dt>Check</dt>
+            <dd>{r.verify}</dd>
+          </div>
+        )}
+      </dl>
+    </li>
   )
 }
 
 export function AnalysisResults() {
-  const { status, selectedFile, previewUrl, results } = useAnalysis()
-  const sectionRef = useRef<HTMLDivElement>(null)
-  const prevStatusRef = useRef(status)
+  const { status, selectedFile, previewUrl, fileName, results, disclaimer } = useAnalysis()
+  const sectionRef = useRef<HTMLElement>(null)
+  const prevStatus = useRef(status)
+  const itemRefs = useRef<(HTMLLIElement | null)[]>([])
+  const [active, setActive] = useState<number | null>(null)
 
-  // Spotlight state: which finding (by index) is focused via a marker click
-  const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
-  const cardRefs = useRef<(HTMLDivElement | null)[]>([])
+  const isScanning = status === "scanning"
+  const isDone = status === "done"
 
-  const registerCardRef = useCallback((index: number, el: HTMLDivElement | null) => {
-    cardRefs.current[index] = el
-  }, [])
+  useEffect(() => setActive(null), [results, status])
 
-  // New scan or new results: clear any old focus
+  // Scroll to results once per completed scan.
   useEffect(() => {
-    setFocusedIndex(null)
-  }, [results, status])
-
-  // Auto-scroll to the results once per completed scan: only on the
-  // scanning -> done transition with real results, never on load or error.
-  useEffect(() => {
-    const cameFromScanning = prevStatusRef.current === "scanning"
-    prevStatusRef.current = status
-
-    // Scroll on every completed scan, including a clean scan (zero results),
-    // so the clean-state panel is seen.
+    const cameFromScanning = prevStatus.current === "scanning"
+    prevStatus.current = status
     if (!cameFromScanning || status !== "done") return
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-
-    // Wait a frame so the results cards exist in the DOM before scrolling.
-    const raf = requestAnimationFrame(() => {
-      sectionRef.current?.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      })
-    })
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const raf = requestAnimationFrame(() =>
+      sectionRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+    )
     return () => cancelAnimationFrame(raf)
-  }, [status, results])
+  }, [status])
 
-  // Marker click: focus the matching card and scroll to it
-  const handleMarkerClick = useCallback((index: number) => {
-    const card = cardRefs.current[index]
-    if (!card) return // marker without a card — do nothing
-
-    setFocusedIndex(index)
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches
-
-    requestAnimationFrame(() => {
-      card.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "center",
-      })
-    })
+  const focusFromPin = useCallback((i: number) => {
+    setActive(i)
+    const el = itemRefs.current[i]
+    if (!el) return
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" })
+    el.focus({ preventScroll: true })
   }, [])
 
-  // ESC or click outside the focused card clears the spotlight
-  useEffect(() => {
-    if (focusedIndex === null) return
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") setFocusedIndex(null)
-    }
-    function onPointerDown(e: PointerEvent) {
-      const target = e.target as HTMLElement
-      const card = cardRefs.current[focusedIndex as number]
-      if (card?.contains(target)) return // inside the focused card
-      if (target.closest("[data-issue-marker]")) return // switching markers
-      setFocusedIndex(null)
-    }
-
-    document.addEventListener("keydown", onKeyDown)
-    document.addEventListener("pointerdown", onPointerDown)
-    return () => {
-      document.removeEventListener("keydown", onKeyDown)
-      document.removeEventListener("pointerdown", onPointerDown)
-    }
-  }, [focusedIndex])
-
-  // Show results area only once a file has been selected
   if (!selectedFile && status === "idle") return null
 
+  const count = results.length
+  const heading = isScanning
+    ? "Reading the screen…"
+    : isDone
+      ? count
+        ? `${count} ${count === 1 ? "flag" : "flags"} to review`
+        : "No strong conflicts found"
+      : "Ready to scan"
+
+  const sub = isScanning
+    ? "Checking labels, colors, hierarchy, and warnings against each other."
+    : isDone
+      ? count
+        ? "Each flag is a lead, not a verdict. Check it against what your product intends before changing anything."
+        : "CueLens found no clear clash between what this screen says and how it looks. Have a person confirm before relying on it, and try Finance or Medical mode if the screen involves money or health decisions."
+      : "Pick a mode and run the scan above."
+
   return (
-    <div
-      key={previewUrl ?? "empty"}
+    <section
       ref={sectionRef}
       id="analysis-results"
-      className="cuelens-reveal"
-      style={{ scrollMarginTop: 80 }}
+      className="results"
+      aria-busy={isScanning}
+      style={{ scrollMarginTop: 24 }}
     >
-      {/* Warm dim layer while a finding is spotlighted. pointer-events stays
-          none — the document pointerdown handler clears focus, so markers
-          remain clickable to switch focus directly. */}
-      {focusedIndex !== null && (
-        <div
-          aria-hidden="true"
-          className="cuelens-dim-in"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 30,
-            background: "rgba(15,36,140,0.18)",
-            pointerEvents: "none",
-          }}
-        />
-      )}
+      <div className="results-inner">
+        <header className="results-head">
+          <h2 className="results-title" aria-live="polite">
+            {heading}
+          </h2>
+          <p className="results-sub">{sub}</p>
+        </header>
 
-      <AnnotatedPreview
-        onMarkerClick={handleMarkerClick}
-        focusedIndex={focusedIndex}
-      />
-      {status === "done" && results.length === 0 && <CleanScanPanel />}
-      {status === "done" && results.length > 0 && (
-        <ConflictCards
-          focusedIndex={focusedIndex}
-          registerCardRef={registerCardRef}
-        />
-      )}
-    </div>
+        <div className={`results-grid ${isDone && count ? "has-list" : ""}`}>
+          <figure className="results-shot">
+            <div className="results-shot-frame">
+              {previewUrl && (
+                <Image
+                  src={previewUrl}
+                  alt={`Uploaded screenshot${fileName ? `: ${fileName}` : ""}`}
+                  width={1200}
+                  height={800}
+                  className="block h-auto w-full"
+                  unoptimized
+                />
+              )}
+
+              {isScanning && <div className="results-scanline" aria-hidden="true" />}
+
+              {isDone &&
+                results.map((r, i) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    className="results-pin-btn"
+                    style={{ top: r.marker.top, left: r.marker.left }}
+                    onClick={() => focusFromPin(i)}
+                    onMouseEnter={() => setActive(i)}
+                    aria-label={`Flag ${i + 1}: ${r.title}`}
+                    aria-pressed={active === i}
+                  >
+                    <Pin n={i + 1} severity={r.severity} active={active === i} />
+                  </button>
+                ))}
+            </div>
+            {fileName && <figcaption className="results-caption">{fileName}</figcaption>}
+          </figure>
+
+          {isDone && count > 0 && (
+            <ol className="results-list">
+              {results.map((r, i) => (
+                <Finding
+                  key={r.id}
+                  r={r}
+                  n={i + 1}
+                  active={active === i}
+                  onFocus={() => setActive(i)}
+                  itemRef={(el) => {
+                    itemRefs.current[i] = el
+                  }}
+                />
+              ))}
+            </ol>
+          )}
+        </div>
+
+        {isDone && (
+          <p className="results-disclaimer">
+            {disclaimer ? `${disclaimer} ` : ""}
+            CueLens output is heuristic. No accuracy claim is made or implied.
+          </p>
+        )}
+      </div>
+    </section>
   )
 }
