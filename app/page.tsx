@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { SiteHeader } from "@/components/site-header"
 import { Hero } from "@/components/hero"
-import { ChipStrip } from "@/components/chip-strip"
+import { BrainSection } from "@/components/brain-section"
 import { AnalysisResults } from "@/components/analysis-results"
 import { AnalysisProvider } from "@/components/analysis-context"
 
@@ -16,8 +16,8 @@ export default function Page() {
 
         <main>
           <Hero />
-          <ChipStrip />
           <AnalysisResults />
+          <BrainSection />
         </main>
       </AnalysisProvider>
 
@@ -45,7 +45,7 @@ export default function Page() {
               className="text-xs"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(15,36,140,0.42)",
+                color: "rgba(15,36,140,0.72)",
               }}
             >
               Screenshots are not stored. Review output before using it.
@@ -61,7 +61,7 @@ export default function Page() {
                   className="text-xs transition-opacity hover:opacity-60"
                   style={{
                     fontFamily: "var(--font-elms), system-ui, sans-serif",
-                    color: "rgba(15,36,140,0.55)",
+                    color: "rgba(15,36,140,0.8)",
                   }}
                 >
                   {link.label}

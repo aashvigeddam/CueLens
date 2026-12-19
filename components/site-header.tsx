@@ -4,16 +4,16 @@ import { SectionScrollLink } from "@/components/ui/section-scroll-link"
 import { LogoMark } from "@/components/ui/logo-mark"
 
 const navLinks = [
-  { label: "Review Modes", targetId: "review-modes" },
+  { label: "Try the test", targetId: "run" },
+  { label: "Brain map", targetId: "brain" },
 ]
 
 export function SiteHeader() {
   return (
     <header
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 px-4 pt-3 sm:px-6"
-      style={{ background: "transparent" }}
+      className="site-bar fixed inset-x-0 top-0 z-50 px-6 lg:px-12"
     >
-      <div className="header-glass-shell pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 rounded-2xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
 
         {/* Logo — scrolls to top */}
         <SectionScrollLink
@@ -25,9 +25,6 @@ export function SiteHeader() {
         >
           <span
             className="flex size-9 shrink-0 items-center justify-center"
-            style={{
-              filter: "drop-shadow(0 1px 3px rgba(102,123,227,0.18))",
-            }}
           >
             <LogoMark className="size-9" />
           </span>
@@ -53,7 +50,7 @@ export function SiteHeader() {
               className="rounded-md px-3 py-2 text-sm"
               style={{
                 fontFamily: "var(--font-elms), system-ui, sans-serif",
-                color: "rgba(15,36,140,0.52)",
+                color: "rgba(15,36,140,0.75)",
                 background: "none",
                 border: "none",
                 cursor: "pointer",
@@ -63,7 +60,7 @@ export function SiteHeader() {
                 (e.currentTarget as HTMLElement).style.color = "#0F248C"
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLElement).style.color = "rgba(15,36,140,0.52)"
+                (e.currentTarget as HTMLElement).style.color = "rgba(15,36,140,0.75)"
               }}
             >
               {link.label}

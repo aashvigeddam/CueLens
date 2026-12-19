@@ -231,7 +231,7 @@ function RegionCard({
 
 const SCALE_MIN = 0.35
 const SCALE_MAX = 0.85
-const SCALE_DEFAULT = 0.48
+const SCALE_DEFAULT = 0.64
 
 // ─── Compact slider ────────────────────────────────────────────────────────────
 
@@ -358,30 +358,12 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
 
   return (
     <div
-      className="relative flex h-full min-h-[520px] flex-col overflow-hidden rounded-2xl border lg:min-h-[580px]"
+      className="relative flex h-full min-h-[480px] flex-col overflow-hidden rounded-2xl border lg:min-h-[540px]"
       style={{
-        background: exploreMode
-          ? "linear-gradient(160deg, rgba(250,251,255,0.9) 60%, rgba(102,123,227,0.22) 100%)"
-          : "rgba(250,251,255,0.8)",
-        backdropFilter: "blur(10px)",
-        WebkitBackdropFilter: "blur(10px)",
-        borderColor: "rgba(102,123,227,0.14)",
-        boxShadow:
-          "0 2px 24px rgba(15,36,140,0.06), inset 0 1px 0 rgba(255,255,255,0.85)",
-        transition: "background 0.4s ease",
+        background: "#F2F4FF",
+        borderColor: "rgba(15,36,140,0.14)",
       }}
     >
-      {/* Ambient glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(340px 240px at 55% 42%, rgba(102,123,227,0.28), transparent 70%), " +
-            "radial-gradient(220px 180px at 72% 22%, rgba(102,123,227,0.09), transparent 70%)",
-        }}
-      />
-
       {/* Scanning coral ring glow */}
       {isScanning && (
         <div
@@ -452,7 +434,7 @@ export function InteractiveBrain({ isScanning = false }: InteractiveBrainProps) 
             className="pointer-events-none absolute bottom-2 left-0 right-0 text-center text-[10px] tracking-[0.12em]"
             style={{
               fontFamily: "var(--font-elms), system-ui, sans-serif",
-              color: "rgba(15,36,140,0.25)",
+              color: "rgba(15,36,140,0.68)",
             }}
           >
             {exploreMode ? "Click a point to learn" : "Drag to rotate"}
