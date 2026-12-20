@@ -768,6 +768,22 @@
   object-position: 58% 30%;
 }
 
+/* Wide screens: slide the head right so it clears the copy, and fade the
+   video's left edge into a gradient sampled from the footage itself. */
+@media (min-width: 1280px) {
+  .hero {
+    background: linear-gradient(180deg, #cac2e9 0%, #9fa4e4 30%, #758de5 50%, #728ae4 70%, #7e91e0 100%);
+  }
+  .hero-video {
+    left: auto;
+    right: -4%;
+    width: 78%;
+    object-position: 50% 30%;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 22%);
+  }
+}
+
 /* Darkens only where text sits; the head stays bright. */
 .hero-scrim {
   position: absolute;
@@ -973,13 +989,9 @@
 @media (min-width: 1280px) {
   .hero-body {
     max-width: 92rem;
-    grid-template-columns: minmax(0, 36rem) 1fr minmax(0, 22rem);
+    grid-template-columns: minmax(0, 36rem) 1fr;
     align-items: center;
     padding: 48px 80px 64px;
-  }
-  .hero-stroop {
-    grid-column: 3;
-    align-self: end;
   }
 }
 
@@ -1757,9 +1769,99 @@
 }
 
 @media (max-width: 1279px) {
-  .hero-copy,
-  .hero-stroop {
+  .hero-copy {
     width: 100%;
     max-width: 40rem;
   }
+}
+
+/* ─── Stroop test page ──────────────────────────────────────────────────── */
+.test-page {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: #0a1864;
+  color: #fafbff;
+}
+
+.test-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 20px 0;
+}
+
+@media (min-width: 768px) {
+  .test-nav {
+    padding: 32px 64px 0;
+  }
+}
+
+.test-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  font-family: var(--font-elms), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  color: rgba(250, 251, 255, 0.85);
+}
+
+.test-back:hover {
+  color: #fafbff;
+}
+
+.test-body {
+  flex: 1;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 34rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  padding: 56px 20px 72px;
+}
+
+.test-title {
+  font-family: var(--font-spartan), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.0625rem, 4vw, 2.75rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.test-text {
+  margin-top: 14px;
+  font-family: var(--font-elms), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: rgba(250, 251, 255, 0.82);
+}
+
+.test-panel .stroop-panel {
+  background: rgba(250, 251, 255, 0.06);
+  border: 1px solid rgba(250, 251, 255, 0.14);
+}
+
+.test-after {
+  font-family: var(--font-elms), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgba(250, 251, 255, 0.75);
+}
+
+.test-after a {
+  color: #fafbff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.test-back:focus-visible,
+.test-after a:focus-visible,
+.test-nav a:focus-visible {
+  outline: 2px solid #fafbff;
+  outline-offset: 2px;
 }

@@ -3,11 +3,10 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowDown, Menu, X } from "lucide-react"
 import { LogoMark } from "@/components/ui/logo-mark"
-import { StroopTest } from "@/components/stroop-test"
 
 const NAV = [
   { label: "Scan", href: "#scan" },
-  { label: "Try the test", href: "#stroop" },
+  { label: "Try the test", href: "/test" },
   { label: "Brain map", href: "#brain" },
 ]
 
@@ -118,10 +117,6 @@ export function Hero() {
               Explore the brain
             </a>
           </div>
-        </div>
-
-        <div id="stroop" className="hero-stroop">
-          <StroopTest />
         </div>
       </div>
     </section>
