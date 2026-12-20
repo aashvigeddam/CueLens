@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { ArrowDown, Menu, X } from "lucide-react"
 import { LogoMark } from "@/components/ui/logo-mark"
+import { TransitionLink } from "@/components/page-transition"
 import { BrainExplorer } from "@/components/brain-explorer"
 import { brainTarget } from "@/lib/brain"
 
@@ -222,11 +223,17 @@ export function Hero() {
         </a>
 
         <div className="liquid-glass hero-nav-pill">
-          {nav.map((l) => (
-            <a key={l.label} href={l.href}>
-              {l.label}
-            </a>
-          ))}
+          {nav.map((l) =>
+            l.href.startsWith("/") ? (
+              <TransitionLink key={l.label} href={l.href}>
+                {l.label}
+              </TransitionLink>
+            ) : (
+              <a key={l.label} href={l.href}>
+                {l.label}
+              </a>
+            ),
+          )}
           <button type="button" onClick={startExplore}>
             Brain map
           </button>
@@ -248,11 +255,17 @@ export function Hero() {
 
       <div className={`hero-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
         <div className="hero-menu-links">
-          {nav.map((l) => (
-            <a key={l.label} href={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
-              {l.label}
-            </a>
-          ))}
+          {nav.map((l) =>
+            l.href.startsWith("/") ? (
+              <TransitionLink key={l.label} href={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
+                {l.label}
+              </TransitionLink>
+            ) : (
+              <a key={l.label} href={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
+                {l.label}
+              </a>
+            ),
+          )}
           <button type="button" tabIndex={menuOpen ? 0 : -1} onClick={startExplore}>
             Brain map
           </button>

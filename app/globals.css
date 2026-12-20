@@ -693,8 +693,8 @@
 }
 
 .scan-run:disabled {
-  background: rgba(250, 251, 255, 0.12);
-  color: rgba(250, 251, 255, 0.6);
+  background: rgba(10, 24, 100, 0.35);
+  color: rgba(250, 251, 255, 0.72);
   cursor: not-allowed;
 }
 
@@ -1745,4 +1745,140 @@ html {
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--on-night-3);
+}
+
+/* ─── Depth: the hero's light behind every section ──────────────────────────
+   glow.jpg is the hero frame blurred to pure light (brain-red bloom over
+   lavender and periwinkle). Each section places it behind its main object so
+   the glass panels have real color to frost, then a fine grain sits on top so
+   the field reads as a surface, not a flat fill. Glows fade out before the
+   section edges, so stacked sections still meet seamlessly. */
+.atmos,
+.atmos-alt {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.atmos::before,
+.atmos-alt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/hero/glow.jpg) no-repeat;
+  background-size: max(var(--glow-w, 70%), 720px) auto;
+  background-position: var(--glow-x, 60%) var(--glow-y, 40%);
+  opacity: var(--glow-o, 0.5);
+  mix-blend-mode: screen;
+  /* The image fades to black at its own edges (invisible under screen);
+     this only fades the top and bottom so sections never show a seam. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+  pointer-events: none;
+}
+
+.atmos::after,
+.atmos-alt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.scan {
+  --glow-x: 76%;
+  --glow-y: 50%;
+  --glow-w: 90%;
+  --glow-o: 0.85;
+}
+
+.results {
+  --glow-x: 20%;
+  --glow-y: 30%;
+  --glow-w: 80%;
+  --glow-o: 0.6;
+}
+
+.test-page {
+  --glow-x: 50%;
+  --glow-y: 45%;
+  --glow-w: 100%;
+  --glow-o: 0.7;
+}
+
+.legal {
+  --glow-x: 82%;
+  --glow-y: 4%;
+  --glow-w: 80%;
+  --glow-o: 0.65;
+}
+
+@media (max-width: 1023px) {
+  .scan {
+    --glow-x: 50%;
+    --glow-y: 75%;
+  }
+  .results {
+    --glow-x: 50%;
+    --glow-y: 18%;
+  }
+}
+
+/* Glass that sits in light: a lit top edge and a soft cast shadow. */
+.scan-card,
+.stroop-panel,
+.results-shot-frame,
+.legal-callout {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 30px 80px -30px rgba(3, 8, 40, 0.75);
+}
+
+.scan-card,
+.legal-callout {
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+/* ─── Page transition: clip reveal ──────────────────────────────────────────
+   Old page slides up and dims; the new page opens out of a small rounded box
+   at the center until it fills the screen. */
+::view-transition-group(root) {
+  animation-duration: 900ms;
+}
+
+::view-transition-old(root) {
+  animation: page-out 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+@keyframes page-out {
+  to {
+    transform: translateY(-22%);
+    filter: brightness(0.55);
+  }
+}
+
+@keyframes page-in {
+  from {
+    clip-path: inset(40% 36% 40% 36% round 28px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }

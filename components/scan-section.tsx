@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef } from "react"
-import Link from "next/link"
+import { TransitionLink } from "@/components/page-transition"
 import { Upload, ImageIcon, ShieldAlert } from "lucide-react"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
 import { MODE_LABELS } from "@/lib/analysis/types"
@@ -110,7 +110,7 @@ export function ScanSection() {
             <p className="scan-fineprint">
               Screenshots are analyzed and discarded, never stored or used for
               training. Leave out personal, confidential, or payment data.{" "}
-              <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
+              <TransitionLink href="/privacy">Privacy</TransitionLink> · <TransitionLink href="/terms">Terms</TransitionLink>
             </p>
           </div>
         )}

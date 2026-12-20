@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { TransitionLink } from "@/components/page-transition"
 import type { ReactNode } from "react"
 import { ArrowLeft } from "lucide-react"
 import { LogoMark } from "@/components/ui/logo-mark"
@@ -52,14 +52,14 @@ export function LegalPage({
   return (
     <div className="legal atmos">
       <nav className="test-nav" aria-label="Primary">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
+        <TransitionLink href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
           <LogoMark className="size-9" />
           <span className="hero-wordmark">CueLens</span>
-        </Link>
-        <Link href="/" className="test-back">
+        </TransitionLink>
+        <TransitionLink href="/" className="test-back">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Back
-        </Link>
+        </TransitionLink>
       </nav>
 
       <main className="legal-main">

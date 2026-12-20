@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { TransitionLink } from "@/components/page-transition"
 import { ArrowLeft } from "lucide-react"
 import { LogoMark } from "@/components/ui/logo-mark"
 import { StroopTest } from "@/components/stroop-test"
@@ -14,14 +14,14 @@ export default function TestPage() {
   return (
     <main className="test-page atmos">
       <nav className="test-nav" aria-label="Primary">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
+        <TransitionLink href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
           <LogoMark className="size-9" />
           <span className="hero-wordmark">CueLens</span>
-        </Link>
-        <Link href="/" className="test-back">
+        </TransitionLink>
+        <TransitionLink href="/" className="test-back">
           <ArrowLeft className="size-4" aria-hidden="true" />
           Back
-        </Link>
+        </TransitionLink>
       </nav>
 
       <div className="test-body">
@@ -40,7 +40,7 @@ export default function TestPage() {
 
         <p className="test-after">
           Your interface can cause the same pause.{" "}
-          <Link href="/#scan">Scan a screenshot with CueLens</Link>
+          <TransitionLink href="/#scan">Scan a screenshot with CueLens</TransitionLink>
         </p>
       </div>
     </main>

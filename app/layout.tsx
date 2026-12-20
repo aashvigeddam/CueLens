@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
+import { PageTransitionProvider } from '@/components/page-transition'
 import { League_Spartan, Zilla_Slab } from 'next/font/google'
 import './globals.css'
 
@@ -52,7 +53,7 @@ export default function RootLayout({
       className={`bg-background ${elmsSans.variable} ${leagueSpartan.variable} ${zillaSlab.variable}`}
     >
       <body className="font-sans antialiased">
-        {children}
+        <PageTransitionProvider>{children}</PageTransitionProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
