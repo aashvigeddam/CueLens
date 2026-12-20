@@ -7,7 +7,6 @@ import { LogoMark } from "@/components/ui/logo-mark"
 const LINKS = [
   { label: "Scan", href: "/scan" },
   { label: "Stroop test", href: "/test" },
-  { label: "Brain map", href: "/#brain" },
 ]
 
 export function SiteNav() {

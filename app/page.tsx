@@ -3,7 +3,7 @@ import { Hero } from "@/components/hero"
 
 export default function Page() {
   return (
-    <div className="relative min-h-screen overflow-x-clip" style={{ background: "var(--night)" }}>
+    <div className="relative min-h-screen overflow-x-clip" style={{ background: "#030205" }}>
       <main>
         <Hero />
       </main>
