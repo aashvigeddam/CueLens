@@ -272,11 +272,11 @@ export function Hero() {
           </p>
 
           <div className="hero-ctas">
-            <a href="#scan" className="hero-cta">
+            <a href="#scan" className="pill-primary hero-cta">
               Try CueLens
               <ArrowDown className="size-4" aria-hidden="true" />
             </a>
-            <button ref={triggerRef} type="button" onClick={startExplore} className="hero-cta-ghost liquid-glass">
+            <button ref={triggerRef} type="button" onClick={startExplore} className="pill-glass liquid-glass hero-cta">
               Explore the brain
             </button>
           </div>

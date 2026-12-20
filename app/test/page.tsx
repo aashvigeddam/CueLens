@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function TestPage() {
   return (
-    <main className="test-page">
+    <main className="test-page atmos">
       <nav className="test-nav" aria-label="Primary">
         <Link href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
           <LogoMark className="size-9" />

@@ -20,7 +20,7 @@ export function ScanSection() {
   }
 
   return (
-    <section id="scan" className="scan" aria-labelledby="scan-title">
+    <section id="scan" className="scan atmos" aria-labelledby="scan-title">
       <div className="scan-grid">
         <div className="scan-copy">
           <h2 id="scan-title" className="scan-title">
@@ -35,18 +35,18 @@ export function ScanSection() {
 
         {isScanning ? (
           <div
-            className="scan-card"
+            className="scan-card liquid-glass"
             role="status"
             aria-live="polite"
             aria-label={`Analyzing ${MODE_LABELS[mode].toLowerCase()} interface screenshot`}
           >
             <div className="flex min-h-[200px] w-full items-center justify-center">
-              <GooeyLoader primaryColor="#0F248C" secondaryColor="#667BE3" borderColor="rgba(15,36,140,0.2)" />
+              <GooeyLoader primaryColor="#FAFBFF" secondaryColor="#FF9DB0" borderColor="rgba(250,251,255,0.3)" />
             </div>
             <p className="scan-fineprint pb-2 text-center">Reading the screen for mixed signals…</p>
           </div>
         ) : (
-          <div className="scan-card">
+          <div className="scan-card liquid-glass">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
@@ -88,7 +88,7 @@ export function ScanSection() {
                 ))}
               </div>
 
-              <button type="button" onClick={runScan} disabled={!fileName} className="scan-run">
+              <button type="button" onClick={runScan} disabled={!fileName} className="scan-run pill-primary">
                 Run scan
               </button>
             </div>

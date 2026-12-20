@@ -142,7 +142,7 @@ export function AnalysisResults() {
     <section
       ref={sectionRef}
       id="analysis-results"
-      className="results"
+      className="results atmos-alt"
       aria-busy={isScanning}
       style={{ scrollMarginTop: 24 }}
     >
