@@ -1,28 +1,22 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import localFont from 'next/font/local'
 import { PageTransitionProvider } from '@/components/page-transition'
-import { League_Spartan, Zilla_Slab } from 'next/font/google'
+import { Atkinson_Hyperlegible, Crimson_Pro } from 'next/font/google'
 import './globals.css'
 
-const elmsSans = localFont({
-  src: './fonts/elms-sans/ElmsSans-VariableFont_wght.ttf',
-  weight: '100 900',
-  variable: '--font-elms',
+// Fibonacci palette, font pairing: Crimson Pro for headings, Atkinson
+// Hyperlegible (built by the Braille Institute for telling letters apart) for text.
+const crimson = Crimson_Pro({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-crimson',
   display: 'swap',
 })
 
-const leagueSpartan = League_Spartan({
+const atkinson = Atkinson_Hyperlegible({
   subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-spartan',
-  display: 'swap',
-})
-
-const zillaSlab = Zilla_Slab({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-slab',
+  weight: ['400', '700'],
+  variable: '--font-atkinson',
   display: 'swap',
 })
 
@@ -50,7 +44,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-background ${elmsSans.variable} ${leagueSpartan.variable} ${zillaSlab.variable}`}
+      className={`bg-background ${crimson.variable} ${atkinson.variable}`}
     >
       <body className="font-sans antialiased">
         <PageTransitionProvider>{children}</PageTransitionProvider>

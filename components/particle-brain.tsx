@@ -50,23 +50,18 @@ const vertex = /* glsl */ `
     float facing = vn.z;
     float rim = smoothstep(0.78, 0.12, abs(facing));
 
-    vec3 gold = vec3(0.82, 0.66, 0.38);
-    vec3 amber = vec3(0.78, 0.56, 0.36);
-    vec3 violet = vec3(0.56, 0.5, 0.82);
-    vec3 teal = vec3(0.44, 0.64, 0.7);
-    vec3 pink = vec3(0.8, 0.54, 0.66);
-    vec3 core = vec3(0.5, 0.5, 0.56);
+    // Fibonacci palette, hue 255: gold accent at the rim, violet primary in
+    // patches, a dim tint of the text color where the surface faces you.
+    vec3 gold = vec3(0.89, 0.718, 0.4);    // #E3B766  H39 S55 B89
+    vec3 violet = vec3(0.522, 0.4, 0.89);  // #8566E3  H255 S55 B89
+    vec3 ink = vec3(0.961, 0.949, 1.0);    // #F5F2FF  H255 S5 B100
 
     float n = colorField(position);
-    vec3 accent = mix(gold, amber, aRand.z);
-    if (n > 0.32) accent = mix(violet, pink, aRand.z);
-    else if (n < -0.4) accent = mix(teal, violet, aRand.z * 0.6);
-
-    // Color patches also show faintly across the face, as in a scan.
-    float inner = smoothstep(0.25, 0.75, abs(n)) * 0.35;
-    vec3 col = mix(core, accent, max(rim, inner));
+    vec3 face = ink * 0.55;
+    vec3 edge = n > 0.32 ? violet : gold;
+    vec3 col = mix(face, edge, max(rim, smoothstep(0.25, 0.75, abs(n)) * 0.35));
     float alpha = 0.5 * mix(0.4, 0.9, rim) * mix(0.45, 1.0, smoothstep(-0.35, 0.25, facing) + rim);
-    col = mix(col, vec3(0.92, 0.9, 0.96), h * 0.6);
+    col = mix(col, ink * 0.95, h * 0.6);
     alpha = min(0.85, alpha + h * 0.35);
 
     float size = uSize * (0.65 + aRand.y * 0.7) * (1.0 + h * 0.9);
