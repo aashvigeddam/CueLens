@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js"
 
 const MODEL = "/models/brain.glb"
-const COUNT = 11000
+const COUNT = 20000
 const BG_COUNT = 160
 
 const vertex = /* glsl */ `
@@ -85,27 +85,14 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   varying vec3 vColor;
   varying float vAlpha;
-  varying float vAngle;
-
-  // Signed distance to an equilateral triangle (Inigo Quilez).
-  float sdTri(vec2 p, float r) {
-    const float k = 1.7320508;
-    p.x = abs(p.x) - r;
-    p.y = p.y + r / k;
-    if (p.x + k * p.y > 0.0) p = vec2(p.x - k * p.y, -k * p.x - p.y) / 2.0;
-    p.x -= clamp(p.x, -2.0 * r, 0.0);
-    return -length(p) * sign(p.y);
-  }
 
   void main() {
-    vec2 uv = gl_PointCoord * 2.0 - 1.0;
-    uv.y = -uv.y;
-    float c = cos(vAngle), s = sin(vAngle);
-    uv = mat2(c, -s, s, c) * uv;
-    float d = abs(sdTri(uv, 0.58)) - 0.06;
-    float a = 1.0 - smoothstep(0.0, 0.09, d);
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor, a * vAlpha);
+    // Round particle: bright core, soft glow falling off to the edge.
+    float d = length(gl_PointCoord * 2.0 - 1.0);
+    if (d > 1.0) discard;
+    float glow = pow(1.0 - d, 2.2);
+    float core = smoothstep(0.35, 0.0, d);
+    gl_FragColor = vec4(vColor + core * 0.35, (glow * 0.85 + core * 0.4) * vAlpha);
   }
 `
 
@@ -252,7 +239,7 @@ export function ParticleBrain({ className }: { className?: string }) {
       camera.updateProjectionMatrix()
       pivot.scale.setScalar(L.scale)
       uniforms.uAspect.value = w / h
-      uniforms.uSize.value = Math.min(h, 1100) * 0.05 * L.scale * gl.getPixelRatio()
+      uniforms.uSize.value = Math.min(h, 1100) * 0.036 * L.scale * gl.getPixelRatio()
     }
     resize()
     const ro = new ResizeObserver(resize)
