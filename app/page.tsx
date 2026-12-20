@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { Hero } from "@/components/hero"
 import { ScanSection } from "@/components/scan-section"
-import { BrainSection } from "@/components/brain-section"
 import { AnalysisResults } from "@/components/analysis-results"
 import { AnalysisProvider } from "@/components/analysis-context"
 
@@ -16,7 +15,6 @@ export default function Page() {
           <Hero />
           <ScanSection />
           <AnalysisResults />
-          <BrainSection />
         </main>
       </AnalysisProvider>
 
