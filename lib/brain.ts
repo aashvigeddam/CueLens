@@ -80,29 +80,20 @@ export const BRAIN_REGIONS: BrainRegion[] = [
 
 export const CAMERA_DISTANCE = 3
 export const CAMERA_FOV = 40
-const VIEW_HEIGHT_UNITS = 2 * CAMERA_DISTANCE * Math.tan(((CAMERA_FOV / 2) * Math.PI) / 180)
+export const VIEW_HEIGHT_UNITS = 2 * CAMERA_DISTANCE * Math.tan(((CAMERA_FOV / 2) * Math.PI) / 180)
 
-/** Panel width on wide screens; the stage is the rest. */
-export const WIDE_MIN = 1024
-export const PANEL_REM = 26
+/** Length of the hero video loop. The head turns a full 360° over it, at an
+    even speed, starting face-on. */
+export const VIDEO_PERIOD = 10.0417
 
-/** Where the 3D stage sits in the viewport. */
-export function stageRect(vw: number, vh: number) {
-  if (vw >= WIDE_MIN) {
-    const panel = PANEL_REM * 16
-    return { left: 0, top: 0, width: vw - panel, height: vh }
-  }
-  return { left: 0, top: 0, width: vw, height: Math.round(vh * 0.58) }
+/** Yaw of the 3D brain that matches the head at time `t` of the video.
+    Yaw 0 shows the front of the brain; +PI/2 turns it to face screen right. */
+export function yawAt(t: number) {
+  return ((t % VIDEO_PERIOD) / VIDEO_PERIOD) * Math.PI * 2
 }
 
-/** Center and on-screen width of the brain inside the stage. */
-export function brainTarget(vw: number, vh: number) {
-  const s = stageRect(vw, vh)
-  const width = Math.min(s.width * 0.72, s.height * 0.95)
-  return { cx: s.left + s.width / 2, cy: s.top + s.height / 2, width }
-}
-
-/** Group scale that makes a 1-unit-long brain render `widthPx` wide in a stage `stageH` tall. */
-export function scaleForWidth(widthPx: number, stageH: number) {
-  return (widthPx / stageH) * VIEW_HEIGHT_UNITS
+/** Where the close-up puts the brain: its center and on-screen height, in px. */
+export function closeupTarget(vw: number, vh: number) {
+  if (vw < 768) return { cx: vw / 2, cy: vh * 0.45, height: Math.min(vh * 0.36, vw * 0.6) }
+  return { cx: vw / 2, cy: vh * 0.52, height: Math.min(vh * 0.6, vw * 0.4) }
 }

@@ -11,7 +11,7 @@ type Ink = "blue" | "red"
 type Trial = { word: Ink; ink: Ink }
 type Answer = { congruent: boolean; ms: number; correct: boolean }
 
-const INK_HEX: Record<Ink, string> = { blue: "#9AABF7", red: "#F2546E" }
+const INK_HEX: Record<Ink, string> = { blue: "#2B4FD8", red: "#D9304F" }
 const TRIALS = 6
 
 function makeTrials(): Trial[] {
@@ -96,7 +96,7 @@ export function StroopTest() {
   const errorsOnMismatch = answers.filter((a) => !a.correct && !a.congruent).length
 
   return (
-    <div className="stroop-panel liquid-glass" aria-labelledby="stroop-title">
+    <div className="stroop-panel glass" aria-labelledby="stroop-title">
       <div className="stroop-head">
         <p id="stroop-title" className="stroop-kicker">
           {phase === "done" ? "Your hesitation" : "Name the ink, not the word"}

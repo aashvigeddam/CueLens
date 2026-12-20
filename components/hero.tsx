@@ -2,17 +2,18 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { ArrowDown, Menu, X } from "lucide-react"
+import { ArrowRight, Menu, X } from "lucide-react"
 import { LogoMark } from "@/components/ui/logo-mark"
 import { TransitionLink } from "@/components/page-transition"
 import { BrainExplorer } from "@/components/brain-explorer"
-import { brainTarget } from "@/lib/brain"
+import { closeupTarget, yawAt } from "@/lib/brain"
 
-type Explore = "closed" | "zooming" | "open" | "closing"
+// closed → zooming (video scales up onto the brain) → open (person fades,
+// 3D brain stays) → leaving (brain fades, person returns) → unzooming → closed
+type Phase = "closed" | "zooming" | "open" | "leaving" | "unzooming"
 
 const ZOOM_MS = 1000 // keep in sync with .hero-media transition
-const HANDOFF_MS = 720 // video is mostly light by now; the explorer veil takes over
-const FADE_MS = 450 // keep in sync with .explorer transition
+const FADE_MS = 550 // keep in sync with .closeup / .hero-video transitions
 
 function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -37,10 +38,10 @@ function locateBrain(video: HTMLVideoElement) {
   }
   const px = ctx.getImageData(0, 0, SW, SH).data
   let n = 0
-  let sx = 0
-  let sy = 0
   let minX = SW
   let maxX = 0
+  let minY = SH
+  let maxY = 0
   for (let y = 0; y < SH; y++) {
     for (let x = 0; x < SW; x++) {
       const i = (y * SW + x) * 4
@@ -49,10 +50,10 @@ function locateBrain(video: HTMLVideoElement) {
       const b = px[i + 2]
       if (r > 150 && r - g > 80 && r - b > 40) {
         n++
-        sx += x
-        sy += y
         if (x < minX) minX = x
         if (x > maxX) maxX = x
+        if (y < minY) minY = y
+        if (y > maxY) maxY = y
       }
     }
   }
@@ -68,17 +69,18 @@ function locateBrain(video: HTMLVideoElement) {
   const offY = (rect.height - vh * k) * opy
   const toScreen = vw / SW
   return {
-    x: rect.left + offX + (sx / n) * toScreen * k,
-    y: rect.top + offY + (sy / n) * toScreen * k,
-    width: (maxX - minX + 1) * toScreen * k,
+    x: rect.left + offX + ((minX + maxX + 1) / 2) * toScreen * k,
+    y: rect.top + offY + ((minY + maxY + 1) / 2) * toScreen * k,
+    height: (maxY - minY + 1) * toScreen * k,
   }
 }
 
 export function Hero() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [explore, setExplore] = useState<Explore>("closed")
+  const [phase, setPhase] = useState<Phase>("closed")
   const [ready, setReady] = useState(false)
-  const [handoff, setHandoff] = useState(false)
+  const [zoomed, setZoomed] = useState(false)
+  const [yaw, setYaw] = useState(Math.PI / 4)
   const videoRef = useRef<HTMLVideoElement>(null)
   const mediaRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -87,20 +89,24 @@ export function Hero() {
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
   }
+  const clearTimers = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+  }
 
-  // Background video: hold the first frame under reduced motion.
+  // Background video: hold the frame under reduced motion and during the close-up.
   useEffect(() => {
     const v = videoRef.current
     if (!v) return
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     const apply = () => {
-      if (mq.matches || explore !== "closed") v.pause()
+      if (mq.matches || phase !== "closed") v.pause()
       else v.play().catch(() => {})
     }
     apply()
     mq.addEventListener("change", apply)
     return () => mq.removeEventListener("change", apply)
-  }, [explore])
+  }, [phase])
 
   // Fetch the 3D model while the visitor reads the hero.
   useEffect(() => {
@@ -110,72 +116,67 @@ export function Hero() {
     return () => window.clearTimeout(id)
   }, [])
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  useEffect(() => () => clearTimers(), [])
 
-  // Lock page scroll while the explorer is up.
+  // Lock page scroll during the close-up.
   useEffect(() => {
-    if (explore === "closed") return
+    if (phase === "closed") return
     const html = document.documentElement
     const prev = html.style.overflow
     html.style.overflow = "hidden"
     return () => {
       html.style.overflow = prev
     }
-  }, [explore])
+  }, [phase])
 
-  const visible = (explore === "zooming" || explore === "open") && handoff && ready
-
+  // Hand-off: once the zoom has landed and the 3D brain has drawn a frame.
   useEffect(() => {
-    if (explore === "zooming" && visible) later(() => setExplore("open"), FADE_MS)
-  }, [explore, visible])
+    if (phase === "zooming" && zoomed && ready) setPhase("open")
+  }, [phase, zoomed, ready])
 
   const open = useCallback((animate: boolean) => {
     setMenuOpen(false)
-    setReady(false)
-    timers.current.forEach(clearTimeout)
-    timers.current = []
+    clearTimers()
+    window.scrollTo(0, 0)
     const media = mediaRef.current
     const video = videoRef.current
-    if (animate && media && video && !reducedMotion()) {
+    if (video) {
       video.pause()
-      const brain = locateBrain(video) ?? (() => {
-        const r = video.getBoundingClientRect()
-        return { x: r.left + r.width * 0.62, y: r.top + r.height * 0.32, width: r.width * 0.22 }
-      })()
-      const target = brainTarget(window.innerWidth, window.innerHeight)
-      // Dive past the brain: it overshoots the frame while the video blurs into
-      // pure light, so the 3D brain never has to match the video's shape.
-      const scale = Math.min(7, Math.max(1.6, (target.width / brain.width) * 1.6))
+      setYaw(yawAt(video.currentTime))
+    }
+    setZoomed(false)
+    if (animate && media && video && !reducedMotion()) {
+      const r = video.getBoundingClientRect()
+      const brain = locateBrain(video) ?? { x: r.left + r.width * 0.62, y: r.top + r.height * 0.32, height: r.height * 0.16 }
+      const target = closeupTarget(window.innerWidth, window.innerHeight)
+      const scale = target.height / brain.height
       const box = media.getBoundingClientRect()
       media.style.transformOrigin = `${brain.x - box.left}px ${brain.y - box.top}px`
       media.style.transform = `translate(${target.cx - brain.x}px, ${target.cy - brain.y}px) scale(${scale})`
-      media.style.filter = "blur(28px) saturate(1.35) brightness(1.08)"
-      setHandoff(false)
-      later(() => setHandoff(true), HANDOFF_MS)
+      later(() => setZoomed(true), ZOOM_MS)
     } else {
-      setHandoff(true)
+      setZoomed(true)
     }
-    setExplore("zooming")
+    setPhase("zooming")
   }, [])
 
   const finishClose = useCallback(() => {
-    timers.current.forEach(clearTimeout)
-    timers.current = []
-    setExplore("closing")
-    setHandoff(false)
+    clearTimers()
+    setPhase("leaving")
     const media = mediaRef.current
-    if (media) {
-      media.style.transform = ""
-      media.style.filter = ""
-    }
     later(() => {
-      setExplore("closed")
-      if (media) media.style.transformOrigin = ""
-      triggerRef.current?.focus({ preventScroll: true })
-    }, reducedMotion() ? FADE_MS : ZOOM_MS)
+      setPhase("unzooming")
+      setReady(false)
+      if (media) media.style.transform = ""
+      later(() => {
+        setPhase("closed")
+        if (media) media.style.transformOrigin = ""
+        triggerRef.current?.focus({ preventScroll: true })
+      }, media?.style.transformOrigin && !reducedMotion() ? ZOOM_MS : 0)
+    }, FADE_MS)
   }, [])
 
-  // History: #brain opens the explorer, Back closes it.
+  // History: #brain opens the close-up, Back closes it.
   const startExplore = useCallback(() => {
     if (location.hash !== "#brain") history.pushState({ brain: true }, "", "#brain")
     open(true)
@@ -201,13 +202,16 @@ export function Hero() {
 
   const onReady = useCallback(() => setReady(true), [])
 
+  const exploring = phase === "zooming" || phase === "open" || phase === "leaving"
+
   const nav = [
-    { label: "Scan", href: "#scan" },
+    { label: "Scan", href: "/scan" },
     { label: "Try the test", href: "/test" },
   ]
 
   return (
-    <section id="top" className={`hero ${explore !== "closed" && explore !== "closing" ? "is-exploring" : ""}`}>
+    <section id="top" className={`hero ${exploring ? "is-exploring" : ""} ${phase === "open" ? "is-handoff" : ""}`}>
+      <div className="hero-backdrop" aria-hidden="true" />
       <div ref={mediaRef} className="hero-media" aria-hidden="true">
         <video
           ref={videoRef}
@@ -279,9 +283,9 @@ export function Hero() {
           </p>
 
           <div className="hero-ctas">
-            <TransitionLink href="#scan" className="pill-primary hero-cta">
+            <TransitionLink href="/scan" className="pill-primary hero-cta">
               Try CueLens
-              <ArrowDown className="size-4" aria-hidden="true" />
+              <ArrowRight className="size-4" aria-hidden="true" />
             </TransitionLink>
             <button ref={triggerRef} type="button" onClick={startExplore} className="pill-glass liquid-glass hero-cta">
               Explore the brain
@@ -290,8 +294,11 @@ export function Hero() {
         </div>
       </div>
 
-      {explore !== "closed" &&
-        createPortal(<BrainExplorer visible={visible} onReady={onReady} onClose={requestClose} />, document.body)}
+      {exploring &&
+        createPortal(
+          <BrainExplorer visible={phase === "open"} yaw={yaw} onReady={onReady} onClose={requestClose} />,
+          document.body,
+        )}
     </section>
   )
 }

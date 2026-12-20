@@ -1,8 +1,8 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import dynamic from "next/dynamic"
-import { ArrowLeft, ChevronLeft } from "lucide-react"
+import { ArrowLeft, X } from "lucide-react"
 import { BRAIN_REGIONS } from "@/lib/brain"
 
 const BrainStage = dynamic(() => import("@/components/brain-stage").then((m) => m.BrainStage), {
@@ -18,20 +18,40 @@ function hasWebGL() {
   }
 }
 
+type Picked = { id: string; rect: DOMRect }
+
+const CARD_W = 300
+const GAP = 18
+const EDGE = 16
+
+/** Puts the card beside the dot, on whichever side has room; on phones it
+    sits along the bottom edge so it never covers the brain's center. */
+function cardStyle(rect: DOMRect): React.CSSProperties {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  if (vw < 640) return { left: EDGE, right: EDGE, bottom: EDGE, width: "auto" }
+  const cx = rect.left + rect.width / 2
+  const cy = rect.top + rect.height / 2
+  const right = cx + GAP + CARD_W + EDGE <= vw
+  const left = right ? cx + GAP : Math.max(EDGE, cx - GAP - CARD_W)
+  const top = Math.min(Math.max(EDGE, cy - 60), vh - 300)
+  return { left, top }
+}
+
 export function BrainExplorer({
   visible,
+  yaw,
   onReady,
   onClose,
 }: {
-  /** Fully faded in and interactive. */
   visible: boolean
+  yaw: number
   onReady: () => void
   onClose: () => void
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [picked, setPicked] = useState<Picked | null>(null)
   const [webgl, setWebgl] = useState<boolean | null>(null)
   const backRef = useRef<HTMLButtonElement>(null)
-  const selected = BRAIN_REGIONS.find((r) => r.id === selectedId) ?? null
 
   useEffect(() => {
     const ok = hasWebGL()
@@ -46,83 +66,57 @@ export function BrainExplorer({
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "Escape") return
-      if (selectedId) setSelectedId(null)
+      if (picked) setPicked(null)
       else onClose()
     }
-    document.addEventListener("keydown", onKey)
-    return () => document.removeEventListener("keydown", onKey)
-  }, [selectedId, onClose])
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [picked, onClose])
 
-  const select = useCallback((id: string) => setSelectedId((cur) => (cur === id ? null : id)), [])
+  const onSelect = useCallback((id: string, rect: DOMRect) => {
+    setPicked((p) => (p?.id === id ? null : { id, rect }))
+  }, [])
+  const onTurn = useCallback(() => setPicked(null), [])
+
+  const region = picked ? BRAIN_REGIONS.find((r) => r.id === picked.id) : null
+  const style = useMemo(() => (picked ? cardStyle(picked.rect) : undefined), [picked])
 
   return (
-    <div
-      className={`explorer ${visible ? "is-visible" : ""}`}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Brain map"
-      aria-hidden={!visible}
-    >
-      <div className="explorer-stage">
-        {webgl === false ? (
-          <p className="explorer-fallback">This browser can’t show the 3D brain. The regions are listed alongside.</p>
-        ) : webgl ? (
-          <div className="explorer-canvas">
-            <BrainStage selectedId={selectedId} onSelect={select} onReady={onReady} />
-          </div>
-        ) : null}
+    <div className={`closeup ${visible ? "is-visible" : ""}`} role="dialog" aria-modal="true" aria-label="Brain map">
+      {webgl && (
+        <div className="absolute inset-0">
+          <BrainStage
+            yaw={yaw}
+            selectedId={picked?.id ?? null}
+            onSelect={onSelect}
+            onTurn={onTurn}
+            onReady={onReady}
+          />
+        </div>
+      )}
+      {webgl === false && (
+        <p className="closeup-fallback">This browser can’t draw the 3D brain. Try a recent Chrome, Safari, or Firefox.</p>
+      )}
 
-        <button ref={backRef} type="button" className="explorer-back" onClick={onClose}>
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back
-        </button>
-        <p className="explorer-hint" aria-hidden="true">
-          Drag to turn · Scroll to zoom · Tap a point
-        </p>
-      </div>
+      <button ref={backRef} type="button" className="pill-glass glass closeup-back" onClick={onClose}>
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        Back
+      </button>
 
-      <aside className="explorer-panel" aria-live="polite">
-        {selected ? (
-          <div key={selected.id} className="explorer-detail">
-            <button type="button" className="explorer-all" onClick={() => setSelectedId(null)}>
-              <ChevronLeft className="size-4" aria-hidden="true" />
-              All regions
-            </button>
-            <p className="explorer-tag">{selected.shortLabel}</p>
-            <h2 className="explorer-title">{selected.name}</h2>
-            <p className="explorer-text">{selected.functionText}</p>
-            <h3 className="explorer-sub">What CueLens looks for</h3>
-            <p className="explorer-text">{selected.productText}</p>
-          </div>
-        ) : (
-          <div className="explorer-detail">
-            <h2 className="explorer-title">Why a mixed signal costs a beat</h2>
-            <p className="explorer-text">
-              When a word and its color disagree, the brain has to stop one reading to act on the
-              other. Psychologists call it the Stroop effect. Interfaces trigger it too: a
-              destructive button in a safe color, a warning placed after the action it warns about.
-            </p>
-            <p className="explorer-text explorer-muted">
-              The points map each kind of conflict CueLens flags to the region it leans on. It is a
-              teaching metaphor, not anatomy.
-            </p>
-            <ul className="explorer-list">
-              {BRAIN_REGIONS.map((r) => (
-                <li key={r.id}>
-                  <button type="button" onClick={() => setSelectedId(r.id)}>
-                    <span className="explorer-list-name">{r.name}</span>
-                    <span className="explorer-list-tag">{r.shortLabel}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </aside>
+      {!region && <p className="closeup-hint">Drag to turn the brain. Tap a point to read about it.</p>}
 
-      {/* The light the hero video dissolved into. It clears to reveal the 3D
-          brain, and returns on the way out, so the two brains never cross. */}
-      <div className="explorer-veil" aria-hidden="true" />
+      {region && (
+        <div className="region-card glass" style={style} role="region" aria-live="polite" aria-label={region.name}>
+          <button type="button" className="region-close" aria-label="Close" onClick={() => setPicked(null)}>
+            <X className="size-4" aria-hidden="true" />
+          </button>
+          <p className="region-tag">{region.shortLabel}</p>
+          <h2 className="region-name">{region.name}</h2>
+          <p className="region-text">{region.functionText}</p>
+          <p className="region-sub">In an interface</p>
+          <p className="region-text">{region.productText}</p>
+        </div>
+      )}
     </div>
   )
 }

@@ -20,12 +20,13 @@ export function ScanSection() {
   }
 
   return (
-    <section id="scan" className="scan atmos" aria-labelledby="scan-title">
+    <section id="scan" className="scan" aria-labelledby="scan-title">
+      <div className="glow" aria-hidden="true" />
       <div className="scan-grid">
         <div className="scan-copy">
-          <h2 id="scan-title" className="scan-title">
+          <h1 id="scan-title" className="scan-title">
             Try CueLens on your own screen.
-          </h2>
+          </h1>
           <p className="scan-text">
             Upload a screenshot of a page, form, or dashboard. CueLens pins every
             spot where the words and the visuals disagree, and tells you how to
@@ -35,18 +36,18 @@ export function ScanSection() {
 
         {isScanning ? (
           <div
-            className="scan-card liquid-glass"
+            className="scan-card glass"
             role="status"
             aria-live="polite"
             aria-label={`Analyzing ${MODE_LABELS[mode].toLowerCase()} interface screenshot`}
           >
             <div className="flex min-h-[200px] w-full items-center justify-center">
-              <GooeyLoader primaryColor="#FAFBFF" secondaryColor="#FF9DB0" borderColor="rgba(250,251,255,0.3)" />
+              <GooeyLoader primaryColor="#0F248C" secondaryColor="#D9304F" borderColor="rgba(15,36,140,0.2)" />
             </div>
             <p className="scan-fineprint pb-2 text-center">Reading the screen for mixed signals…</p>
           </div>
         ) : (
-          <div className="scan-card liquid-glass">
+          <div className="scan-card glass">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}

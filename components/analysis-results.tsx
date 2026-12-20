@@ -46,7 +46,7 @@ function Finding({
   return (
     <li
       ref={itemRef}
-      className={`finding ${active ? "is-active" : ""}`}
+      className={`finding glass ${active ? "is-active" : ""}`}
       data-finding
       onMouseEnter={onFocus}
       onFocus={onFocus}
@@ -142,10 +142,11 @@ export function AnalysisResults() {
     <section
       ref={sectionRef}
       id="analysis-results"
-      className="results atmos-alt"
+      className="results"
       aria-busy={isScanning}
       style={{ scrollMarginTop: 24 }}
     >
+      <div className="glow" aria-hidden="true" />
       <div className="results-inner">
         <header className="results-head">
           <h2 className="results-title" aria-live="polite">
@@ -156,7 +157,7 @@ export function AnalysisResults() {
 
         <div className={`results-grid ${isDone && count ? "has-list" : ""}`}>
           <figure className="results-shot">
-            <div className="results-shot-frame">
+            <div className="results-shot-frame glass">
               {previewUrl && (
                 <Image
                   src={previewUrl}

@@ -1,7 +1,5 @@
-import { TransitionLink } from "@/components/page-transition"
 import type { ReactNode } from "react"
-import { ArrowLeft } from "lucide-react"
-import { LogoMark } from "@/components/ui/logo-mark"
+import { SiteNav } from "@/components/site-nav"
 import { SiteFooter } from "@/components/site-footer"
 
 export function Section({ heading, children }: { heading: string; children: ReactNode }) {
@@ -30,7 +28,7 @@ export function Bullets({ items }: { items: ReactNode[] }) {
 /** Emphasised callout for the points a reader should not miss. */
 export function Callout({ children }: { children: ReactNode }) {
   return (
-    <div className="legal-callout liquid-glass">
+    <div className="legal-callout glass">
       <p className="legal-p">{children}</p>
     </div>
   )
@@ -50,19 +48,11 @@ export function LegalPage({
   children: ReactNode
 }) {
   return (
-    <div className="legal atmos">
-      <nav className="test-nav" aria-label="Primary">
-        <TransitionLink href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
-          <LogoMark className="size-9" />
-          <span className="hero-wordmark">CueLens</span>
-        </TransitionLink>
-        <TransitionLink href="/" className="test-back">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back
-        </TransitionLink>
-      </nav>
+    <div className="field">
+      <SiteNav />
 
       <main className="legal-main">
+        <div className="glow" aria-hidden="true" />
         <h1 className="legal-title">{title}</h1>
         <p className="legal-intro">{intro}</p>
         <p className="legal-meta">Last updated {lastUpdated}</p>

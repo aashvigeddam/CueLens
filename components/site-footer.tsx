@@ -1,8 +1,8 @@
 import { TransitionLink } from "@/components/page-transition"
 
-export function SiteFooter() {
+export function SiteFooter({ className = "" }: { className?: string }) {
   return (
-    <footer className="site-footer">
+    <footer className={`site-footer ${className}`}>
       <div className="site-footer-inner">
         <span className="site-footer-mark">CueLens</span>
         <p className="site-footer-note">Screenshots are not stored. Review output before using it.</p>

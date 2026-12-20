@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { TransitionLink } from "@/components/page-transition"
-import { ArrowLeft } from "lucide-react"
-import { LogoMark } from "@/components/ui/logo-mark"
+import { SiteNav } from "@/components/site-nav"
+import { SiteFooter } from "@/components/site-footer"
 import { StroopTest } from "@/components/stroop-test"
 
 export const metadata: Metadata = {
@@ -12,19 +12,11 @@ export const metadata: Metadata = {
 
 export default function TestPage() {
   return (
-    <main className="test-page atmos">
-      <nav className="test-nav" aria-label="Primary">
-        <TransitionLink href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
-          <LogoMark className="size-9" />
-          <span className="hero-wordmark">CueLens</span>
-        </TransitionLink>
-        <TransitionLink href="/" className="test-back">
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Back
-        </TransitionLink>
-      </nav>
+    <div className="field">
+      <SiteNav />
 
-      <div className="test-body">
+      <main className="test-body">
+        <div className="glow" aria-hidden="true" />
         <div className="test-copy">
           <h1 className="test-title">Feel the beat a mixed signal costs.</h1>
           <p className="test-text">
@@ -40,9 +32,10 @@ export default function TestPage() {
 
         <p className="test-after">
           Your interface can cause the same pause.{" "}
-          <TransitionLink href="/#scan">Scan a screenshot with CueLens</TransitionLink>
+          <TransitionLink href="/scan">Scan a screenshot with CueLens</TransitionLink>
         </p>
-      </div>
-    </main>
+      </main>
+      <SiteFooter />
+    </div>
   )
 }
