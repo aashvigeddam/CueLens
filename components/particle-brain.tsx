@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js"
 
 const MODEL = "/models/brain.glb"
-const COUNT = 20000
+const COUNT = 40000
 const BG_COUNT = 160
 
 const vertex = /* glsl */ `
@@ -50,12 +50,12 @@ const vertex = /* glsl */ `
     float facing = vn.z;
     float rim = smoothstep(0.78, 0.12, abs(facing));
 
-    vec3 gold = vec3(1.0, 0.74, 0.18);
-    vec3 amber = vec3(1.0, 0.56, 0.16);
-    vec3 violet = vec3(0.56, 0.38, 1.0);
-    vec3 teal = vec3(0.24, 0.78, 0.86);
-    vec3 pink = vec3(0.98, 0.42, 0.78);
-    vec3 core = vec3(0.62, 0.6, 0.68);
+    vec3 gold = vec3(0.82, 0.66, 0.38);
+    vec3 amber = vec3(0.78, 0.56, 0.36);
+    vec3 violet = vec3(0.56, 0.5, 0.82);
+    vec3 teal = vec3(0.44, 0.64, 0.7);
+    vec3 pink = vec3(0.8, 0.54, 0.66);
+    vec3 core = vec3(0.5, 0.5, 0.56);
 
     float n = colorField(position);
     vec3 accent = mix(gold, amber, aRand.z);
@@ -63,16 +63,16 @@ const vertex = /* glsl */ `
     else if (n < -0.4) accent = mix(teal, violet, aRand.z * 0.6);
 
     // Color patches also show faintly across the face, as in a scan.
-    float inner = smoothstep(0.25, 0.75, abs(n)) * 0.45;
+    float inner = smoothstep(0.25, 0.75, abs(n)) * 0.35;
     vec3 col = mix(core, accent, max(rim, inner));
-    float alpha = mix(0.38, 1.0, rim) * mix(0.45, 1.0, smoothstep(-0.35, 0.25, facing) + rim);
-    col = mix(col, vec3(1.0), h * 0.85);
-    alpha = min(1.0, alpha + h * 0.6);
+    float alpha = 0.5 * mix(0.4, 0.9, rim) * mix(0.45, 1.0, smoothstep(-0.35, 0.25, facing) + rim);
+    col = mix(col, vec3(0.92, 0.9, 0.96), h * 0.6);
+    alpha = min(0.85, alpha + h * 0.35);
 
-    float size = uSize * (0.65 + aRand.y * 0.7) * (1.0 + h * 1.25);
+    float size = uSize * (0.65 + aRand.y * 0.7) * (1.0 + h * 0.9);
     if (uMode > 0.5) {
-      col = mix(gold, violet, aRand.z) * 0.8;
-      alpha = 0.25 + aRand.y * 0.3;
+      col = mix(gold, violet, aRand.z) * 0.6;
+      alpha = 0.12 + aRand.y * 0.15;
       size = uSize * (1.6 + aRand.y * 3.0);
     }
     gl_PointSize = size / -mv.z;
@@ -92,7 +92,7 @@ const fragment = /* glsl */ `
     if (d > 1.0) discard;
     float glow = pow(1.0 - d, 2.2);
     float core = smoothstep(0.35, 0.0, d);
-    gl_FragColor = vec4(vColor + core * 0.35, (glow * 0.85 + core * 0.4) * vAlpha);
+    gl_FragColor = vec4(vColor + core * 0.08, (glow * 0.8 + core * 0.25) * vAlpha);
   }
 `
 
@@ -239,7 +239,7 @@ export function ParticleBrain({ className }: { className?: string }) {
       camera.updateProjectionMatrix()
       pivot.scale.setScalar(L.scale)
       uniforms.uAspect.value = w / h
-      uniforms.uSize.value = Math.min(h, 1100) * 0.036 * L.scale * gl.getPixelRatio()
+      uniforms.uSize.value = Math.min(h, 1100) * 0.028 * L.scale * gl.getPixelRatio()
     }
     resize()
     const ro = new ResizeObserver(resize)

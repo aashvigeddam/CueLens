@@ -220,7 +220,7 @@
   min-height: 44px;
   padding: 0 22px;
   border-radius: 999px;
-  background: #7655f6;
+  background: #5e51a8;
   font-family: var(--font-elms), system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -231,7 +231,7 @@
 }
 
 .hero-pill:hover {
-  background: #8a6dff;
+  background: #6c5fba;
 }
 
 .hero-pill:active {
@@ -291,7 +291,7 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f0b93a;
+  color: #c9a96e;
 }
 
 .hero-lede {
