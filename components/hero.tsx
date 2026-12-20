@@ -11,7 +11,7 @@ import { brainTarget } from "@/lib/brain"
 type Explore = "closed" | "zooming" | "open" | "closing"
 
 const ZOOM_MS = 1000 // keep in sync with .hero-media transition
-const HANDOFF_MS = 620 // when the 3D brain may start fading in
+const HANDOFF_MS = 720 // video is mostly light by now; the explorer veil takes over
 const FADE_MS = 450 // keep in sync with .explorer transition
 
 function reducedMotion() {
@@ -143,10 +143,13 @@ export function Hero() {
         return { x: r.left + r.width * 0.62, y: r.top + r.height * 0.32, width: r.width * 0.22 }
       })()
       const target = brainTarget(window.innerWidth, window.innerHeight)
-      const scale = Math.min(5, Math.max(1.3, target.width / brain.width))
+      // Dive past the brain: it overshoots the frame while the video blurs into
+      // pure light, so the 3D brain never has to match the video's shape.
+      const scale = Math.min(7, Math.max(1.6, (target.width / brain.width) * 1.6))
       const box = media.getBoundingClientRect()
       media.style.transformOrigin = `${brain.x - box.left}px ${brain.y - box.top}px`
       media.style.transform = `translate(${target.cx - brain.x}px, ${target.cy - brain.y}px) scale(${scale})`
+      media.style.filter = "blur(28px) saturate(1.35) brightness(1.08)"
       setHandoff(false)
       later(() => setHandoff(true), HANDOFF_MS)
     } else {
@@ -161,7 +164,10 @@ export function Hero() {
     setExplore("closing")
     setHandoff(false)
     const media = mediaRef.current
-    if (media) media.style.transform = ""
+    if (media) {
+      media.style.transform = ""
+      media.style.filter = ""
+    }
     later(() => {
       setExplore("closed")
       if (media) media.style.transformOrigin = ""
@@ -223,17 +229,11 @@ export function Hero() {
         </a>
 
         <div className="liquid-glass hero-nav-pill">
-          {nav.map((l) =>
-            l.href.startsWith("/") ? (
-              <TransitionLink key={l.label} href={l.href}>
-                {l.label}
-              </TransitionLink>
-            ) : (
-              <a key={l.label} href={l.href}>
-                {l.label}
-              </a>
-            ),
-          )}
+          {nav.map((l) => (
+            <TransitionLink key={l.label} href={l.href}>
+              {l.label}
+            </TransitionLink>
+          ))}
           <button type="button" onClick={startExplore}>
             Brain map
           </button>
@@ -255,17 +255,11 @@ export function Hero() {
 
       <div className={`hero-menu ${menuOpen ? "is-open" : ""}`} aria-hidden={!menuOpen}>
         <div className="hero-menu-links">
-          {nav.map((l) =>
-            l.href.startsWith("/") ? (
-              <TransitionLink key={l.label} href={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
-                {l.label}
-              </TransitionLink>
-            ) : (
-              <a key={l.label} href={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
-                {l.label}
-              </a>
-            ),
-          )}
+          {nav.map((l) => (
+            <TransitionLink key={l.label} href={l.href} tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
+              {l.label}
+            </TransitionLink>
+          ))}
           <button type="button" tabIndex={menuOpen ? 0 : -1} onClick={startExplore}>
             Brain map
           </button>
@@ -285,10 +279,10 @@ export function Hero() {
           </p>
 
           <div className="hero-ctas">
-            <a href="#scan" className="pill-primary hero-cta">
+            <TransitionLink href="#scan" className="pill-primary hero-cta">
               Try CueLens
               <ArrowDown className="size-4" aria-hidden="true" />
-            </a>
+            </TransitionLink>
             <button ref={triggerRef} type="button" onClick={startExplore} className="pill-glass liquid-glass hero-cta">
               Explore the brain
             </button>

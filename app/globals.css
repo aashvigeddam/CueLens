@@ -1270,8 +1270,10 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  transition: transform 1000ms cubic-bezier(0.7, 0, 0.2, 1);
-  will-change: transform;
+  transition:
+    transform 1000ms cubic-bezier(0.7, 0, 0.2, 1),
+    filter 900ms cubic-bezier(0.55, 0, 0.3, 1);
+  will-change: transform, filter;
 }
 
 .hero-media .hero-scrim {
@@ -1880,5 +1882,87 @@ html {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+}
+
+
+/* ─── Brain dive: out of the light ──────────────────────────────────────── */
+.explorer-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  /* Sampled from the blurred hero frame at the end of the dive. */
+  background:
+    radial-gradient(80% 42% at 50% 29%, #ef1a38 0%, #e8304f 38%, #f05a92 62%, rgba(204, 197, 254, 0) 88%),
+    #ccc5fe;
+  opacity: 1;
+  transition: opacity 250ms ease-in;
+}
+
+@media (min-width: 1024px) {
+  .explorer-veil {
+    background:
+      radial-gradient(46% 68% at 36% 55%, #ef1a38 0%, #e8304f 40%, #f05a92 64%, rgba(204, 197, 254, 0) 90%),
+      #ccc5fe;
+  }
+}
+
+.explorer.is-visible .explorer-veil {
+  opacity: 0;
+  transition: opacity 1000ms cubic-bezier(0.4, 0, 0.2, 1) 150ms;
+}
+
+.explorer-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.22);
+  transition: opacity 300ms ease-in, transform 300ms ease-in;
+}
+
+.explorer.is-visible .explorer-canvas {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 700ms ease-out 200ms,
+    transform 1300ms cubic-bezier(0.16, 1, 0.3, 1) 150ms;
+}
+
+.explorer-panel,
+.explorer-back,
+.explorer-hint {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+
+.explorer-panel {
+  transform: translateX(24px);
+}
+
+.explorer.is-visible .explorer-panel,
+.explorer.is-visible .explorer-back,
+.explorer.is-visible .explorer-hint {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 500ms ease-out 650ms,
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1) 650ms,
+    background-color 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-media {
+    filter: none !important;
+  }
+  .explorer-veil {
+    display: none;
+  }
+  .explorer-canvas,
+  .explorer.is-visible .explorer-canvas,
+  .explorer-panel,
+  .explorer.is-visible .explorer-panel {
+    transform: none;
+    transition: opacity 150ms linear;
   }
 }

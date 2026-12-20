@@ -31,7 +31,27 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
       const target = new URL(href, location.href)
       const samePage = target.pathname === location.pathname
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      if (samePage || reduced || !("startViewTransition" in document)) {
+      const canAnimate = !reduced && "startViewTransition" in document
+
+      // Same page, new section ("Try CueLens", "Scan"): the section is the
+      // new "page". Swap the viewport inside a view transition so the current
+      // view slides up and the section opens out of the box.
+      if (samePage) {
+        const el = target.hash ? document.getElementById(target.hash.slice(1)) : null
+        if (!el) {
+          router.push(href)
+          return
+        }
+        const jump = () => {
+          el.scrollIntoView({ behavior: "instant", block: "start" })
+          history.pushState(null, "", target.hash)
+        }
+        if (canAnimate) document.startViewTransition(jump)
+        else jump()
+        return
+      }
+
+      if (!canAnimate) {
         router.push(href)
         return
       }

@@ -67,7 +67,9 @@ export function BrainExplorer({
         {webgl === false ? (
           <p className="explorer-fallback">This browser can’t show the 3D brain. The regions are listed alongside.</p>
         ) : webgl ? (
-          <BrainStage selectedId={selectedId} onSelect={select} onReady={onReady} />
+          <div className="explorer-canvas">
+            <BrainStage selectedId={selectedId} onSelect={select} onReady={onReady} />
+          </div>
         ) : null}
 
         <button ref={backRef} type="button" className="explorer-back" onClick={onClose}>
@@ -117,6 +119,10 @@ export function BrainExplorer({
           </div>
         )}
       </aside>
+
+      {/* The light the hero video dissolved into. It clears to reveal the 3D
+          brain, and returns on the way out, so the two brains never cross. */}
+      <div className="explorer-veil" aria-hidden="true" />
     </div>
   )
 }
