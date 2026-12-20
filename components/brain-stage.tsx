@@ -15,8 +15,8 @@ import {
 const MODEL = "/models/brain.glb";
 
 // Sampled from the brain in the hero video so the hand-off reads as one object.
-const BRAIN_RED = "#E8203F";
-const BRAIN_GLOW = "#7A0A20";
+const BRAIN_RED = "#E87AB0";
+const BRAIN_GLOW = "#7A2456";
 
 function Hotspot({
   anchor,
@@ -119,7 +119,7 @@ function Brain({
       mesh.material = new THREE.MeshStandardMaterial({
         color: BRAIN_RED,
         emissive: BRAIN_GLOW,
-        emissiveIntensity: 0.6,
+        emissiveIntensity: 0.5,
         roughness: 0.38,
         metalness: 0,
         normalMap: src.normalMap ?? null,

@@ -42,7 +42,7 @@ export function ScanSection() {
             aria-label={`Analyzing ${MODE_LABELS[mode].toLowerCase()} interface screenshot`}
           >
             <div className="flex min-h-[200px] w-full items-center justify-center">
-              <GooeyLoader primaryColor="#0F248C" secondaryColor="#D9304F" borderColor="rgba(15,36,140,0.2)" />
+              <GooeyLoader primaryColor="#0F248C" secondaryColor="#C93A82" borderColor="rgba(15,36,140,0.2)" />
             </div>
             <p className="scan-fineprint pb-2 text-center">Reading the screen for mixed signals…</p>
           </div>

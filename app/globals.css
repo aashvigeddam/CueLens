@@ -127,8 +127,8 @@
   --glass: rgba(255, 255, 255, 0.44);
   --glass-strong: rgba(255, 255, 255, 0.7);
   --glass-edge: rgba(255, 255, 255, 0.75);
-  --signal: #d9304f;
-  --signal-ink: #a3183a;
+  --signal: #c93a82;
+  --signal-ink: #9c1f63;
   --field:
     radial-gradient(38% 32% at 74% 0%, rgba(255, 192, 228, 0.85), transparent 70%),
     radial-gradient(55% 55% at 0% 100%, rgba(117, 141, 229, 0.55), transparent 70%),
@@ -838,7 +838,7 @@
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(217, 48, 79, 0.5);
+  border: 1px solid rgba(201, 58, 130, 0.5);
   font-family: var(--font-elms), system-ui, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.5;
@@ -956,7 +956,7 @@
   top: 0;
   height: 2px;
   background: var(--signal);
-  box-shadow: 0 0 0 1px rgba(217, 48, 79, 0.3), 0 8px 24px rgba(217, 48, 79, 0.45);
+  box-shadow: 0 0 0 1px rgba(201, 58, 130, 0.3), 0 8px 24px rgba(201, 58, 130, 0.45);
   animation: results-scan 1.8s ease-in-out infinite alternate;
 }
 
@@ -994,7 +994,7 @@
 }
 
 .results-pin.is-active {
-  box-shadow: 0 0 0 4px rgba(217, 48, 79, 0.3);
+  box-shadow: 0 0 0 4px rgba(201, 58, 130, 0.3);
 }
 
 .results-pin-btn {
@@ -1011,7 +1011,7 @@
 
 .results-pin-btn .results-pin.is-active {
   transform: scale(1.12);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(217, 48, 79, 0.45);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(201, 58, 130, 0.45);
 }
 
 .results-pin-btn:focus-visible {
@@ -1035,7 +1035,7 @@
 .finding.is-active {
   background: rgba(255, 255, 255, 0.78);
   box-shadow:
-    inset 0 0 0 2px rgba(217, 48, 79, 0.45),
+    inset 0 0 0 2px rgba(201, 58, 130, 0.45),
     0 30px 70px -30px rgba(40, 50, 140, 0.45);
 }
 

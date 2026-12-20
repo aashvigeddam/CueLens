@@ -48,7 +48,7 @@ function locateBrain(video: HTMLVideoElement) {
       const r = px[i]
       const g = px[i + 1]
       const b = px[i + 2]
-      if (r > 150 && r - g > 80 && r - b > 40) {
+      if (r > 150 && r - g > 80 && r - b > 25) {
         n++
         if (x < minX) minX = x
         if (x > maxX) maxX = x
