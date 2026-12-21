@@ -72,6 +72,10 @@ const nextConfig = {
   },
   // Server identification adds nothing for users and helps fingerprinting.
   poweredByHeader: false,
+  // The Stroop test page was removed; old links land on the scan page.
+  async redirects() {
+    return [{ source: "/test", destination: "/scan", permanent: true }]
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

@@ -6,7 +6,6 @@ import { LogoMark } from "@/components/ui/logo-mark"
 
 const LINKS = [
   { label: "Scan", href: "/scan" },
-  { label: "Stroop test", href: "/test" },
 ]
 
 /** The landing page's nav, for every other page: logo, then plain

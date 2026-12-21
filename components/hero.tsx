@@ -19,7 +19,6 @@ export function Hero() {
           CueLens
         </a>
         <div className="hero-links">
-          <TransitionLink href="/test">Stroop test</TransitionLink>
           <TransitionLink href="/scan" className="hero-pill">
             Try CueLens
           </TransitionLink>
@@ -62,8 +61,8 @@ export function Hero() {
             That slowdown is the Stroop effect. J. R. Stroop measured it in 1935: ask someone to name the ink
             color of the word RED printed in blue, and they hesitate.
           </p>
-          <TransitionLink href="/test" className="story-link">
-            Try the Stroop test
+          <TransitionLink href="/scan" className="story-link">
+            Try it on a screenshot
           </TransitionLink>
         </div>
       </section>
