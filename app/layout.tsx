@@ -12,10 +12,28 @@ const inter = Inter({
   display: 'swap',
 })
 
+const description =
+  'Upload a screenshot. CueLens marks each place where a label says one thing and its color or position says another.'
+
+// The preview image is app/opengraph-image.png (and twitter-image.png); Next
+// adds their tags. On Vercel the site's own URL is used to make them absolute.
 export const metadata: Metadata = {
-  title: 'CueLens: Cognitive UI Review',
-  description:
-    'CueLens reviews uploaded interface screenshots and flags potential semantic-visual conflicts for human review.',
+  title: { default: 'CueLens: find the mixed signals in a UI', template: '%s' },
+  description,
+  applicationName: 'CueLens',
+  keywords: ['Stroop effect', 'UI review', 'design QA', 'accessibility', 'screenshot review'],
+  openGraph: {
+    type: 'website',
+    siteName: 'CueLens',
+    title: 'CueLens: find the mixed signals in a UI',
+    description,
+    locale: 'en_US',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'CueLens: find the mixed signals in a UI',
+    description,
+  },
   icons: {
     icon: '/favicon.png',
     shortcut: '/favicon.png',
@@ -25,7 +43,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#030303',
+  themeColor: '#040307',
 }
 
 export default function RootLayout({

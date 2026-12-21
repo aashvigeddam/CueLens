@@ -66,7 +66,7 @@
 
 :root {
   color-scheme: dark;
-  --background: #030303;
+  --background: var(--bg);
   --foreground: #ffffff;
   --card: #0b0b0d;
   --card-foreground: #ffffff;
@@ -77,12 +77,12 @@
   --secondary: #16161a;
   --secondary-foreground: #ffffff;
   --muted: #16161a;
-  --muted-foreground: rgba(255, 255, 255, 0.66);
+  --muted-foreground: rgba(246, 244, 255, 0.66);
   --accent: #16161a;
   --accent-foreground: #ffffff;
   --destructive: #ff6b6b;
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.16);
+  --border: rgba(246, 244, 255, 0.12);
+  --input: rgba(246, 244, 255, 0.16);
   --ring: #8364ff;
   --chart-1: #8364ff;
   --chart-2: #33b7d6;
@@ -96,7 +96,7 @@
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #16161a;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-border: rgba(246, 244, 255, 0.12);
   --sidebar-ring: #8364ff;
 }
 
@@ -117,21 +117,44 @@
    From the design: near-black, white type, gold for what CueLens flags,
    violet for actions. Surfaces are a faint lift off the black.              */
 :root {
-  --night: #ffffff;
-  --ink: #ffffff;
-  --ink-2: rgba(255, 255, 255, 0.84);
-  --ink-3: rgba(255, 255, 255, 0.66);
-  --hairline: rgba(255, 255, 255, 0.12);
-  --glass: rgba(255, 255, 255, 0.045);
-  --glass-strong: rgba(255, 255, 255, 0.09);
-  --glass-edge: rgba(255, 255, 255, 0.1);
+  /* Every neutral shares the violet's hue (about 255°), so greys never
+     drift cold or warm against each other. */
+  --bg: #040307;
+  --surface-1: #0a0910;
+  --surface-2: #121019;
+  --surface-3: #1c1925;
+  --night: #f6f4ff;
+  --ink: #f6f4ff;
+  --ink-2: rgba(246, 244, 255, 0.84);
+  --ink-3: rgba(246, 244, 255, 0.68);
+  --hairline: rgba(246, 244, 255, 0.12);
+  --glass: rgba(246, 244, 255, 0.05);
+  --glass-strong: rgba(246, 244, 255, 0.09);
+  --glass-edge: transparent;
+  /* Gold marks what CueLens points at; red is kept for what is urgent or
+     wrong (Critical and High flags, errors) and nothing else. */
   --signal: #f2b94b;
   --signal-ink: #f2b94b;
+  --urgent: #ff5d64;
   --violet: #8364ff;
   --violet-hover: #9179ff;
+  /* Shadows under colored things carry that color, never plain black. */
+  --shadow-violet: 0 12px 32px -12px rgba(131, 100, 255, 0.7);
+  --shadow-gold: 0 8px 22px -8px rgba(242, 185, 75, 0.6);
+  --shadow-urgent: 0 8px 22px -8px rgba(255, 93, 100, 0.6);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Gradients fade on an eased curve, not a straight line, so they have
+     no visible edge where the color runs out. */
   --field:
-    radial-gradient(50% 40% at 78% 0%, rgba(131, 100, 255, 0.12), transparent 70%),
-    #030303;
+    radial-gradient(60% 46% at 80% -6%,
+      rgba(131, 100, 255, 0.16) 0%, rgba(131, 100, 255, 0.135) 19%, rgba(131, 100, 255, 0.1) 34%,
+      rgba(131, 100, 255, 0.066) 47%, rgba(131, 100, 255, 0.036) 59%, rgba(131, 100, 255, 0.015) 71%,
+      rgba(131, 100, 255, 0.004) 83%, transparent 100%),
+    radial-gradient(46% 40% at 0% 104%,
+      rgba(242, 185, 75, 0.06) 0%, rgba(242, 185, 75, 0.05) 19%, rgba(242, 185, 75, 0.037) 34%,
+      rgba(242, 185, 75, 0.024) 47%, rgba(242, 185, 75, 0.013) 59%, rgba(242, 185, 75, 0.005) 71%,
+      transparent 100%),
+    var(--bg);
 }
 /* ─── Landing: one scrolling story over a pinned stage ─────────────────────
    Colors and type are the design's: near-black, white Inter set tight, a
@@ -140,9 +163,9 @@
    they turn. Scrolling turns the side view into the front view, moves it in,
    and breaks it into triangles that drift behind the last section.          */
 .story {
-  --h-bg: #030303;
-  --h-ink: #ffffff;
-  --h-mute: rgba(255, 255, 255, 0.82);
+  --h-bg: var(--bg);
+  --h-ink: var(--ink);
+  --h-mute: rgba(246, 244, 255, 0.82);
   --h-gold: #f2b94b;
   --h-violet: #8364ff;
   position: relative;
@@ -176,11 +199,16 @@
   width: min(100%, calc(100svh * 1376 / 768));
   transform: translateY(-50%);
   /* Feather the picture's edges into the page so its frame never shows. */
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
-    linear-gradient(to right, transparent, #000 6%, #000 96%, transparent);
+  --ease-v: transparent 0%, rgba(0, 0, 0, 0.05) 2%, rgba(0, 0, 0, 0.2) 3.8%, rgba(0, 0, 0, 0.5) 5.6%,
+    rgba(0, 0, 0, 0.8) 7.4%, rgba(0, 0, 0, 0.95) 8.4%, #000 9.5%, #000 90.5%, rgba(0, 0, 0, 0.95) 91.6%,
+    rgba(0, 0, 0, 0.8) 92.6%, rgba(0, 0, 0, 0.5) 94.4%, rgba(0, 0, 0, 0.2) 96.2%, rgba(0, 0, 0, 0.05) 98%,
+    transparent 100%;
+  --ease-h: transparent 0%, rgba(0, 0, 0, 0.05) 1.3%, rgba(0, 0, 0, 0.2) 2.5%, rgba(0, 0, 0, 0.5) 3.7%,
+    rgba(0, 0, 0, 0.8) 4.9%, #000 6.5%, #000 95.5%, rgba(0, 0, 0, 0.8) 96.6%, rgba(0, 0, 0, 0.5) 97.6%,
+    rgba(0, 0, 0, 0.2) 98.5%, transparent 100%;
+  -webkit-mask-image: linear-gradient(to bottom, var(--ease-v)), linear-gradient(to right, var(--ease-h));
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
-    linear-gradient(to right, transparent, #000 6%, #000 96%, transparent);
+  mask-image: linear-gradient(to bottom, var(--ease-v)), linear-gradient(to right, var(--ease-h));
   mask-composite: intersect;
 }
 
@@ -276,19 +304,28 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0.08em 20px 0;
   border-radius: 999px;
   background: var(--h-violet);
+  box-shadow: var(--shadow-violet);
   font-size: 0.875rem;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: #fff;
-  transition: background-color 150ms ease-out, transform 100ms ease-out;
+  transition: background-color 150ms ease-out, transform 100ms ease-out, box-shadow 200ms ease-out;
 }
 
 .hero-pill:hover {
-  background: #9179ff;
+  background: var(--violet-hover);
+}
+
+/* The hero's own button is the page's one call to action: larger. */
+.hero-copy > .hero-pill {
+  min-height: 56px;
+  padding-inline: 32px;
+  font-size: 1rem;
 }
 
 .hero-pill:active {
@@ -359,7 +396,7 @@
   margin-top: 12px;
   max-width: min(30rem, 32vw);
   font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.45;
   letter-spacing: -0.01em;
   color: var(--h-ink);
@@ -372,7 +409,7 @@
 }
 
 .hero-copy > .hero-pill {
-  margin-top: 28px;
+  margin-top: 40px;
 }
 
 /* Section 2: copy low on the right while the brain turns to face us. */
@@ -403,8 +440,8 @@
 .story-turn p {
   margin-top: 22px;
   font-size: 1.0625rem;
-  font-weight: 300;
-  line-height: 1.5;
+  font-weight: 400;
+  line-height: 1.65;
   color: var(--h-mute);
 }
 
@@ -437,8 +474,8 @@
 
 .story-field p {
   font-size: clamp(1.125rem, 1.5vw, 1.375rem);
-  font-weight: 300;
-  line-height: 1.45;
+  font-weight: 400;
+  line-height: 1.6;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -481,8 +518,8 @@
   inset: 0;
   z-index: -1;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.12;
-  mix-blend-mode: soft-light;
+  opacity: 0.06;
+  mix-blend-mode: screen;
   pointer-events: none;
 }
 
@@ -565,11 +602,11 @@
 /* Frosted white glass with a lit edge and a soft cast shadow. */
 .glass {
   background: var(--glass);
-  border: 1px solid var(--glass-edge);
+  border: 0;
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(246, 244, 255, 0.08),
     0 30px 70px -30px rgba(0, 0, 0, 0.6);
 }
 
@@ -667,15 +704,7 @@
   }
 }
 
-.scan-kicker {
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--signal);
-}
-
 .scan-title {
-  margin-top: 20px;
   font-weight: 400;
   font-size: clamp(3rem, 7vw, 6.75rem);
   line-height: 0.98;
@@ -687,10 +716,10 @@
   margin-top: 32px;
   max-width: 30rem;
   font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
-  font-weight: 300;
-  line-height: 1.45;
+  font-weight: 400;
+  line-height: 1.6;
   letter-spacing: -0.01em;
-  color: var(--ink);
+  color: var(--ink-2);
 }
 
 .scan-panel {
@@ -714,8 +743,7 @@
   aspect-ratio: 16 / 10;
   padding: 24px;
   border-radius: 20px;
-  border: 1px solid var(--hairline);
-  background: #070708;
+  background: var(--surface-2);
   text-align: center;
   cursor: pointer;
   transition: border-color 200ms ease-out, background-color 200ms ease-out;
@@ -733,7 +761,7 @@
 
 .scan-drop:hover,
 .scan-drop.is-over {
-  border-color: rgba(255, 255, 255, 0.32);
+  background: var(--surface-3);
 }
 
 .scan-drop:hover::before,
@@ -743,7 +771,7 @@
 }
 
 .scan-drop.is-over {
-  background: #0c0b12;
+  box-shadow: inset 0 0 0 1px rgba(242, 185, 75, 0.5);
 }
 
 .scan-drop.is-busy {
@@ -781,7 +809,7 @@
 
 .scan-drop-sub {
   font-size: 0.875rem;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--ink-3);
 }
 
@@ -823,8 +851,10 @@
 }
 
 .scan-run {
-  min-height: 44px;
-  padding: 0 24px;
+  min-height: 52px;
+  padding: 0.08em 30px 0;
+  white-space: nowrap;
+  box-shadow: var(--shadow-violet);
   border-radius: 999px;
   background: var(--violet);
   font-size: 0.875rem;
@@ -844,7 +874,8 @@
 }
 
 .scan-run:disabled {
-  background: rgba(255, 255, 255, 0.1);
+  box-shadow: none;
+  background: rgba(246, 244, 255, 0.1);
   color: var(--ink-3);
   cursor: not-allowed;
 }
@@ -858,10 +889,10 @@
 .scan-error {
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(242, 185, 75, 0.5);
+  background: rgba(255, 93, 100, 0.08);
   font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--signal-ink);
+  line-height: 1.6;
+  color: var(--urgent);
 }
 
 .scan-note {
@@ -874,7 +905,7 @@
 
 .scan-fineprint {
   font-size: 0.8125rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.55;
   color: var(--ink-3);
 }
@@ -981,7 +1012,7 @@
     transform: translateY(0);
   }
   to {
-    transform: translateY(min(560px, 60vh));
+    transform: translateY(min(560px, 60svh));
   }
 }
 
@@ -1005,8 +1036,10 @@
 }
 
 .results-pin.is-strong {
-  background: var(--signal);
-  color: #1a1200;
+  background: var(--urgent);
+  border-color: var(--urgent);
+  color: #1d0507;
+  box-shadow: var(--shadow-urgent);
 }
 
 .results-pin.is-active {
@@ -1022,7 +1055,7 @@
 }
 
 .results-pin-btn .results-pin {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 2px 10px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 3px rgba(246, 244, 255, 0.95), 0 2px 10px rgba(246, 244, 255, 0.35);
 }
 
 .results-pin-btn .results-pin.is-active {
@@ -1038,18 +1071,22 @@
 .results-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .finding {
-  padding: 22px 22px 24px;
+  padding: 26px 26px 28px;
   border-radius: 20px;
-  outline: none;
   transition: background-color 150ms ease-out, box-shadow 150ms ease-out;
 }
 
+.finding:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
 .finding.is-active {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(246, 244, 255, 0.1);
   box-shadow:
     inset 0 0 0 2px rgba(242, 185, 75, 0.45),
     0 30px 70px -30px rgba(0, 0, 0, 0.6);
@@ -1067,6 +1104,10 @@
 .finding-severity {
   font-weight: 700;
   color: var(--signal-ink);
+}
+
+.finding-severity.is-strong {
+  color: var(--urgent);
 }
 
 .finding-dim {
@@ -1106,6 +1147,20 @@
 
 .finding-text {
   color: var(--ink-3);
+}
+
+.finding-evidence mark {
+  padding: 0.12em 0.32em;
+  margin: 0 -0.32em;
+  border-radius: 4px;
+  background: rgba(242, 185, 75, 0.14);
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.finding-evidence.hang {
+  text-indent: -0.42em;
 }
 
 .finding-steps {
@@ -1283,7 +1338,8 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 50px;
+  min-height: 52px;
+  white-space: nowrap;
   border-radius: 999px;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
@@ -1294,16 +1350,16 @@
 }
 
 .stroop-answer {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--surface-2);
 }
 
 .stroop-answer:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(246, 244, 255, 0.12);
 }
 
 .stroop-start {
   grid-column: 1 / -1;
+  box-shadow: var(--shadow-violet);
   background: var(--violet);
   color: #fff;
 }
@@ -1332,7 +1388,7 @@
 .stroop-answer kbd {
   padding: 1px 6px;
   border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(246, 244, 255, 0.25);
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.75rem;
   font-weight: 500;
@@ -1439,8 +1495,7 @@
 .site-footer {
   margin-top: auto;
   padding: 32px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  background: #030303;
+  background: var(--bg);
 }
 
 @media (min-width: 768px) {
@@ -1507,8 +1562,7 @@
 
 /* The hero page's footer sits on the hero's dark base. */
 .home-footer {
-  border-top-color: rgba(245, 242, 255, 0.08);
-  background: #030303;
+  background: var(--bg);
 }
 
 .home-footer .site-footer-mark {
@@ -1532,7 +1586,7 @@
 }
 
 html {
-  background: #030303;
+  background: var(--bg);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1594,5 +1648,162 @@ html {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+}
+
+/* ─── Craft ─────────────────────────────────────────────────────────────
+   Small rules that apply everywhere.                                      */
+
+/* Button labels never wrap. */
+.pill-primary,
+.pill-glass,
+.site-links a,
+.hero-links a,
+.scan-mode {
+  white-space: nowrap;
+}
+
+/* Zeros carry a slash wherever numbers are read as data. */
+code,
+kbd,
+.results-pin,
+.stroop-count,
+.stroop-number,
+.legal-meta {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Opening quote marks hang outside the text block (Safari; others ignore). */
+p,
+blockquote,
+li {
+  hanging-punctuation: first allow-end;
+}
+
+/* Optical alignment: at display sizes the first letter's side bearing makes
+   a headline look indented; pull it back so its stem lines up with the
+   text below. */
+.hero-title,
+.scan-title {
+  margin-left: -0.06em;
+}
+
+.test-title,
+.legal-title {
+  margin-left: -0.04em;
+}
+
+/* The logo's triangles sit on the text's cap height, not its box. */
+.hero-logo-mark,
+.site-logo-mark {
+  transform: translateY(-1px);
+}
+
+/* Grain over the landing's stage too, so its gradients and black read as a
+   surface rather than flat pixels. */
+.story-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: screen;
+}
+
+/* Parallax: the hero copy moves against the cursor while the brain moves
+   with it (set from brain-art.tsx as --px / --py, -1..1). */
+.hero-copy {
+  transform: translate3d(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -9px), 0);
+}
+
+/* Entrances: each group rises in once, a beat after the one before. A group
+   fades as one piece, so things that overlap never show through each other
+   mid-fade. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+}
+
+@keyframes word-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.32em, 0);
+  }
+}
+
+.rise > * {
+  animation: rise 800ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0ms) + 420ms);
+}
+
+.rise > *:nth-child(1) {
+  animation-delay: var(--d, 0ms);
+}
+
+.rise > *:nth-child(2) {
+  animation-delay: calc(var(--d, 0ms) + 120ms);
+}
+
+.rise > *:nth-child(3) {
+  animation-delay: calc(var(--d, 0ms) + 240ms);
+}
+
+.rise > *:nth-child(4) {
+  animation-delay: calc(var(--d, 0ms) + 360ms);
+}
+
+/* A headline animates word by word instead of as a block. */
+.rise > h1:has(.word) {
+  animation: none;
+}
+
+.word {
+  display: inline-block;
+  animation: word-rise 900ms var(--ease-out) both;
+  animation-delay: calc(var(--w) * 70ms);
+}
+
+.hero-copy > :not(h1) {
+  animation-delay: 380ms;
+}
+
+.hero-copy > .hero-pill {
+  animation-delay: 480ms;
+}
+
+/* Results arrive: pins drop onto the screenshot one by one, the flags
+   follow in the same order. */
+@keyframes pin-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+}
+
+.results-pin-btn .results-pin {
+  animation: pin-in 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 150ms);
+}
+
+.finding {
+  animation: rise 700ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 300ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise > *,
+  .word,
+  .results-pin-btn .results-pin,
+  .finding {
+    animation: none;
+  }
+
+  .hero-copy {
+    transform: none;
   }
 }

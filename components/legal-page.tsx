@@ -51,7 +51,7 @@ export function LegalPage({
     <div className="field">
       <SiteNav />
 
-      <main className="legal-main">
+      <main className="legal-main rise">
         <div className="glow" aria-hidden="true" />
         <h1 className="legal-title">{title}</h1>
         <p className="legal-intro">{intro}</p>

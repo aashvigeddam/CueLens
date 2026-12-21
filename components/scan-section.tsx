@@ -6,6 +6,7 @@ import { ShieldAlert } from "lucide-react"
 import { useAnalysis, type Mode } from "@/components/analysis-context"
 import { MODE_LABELS } from "@/lib/analysis/types"
 import { GooeyLoader } from "@/components/ui/loader-10"
+import { Words } from "@/components/ui/words"
 
 const modes: Mode[] = ["general", "finance", "medical"]
 
@@ -30,12 +31,9 @@ export function ScanSection() {
   return (
     <section id="scan" className="scan" aria-labelledby="scan-title">
       <div className="scan-grid">
-        <div className="scan-copy">
-          <p className="scan-kicker">Scan a screenshot</p>
+        <div className="scan-copy rise">
           <h1 id="scan-title" className="scan-title">
-            Try it on
-            <br />
-            your screen.
+            <Words text={"Try it on\nyour screen."} />
           </h1>
           <p className="scan-text">
             Upload a screenshot of a page, a form or a dashboard. CueLens marks each place where a label says
@@ -43,7 +41,7 @@ export function ScanSection() {
           </p>
         </div>
 
-        <div className="scan-panel">
+        <div className="scan-panel rise" style={{ "--d": "240ms" } as React.CSSProperties}>
           {isScanning ? (
             <div
               className="scan-drop is-busy"

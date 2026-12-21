@@ -30,6 +30,40 @@ function Pin({
   )
 }
 
+/** Counts up to n once a scan finishes, so the result arrives rather than
+ *  appears. Instant with reduced motion. */
+function useCountUp(n: number, run: boolean) {
+  const [v, setV] = useState(run ? 0 : n)
+  useEffect(() => {
+    if (!run || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setV(n)
+      return
+    }
+    let raf = 0
+    const t0 = performance.now()
+    const dur = Math.min(900, 220 + n * 120)
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / dur)
+      setV(Math.round(n * (1 - Math.pow(1 - k, 3))))
+      if (k < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [n, run])
+  return v
+}
+
+/** Evidence quoted from the screen, as a highlight that sticks out a little
+ *  past the words, with its opening quote mark hung outside the line. */
+function Evidence({ text }: { text: string }) {
+  const hang = /^["“‘']/.test(text)
+  return (
+    <p className={`finding-evidence${hang ? " hang" : ""}`}>
+      <mark>{text}</mark>
+    </p>
+  )
+}
+
 function Finding({
   r,
   n,
@@ -43,8 +77,10 @@ function Finding({
   onFocus: () => void
   itemRef: (el: HTMLLIElement | null) => void
 }) {
+  const strong = STRONG.includes(r.severity)
   return (
     <li
+      style={{ "--i": n - 1 } as React.CSSProperties}
       ref={itemRef}
       className={`finding glass ${active ? "is-active" : ""}`}
       data-finding
@@ -54,14 +90,14 @@ function Finding({
     >
       <div className="finding-meta">
         <Pin n={n} severity={r.severity} active={active} />
-        <span className="finding-severity">{r.severity}</span>
+        <span className={`finding-severity${strong ? " is-strong" : ""}`}>{r.severity}</span>
         {r.confidence && <span className="finding-dim">· {r.confidence} confidence</span>}
         <span className="finding-dim finding-type">{r.type}</span>
       </div>
 
       <h3 className="finding-title">{r.title}</h3>
 
-      {r.evidence && <p className="finding-evidence">{r.evidence}</p>}
+      {r.evidence && <Evidence text={r.evidence} />}
       <p className="finding-text">{r.explanation}</p>
 
       <dl className="finding-steps">
@@ -119,6 +155,8 @@ export function AnalysisResults() {
     el.focus({ preventScroll: true })
   }, [])
 
+  const shown = useCountUp(results.length, isDone && results.length > 0)
+
   if (!selectedFile && status === "idle") return null
 
   const count = results.length
@@ -126,7 +164,7 @@ export function AnalysisResults() {
     ? "Reading the screen…"
     : isDone
       ? count
-        ? `${count} ${count === 1 ? "flag" : "flags"} to review`
+        ? `${shown} ${count === 1 ? "flag" : "flags"} to review`
         : "No strong conflicts found"
       : "Ready to scan"
 
@@ -177,7 +215,7 @@ export function AnalysisResults() {
                     key={r.id}
                     type="button"
                     className="results-pin-btn"
-                    style={{ top: r.marker.top, left: r.marker.left }}
+                    style={{ top: r.marker.top, left: r.marker.left, "--i": i } as React.CSSProperties}
                     onClick={() => focusFromPin(i)}
                     onMouseEnter={() => setActive(i)}
                     aria-label={`Flag ${i + 1}: ${r.title}`}

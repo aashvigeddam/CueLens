@@ -3,6 +3,7 @@
 import { BrainArt } from "@/components/brain-art"
 import { TransitionLink } from "@/components/page-transition"
 import { LogoMark } from "@/components/ui/logo-mark"
+import { Words } from "@/components/ui/words"
 
 /** The landing page as one scrolling story over a pinned stage: the hero,
  *  the brain turning to face the reader, then breaking into the triangles
@@ -26,13 +27,9 @@ export function Hero() {
       </nav>
 
       <section id="top" className="hero">
-        <div className="hero-copy">
+        <div className="hero-copy rise">
           <h1 className="hero-title">
-            Find the
-            <br />
-            mixed
-            <br />
-            signals.
+            <Words text={"Find the\nmixed\nsignals."} />
           </h1>
           <p className="hero-kicker">A Stroop test for screens</p>
           <TransitionLink href="/scan" className="hero-pill">

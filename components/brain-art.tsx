@@ -269,9 +269,13 @@ export function BrainArt({ className }: { className?: string }) {
       ctx.globalAlpha = 1
     }
 
+    // Quality steps down if frames get slow, so the motion never drops
+    // below about 24 frames a second: first the pixel ratio, then the
+    // number of loose triangles drawn.
+    let quality = 2
     let dpr = 1
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      dpr = Math.min(window.devicePixelRatio || 1, quality >= 2 ? 2 : 1)
       gl.setPixelRatio(dpr)
       gl.setSize(box.clientWidth, box.clientHeight, false)
       dust.width = Math.round(stage.clientWidth * dpr)
@@ -314,14 +318,29 @@ export function BrainArt({ className }: { className?: string }) {
     }
 
     const turn = new THREE.Vector2()
+    const par = { x: 0, y: 0 }
     const clock = new THREE.Clock()
     let raf = 0
     let started = false
     let dustDrawn = false
+    let last = 0
+    let slow = 0
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!visible) return
       const t = clock.getElapsedTime()
+      const dt = t - last
+      last = t
+      // Count frames slower than 1/30 s (headroom over 24 fps); a run of
+      // them lowers quality one step.
+      if (dt > 0 && dt < 0.5) {
+        slow = dt > 1 / 30 ? slow + 1 : Math.max(0, slow - 2)
+        if (slow > 45 && quality > 0) {
+          quality--
+          slow = 0
+          resize()
+        }
+      }
 
       // How far through the story, in screen heights.
       const vh = window.innerHeight
@@ -337,10 +356,20 @@ export function BrainArt({ className }: { className?: string }) {
       turn.x += (tx - turn.x) * 0.05
       turn.y += (ty - turn.y) * 0.05
 
+      // Parallax with the cursor in the hero: the brain drifts with it, the
+      // copy against it, so the two sit at different depths.
+      const lean = 1 - m
+      const lx = pointer.inside ? pointer.nx : 0
+      const ly = pointer.inside ? pointer.ny : 0
+      par.x += (lx * lean - par.x) * 0.06
+      par.y += (ly * lean - par.y) * 0.06
+      story.style.setProperty("--px", par.x.toFixed(4))
+      story.style.setProperty("--py", par.y.toFixed(4))
+
       // The two views overlap and travel together, so the crossover reads as
       // one brain turning.
       const shift = narrow ? 0 : (FRONT_CX - SIDE_CX) * aspect
-      side.mesh.position.x = shift * m
+      side.mesh.position.set(shift * m + par.x * 0.022, -par.y * 0.016, 0)
       side.uniforms.uTurn.value.set(turn.x * (1 - m) - 0.16 * m, turn.y * (1 - m))
       side.uniforms.uOpacity.value = 1 - smooth(0.3, 0.8, m)
 
@@ -351,7 +380,7 @@ export function BrainArt({ className }: { className?: string }) {
         : (SIDE_CX - 0.5 + (FRONT_CX - SIDE_CX) * m + (0.5 - FRONT_CX) * z) * aspect
       const px = c - k * (FRONT_CX - 0.5) * aspect
       const py = -z * 0.06
-      front.mesh.position.set(px, py, 0)
+      front.mesh.position.set(px + par.x * 0.022, py - par.y * 0.016, 0)
       front.mesh.scale.set(k, k, 1)
       const fade = 1 - smooth(0.04, 0.5, d)
       front.uniforms.uOpacity.value = smooth(0.25, 0.75, m) * fade
@@ -381,6 +410,7 @@ export function BrainArt({ className }: { className?: string }) {
         for (const p of motes) {
           const e0 = clamp01((d - p.delay * 0.6) / 0.4)
           if (!p.keep && e0 >= 1) continue
+          if (quality === 0 && !p.keep && (p.x / CELL) % 2 < 1) continue
           const e = e0 * e0 * (3 - 2 * e0)
           const [hx, hy] = toStage(p.x + CELL / 2, p.y + CELL / 2, px, py, k, b, s)
           // Once loose, each triangle floats on its own small loop.

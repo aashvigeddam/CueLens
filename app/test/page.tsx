@@ -3,6 +3,7 @@ import { TransitionLink } from "@/components/page-transition"
 import { SiteNav } from "@/components/site-nav"
 import { SiteFooter } from "@/components/site-footer"
 import { StroopTest } from "@/components/stroop-test"
+import { Words } from "@/components/ui/words"
 
 export const metadata: Metadata = {
   title: "The 10-second Stroop test: CueLens",
@@ -15,10 +16,12 @@ export default function TestPage() {
     <div className="field">
       <SiteNav />
 
-      <main className="test-body">
+      <main className="test-body rise">
         <div className="glow" aria-hidden="true" />
         <div className="test-copy">
-          <h1 className="test-title">Feel the beat a mixed signal costs.</h1>
+          <h1 className="test-title">
+            <Words text="Feel the beat a mixed signal costs." />
+          </h1>
           <p className="test-text">
             Six color words, each in blue or red ink. Press the ink color as fast
             as you can. When the word and its color disagree, your brain has to
