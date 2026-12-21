@@ -1,16 +1,12 @@
 "use client"
 
-import dynamic from "next/dynamic"
+import { BrainArt } from "@/components/brain-art"
 import { TransitionLink } from "@/components/page-transition"
-
-const ParticleBrain = dynamic(() => import("@/components/particle-brain").then((m) => m.ParticleBrain), {
-  ssr: false,
-})
 
 export function Hero() {
   return (
     <section id="top" className="hero">
-      <ParticleBrain className="hero-brain" />
+      <BrainArt className="hero-brain" />
 
       <nav className="hero-nav" aria-label="Primary">
         <a href="#top" className="hero-logo">

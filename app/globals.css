@@ -135,12 +135,12 @@
     linear-gradient(168deg, #d8cff4 0%, #c3bef1 32%, #a9aeec 64%, #8f9fe7 100%);
 }
 /* ─── Hero: a brain of light on near-black ─────────────────────────────────
-   The colours live in the brain, ~4,000 outlined triangles on the model's
-   surface, gold at the rim with violet, pink and teal running through it.
-   The page around it is flat, and the one button is in the text color. The
-   cursor works as a lens. */
+   The brain is the design's own image (public/hero/brain.webp, with its
+   original text painted out); a canvas lens over it magnifies and whitens
+   the triangles under the cursor. The page around it is flat, the same
+   near-black as the image's edges, and the one button is in the text color. */
 .hero {
-  --h-bg: #040104;
+  --h-bg: #030303;
   --h-ink: #f5f2ff;
 }
 
@@ -157,8 +157,39 @@
 
 .hero-brain {
   position: absolute;
-  inset: 0;
   z-index: 0;
+  top: 50%;
+  right: 0;
+  aspect-ratio: 1376 / 768;
+  width: min(100%, calc(100svh * 1376 / 768));
+  transform: translateY(-50%);
+  /* Feather the picture's edges into the page so its frame never shows. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 96%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(to right, transparent, #000 6%, #000 96%, transparent);
+  mask-composite: intersect;
+}
+
+.hero-brain img,
+.hero-brain canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 767px) {
+  /* The brain sits at 67% across the image: centre it, about screen-wide. */
+  .hero-brain {
+    top: 40px;
+    right: auto;
+    left: 50%;
+    width: 190vw;
+    transform: translateX(-67%);
+  }
 }
 
 .hero-nav,
@@ -240,7 +271,6 @@
   margin-top: auto;
   margin-bottom: auto;
   padding: 0 20px 48px;
-  max-width: 34rem;
   pointer-events: none;
 }
 
@@ -249,6 +279,10 @@
 }
 
 @media (max-width: 767px) {
+  .hero-lede {
+    max-width: 26rem;
+  }
+
   .hero-copy {
     margin-top: 50svh;
     margin-bottom: 0;
@@ -272,7 +306,7 @@
 
 .hero-lede {
   margin-top: 24px;
-  max-width: 26rem;
+  max-width: min(26rem, 29vw);
   font-family: var(--font-atkinson), system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -1276,7 +1310,7 @@
 /* The hero page's footer sits on the hero's dark base. */
 .home-footer {
   border-top-color: rgba(245, 242, 255, 0.08);
-  background: #040104;
+  background: #030303;
 }
 
 .home-footer .site-footer-mark {
@@ -1300,7 +1334,7 @@
 }
 
 html {
-  background: #040104;
+  background: #030303;
 }
 
 @media (prefers-reduced-motion: reduce) {
