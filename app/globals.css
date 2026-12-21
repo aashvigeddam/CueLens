@@ -1609,31 +1609,38 @@ html {
 }
 
 
-/* ─── Page transition: clip reveal ──────────────────────────────────────────
-   Old page slides up and dims; the new page opens out of a small rounded box
-   at the center until it fills the screen. */
+/* ─── Page transition: open from the button ───────────────────────────────
+   The old page moves up and dims. The new page opens out of the clicked
+   button's box until it fills the screen. The box starts in the button's
+   color (.vt-fill, part of the new page, so it is clipped to the box) and
+   fades to show the page. Both halves share one duration and one curve. */
+:root {
+  --vt-ease: cubic-bezier(0.62, 0.02, 0.18, 1);
+  --vt-time: 950ms;
+}
+
 ::view-transition-group(root) {
-  animation-duration: 900ms;
+  animation-duration: var(--vt-time);
 }
 
 ::view-transition-old(root) {
-  animation: page-out 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: page-out var(--vt-time) var(--vt-ease) both;
 }
 
 ::view-transition-new(root) {
-  animation: page-in 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+  animation: page-in var(--vt-time) var(--vt-ease) both;
 }
 
 @keyframes page-out {
   to {
-    transform: translateY(-22%);
-    filter: brightness(0.55);
+    transform: translateY(-30%);
+    filter: brightness(0.4);
   }
 }
 
 @keyframes page-in {
   from {
-    /* The clicked link's box, set by page-transition.tsx; the centre if none. */
+    /* The clicked button's box, set by openFrom(); the centre if none. */
     clip-path: inset(
       var(--vt-top, 40%) var(--vt-right, 36%) var(--vt-bottom, 40%) var(--vt-left, 36%)
         round var(--vt-round, 28px)
@@ -1644,10 +1651,39 @@ html {
   }
 }
 
+.vt-fill {
+  display: none;
+}
+
+.vt-new .vt-fill {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: var(--vt-fill, var(--violet));
+  animation: vt-fill var(--vt-time) linear both;
+}
+
+/* Solid while the box is still button-sized, gone well before it lands. */
+@keyframes vt-fill {
+  0%,
+  12% {
+    opacity: 1;
+  }
+  62%,
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
+  }
+  .vt-new .vt-fill {
+    display: none;
   }
 }
 

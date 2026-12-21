@@ -1,5 +1,6 @@
 "use client"
 
+import { openFrom } from "@/components/page-transition"
 import { useCallback, useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { useAnalysis } from "@/components/analysis-context"
@@ -139,9 +140,15 @@ export function AnalysisResults() {
     const cameFromScanning = prevStatus.current === "scanning"
     prevStatus.current = status
     if (!cameFromScanning || status !== "done") return
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // The results are the next "page": they open out of the Run scan button
+    // while the scan panel moves up, the same transition as between pages.
     const raf = requestAnimationFrame(() =>
-      sectionRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" })
+      openFrom(
+        document.querySelector(".scan-run"),
+        () => sectionRef.current?.scrollIntoView({ behavior: "instant", block: "start" }),
+        // The button is greyed while busy; open in the brand violet instead.
+        "var(--violet)",
+      )
     )
     return () => cancelAnimationFrame(raf)
   }, [status])
