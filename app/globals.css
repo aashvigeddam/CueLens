@@ -136,8 +136,9 @@
 }
 /* ─── Hero: a brain of light on near-black ─────────────────────────────────
    The brain is the design's own image (public/hero/brain.webp, with its
-   original text painted out); a canvas lens over it magnifies and whitens
-   the triangles under the cursor. The page around it is flat, the same
+   original text painted out), given depth with public/hero/brain-depth.png
+   so it turns toward the cursor and sways on its own. Under the cursor its
+   triangles grow, go pale and scatter. The page around it is flat, the same
    near-black as the image's edges, and the one button is in the text color. */
 .hero {
   --h-bg: #030303;
@@ -179,6 +180,11 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+/* Once the 3D view is drawing, it replaces the still. */
+.hero-brain[data-ready] img {
+  visibility: hidden;
 }
 
 @media (max-width: 767px) {
