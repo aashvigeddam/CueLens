@@ -458,7 +458,13 @@
   }
 }
 
-/* Section 3: centred statement over the drifting triangles. */
+/* Section 3: centred statement over the drifting triangles. It arrives
+   while the brain is still breaking up behind it, so it carries a soft dark
+   halo, tinted to the page, at every width. */
+.story-field-copy {
+  text-shadow: 0 1px 2px rgba(4, 3, 7, 0.9), 0 0 28px rgba(4, 3, 7, 0.95), 0 0 12px rgba(4, 3, 7, 0.8);
+}
+
 .story-field {
   min-height: 170svh;
   display: flex;

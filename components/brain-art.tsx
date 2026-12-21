@@ -407,6 +407,9 @@ export function BrainArt({ className }: { className?: string }) {
     let dustDrawn = false
     let last = 0
     let slow = 0
+    // Progress through the story, eased toward the scroll position each
+    // frame, so wheel steps glide instead of jump.
+    let eased = -1
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!visible) return
@@ -426,11 +429,15 @@ export function BrainArt({ className }: { className?: string }) {
 
       // How far through the story, in screen heights.
       const vh = window.innerHeight
-      const y = Math.max(0, -story.getBoundingClientRect().top / vh)
+      const raw = Math.max(0, -story.getBoundingClientRect().top / vh)
+      // A big jump (a link to a section, a reload part-way) is taken at once.
+      if (eased < 0 || Math.abs(raw - eased) > 1.5) eased = raw
+      else eased += (raw - eased) * Math.min(1, (dt > 0 && dt < 0.5 ? dt : 1 / 60) * 9)
+      const y = eased
       const narrow = window.innerWidth < 768
       const m = smooth(0.2, 0.8, y) // side view turns into the front view
-      const z = smooth(1.1, 2.0, y) // front view moves in
-      const d = clamp01((y - 1.8) / 1.0) // and breaks apart
+      const z = smooth(1.3, 2.05, y) // front view moves in, once the text has passed
+      const d = clamp01((y - 1.8) / 1.5) // and breaks apart, slowly enough to watch
 
       // Turn toward the cursor in the hero, otherwise a slow sway.
       const tx = pointer.inside ? -pointer.nx * 0.075 : Math.sin(t * 0.35) * 0.045
@@ -467,7 +474,7 @@ export function BrainArt({ className }: { className?: string }) {
       const py = -z * 0.06
       front.mesh.position.set(px + par.x * 0.022, py - par.y * 0.016, 0)
       front.mesh.scale.set(k, k, 1)
-      const fade = 1 - smooth(0.04, 0.5, d)
+      const fade = 1 - smooth(0.04, 0.7, d)
       front.uniforms.uOpacity.value = (turning ? smooth(0.92, 1, m) : smooth(0.25, 0.75, m)) * fade
       front.uniforms.uTurn.value.set(0.16 * (1 - m) + turn.x * 0.5 * m, turn.y * 0.5)
 
@@ -560,7 +567,7 @@ export function BrainArt({ className }: { className?: string }) {
         dctx.globalCompositeOperation = "lighter"
         const lift = (y - 1.8) * 0.08 * H
         for (const p of motes) {
-          const e0 = clamp01((d - p.delay * 0.6) / 0.4)
+          const e0 = clamp01((d - p.delay * 0.5) / 0.5)
           if (!p.keep && e0 >= 1) continue
           if (quality === 0 && !p.keep && (p.x / CELL) % 2 < 1) continue
           const e = e0 * e0 * (3 - 2 * e0)
@@ -581,7 +588,7 @@ export function BrainArt({ className }: { className?: string }) {
           const spin = p.rot * e * 3 + (p.keep ? Math.sin(t * 0.3 * p.sp + p.ph) * 0.5 * e : 0)
           // Still in place, it stands in for the fading picture; on its way
           // it shows at full strength; loose, it turns into a crisp outline.
-          const w = smooth(0.08, 0.45, e)
+          const w = smooth(0.3, 0.75, e)
           const sa = a * (1 - w) * (e > 0 ? Math.min(1, 1 - fade + e * 6) : 1 - fade)
           if (sa > 0.01) {
             dctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * yy)
