@@ -14,7 +14,7 @@ export function SiteNav() {
   return (
     <nav className="site-nav" aria-label="Primary">
       <TransitionLink href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
-        <LogoMark className="size-9" />
+        <LogoMark className="h-[18px] w-5" />
         <span className="site-wordmark">CueLens</span>
       </TransitionLink>
       <div className="site-nav-pill glass">

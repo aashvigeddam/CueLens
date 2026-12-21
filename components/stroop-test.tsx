@@ -11,7 +11,7 @@ type Ink = "blue" | "red"
 type Trial = { word: Ink; ink: Ink }
 type Answer = { congruent: boolean; ms: number; correct: boolean }
 
-const INK_HEX: Record<Ink, string> = { blue: "#2B4FD8", red: "#D9304F" }
+const INK_HEX: Record<Ink, string> = { blue: "#6E8BFF", red: "#FF5A6E" }
 const TRIALS = 6
 
 function makeTrials(): Trial[] {

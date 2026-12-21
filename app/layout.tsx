@@ -1,22 +1,14 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { PageTransitionProvider } from '@/components/page-transition'
-import { Atkinson_Hyperlegible, Crimson_Pro } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import './globals.css'
 
-// Fibonacci palette, font pairing: Crimson Pro for headings, Atkinson
-// Hyperlegible (built by the Braille Institute for telling letters apart) for text.
-const crimson = Crimson_Pro({
+// The landing page's design sets everything in Inter.
+const inter = Inter({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-crimson',
-  display: 'swap',
-})
-
-const atkinson = Atkinson_Hyperlegible({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-atkinson',
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
   display: 'swap',
 })
 
@@ -32,8 +24,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#CFC6EF',
+  colorScheme: 'dark',
+  themeColor: '#030303',
 }
 
 export default function RootLayout({
@@ -44,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`bg-background ${crimson.variable} ${atkinson.variable}`}
+      className={`bg-background ${inter.variable}`}
     >
       <body className="font-sans antialiased">
         <PageTransitionProvider>{children}</PageTransitionProvider>

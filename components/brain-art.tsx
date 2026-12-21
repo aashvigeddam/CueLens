@@ -3,13 +3,16 @@
 import { useEffect, useRef } from "react"
 import * as THREE from "three"
 
-// The design image is 1376 × 768. For the cursor effect it is cut into small
-// tiles, about one triangle each.
+// Both design images are drawn at 1376 × 768. For the triangle effects they
+// are cut into small tiles, about one triangle each.
 const IMG_W = 1376
 const IMG_H = 768
 const CELL = 14
 // How far the cursor's reach goes, in image pixels.
 const R = 120
+// Where the brain's centre sits across each image (0..1).
+const SIDE_CX = 922 / IMG_W
+const FRONT_CX = 581 / IMG_W
 
 const vertex = /* glsl */ `
   uniform sampler2D uDepth;
@@ -25,25 +28,70 @@ const vertex = /* glsl */ `
   }
 `
 
+// Added on top of each other, so the side and front views cross over
+// without the dark gap a plain fade would leave.
 const fragment = /* glsl */ `
   uniform sampler2D uMap;
+  uniform float uOpacity;
   varying vec2 vUv;
   void main() {
-    gl_FragColor = texture2D(uMap, vUv);
+    // Feather the picture's own edges, which show once a view has moved.
+    float edge = smoothstep(0.0, 0.07, vUv.x) * smoothstep(1.0, 0.93, vUv.x)
+      * smoothstep(0.0, 0.1, vUv.y) * smoothstep(1.0, 0.9, vUv.y);
+    gl_FragColor = vec4(texture2D(uMap, vUv).rgb * uOpacity * edge, 1.0);
   }
 `
 
-/** The hero brain: the design's own image, given depth so it turns toward
- *  the cursor and sways on its own. Under the cursor the triangles grow, go
- *  pale and are pushed outward, and settle back as soon as it moves on. */
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const smooth = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a))
+  return t * t * (3 - 2 * t)
+}
+
+type Tile = { x: number; y: number; jx: number; jy: number; rot: number; s: number; color: string }
+type Mote = Tile & { dx: number; dy: number; delay: number; keep: boolean; ph: number; sp: number; size: number; tri: number }
+
+function tilesOf(src: CanvasImageSource, w: number, h: number, floor = 60) {
+  const cols = Math.ceil(w / CELL)
+  const rows = Math.ceil(h / CELL)
+  const c = document.createElement("canvas")
+  c.width = cols
+  c.height = rows
+  const t = c.getContext("2d", { willReadFrequently: true })
+  const out: Tile[] = []
+  if (!t) return out
+  t.drawImage(src, 0, 0, cols, rows)
+  const d = t.getImageData(0, 0, cols, rows).data
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < cols; i++) {
+      const k = (j * cols + i) * 4
+      if (d[k] + d[k + 1] + d[k + 2] < floor) continue
+      // The tile's own color at full brightness, for the triangle it becomes.
+      const top = Math.max(d[k], d[k + 1], d[k + 2]) || 1
+      const color = `rgb(${Math.round((d[k] / top) * 255)},${Math.round((d[k + 1] / top) * 255)},${Math.round((d[k + 2] / top) * 255)})`
+      out.push({ x: i * CELL, y: j * CELL, jx: Math.random() - 0.5, jy: Math.random() - 0.5, rot: (Math.random() - 0.5) * 0.9, s: 0, color })
+    }
+  }
+  return out
+}
+
+/** The landing page's brain, from the design's own images. In the hero it
+ *  turns toward the cursor, and its triangles stir under it. As the page
+ *  scrolls it turns to face the reader, moves in, and breaks into triangles
+ *  that drift behind the last section. The story is the parent element. */
 export function BrainArt({ className }: { className?: string }) {
+  const stageRef = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
   const img = useRef<HTMLImageElement>(null)
+  const dustRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    const stage = stageRef.current
     const box = wrap.current
     const pic = img.current
-    if (!box || !pic) return
+    const dust = dustRef.current
+    const story = stage?.parentElement
+    if (!stage || !box || !pic || !dust || !story) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
     let gl: THREE.WebGLRenderer
@@ -54,80 +102,101 @@ export function BrainArt({ className }: { className?: string }) {
     }
     gl.setClearColor(0x000000, 0)
     box.appendChild(gl.domElement)
+    const dctx = dust.getContext("2d")
 
-    // The picture as it should look this frame: the image plus any stirred
+    // The side view as it should look this frame: the image plus any stirred
     // triangles. It is the texture of a plane.
     const comp = document.createElement("canvas")
     comp.width = IMG_W
     comp.height = IMG_H
     const ctx = comp.getContext("2d")
-    if (!ctx) return
+    if (!ctx || !dctx) return
     const texture = new THREE.CanvasTexture(comp)
     // Pass the pixels straight through, untouched.
     texture.colorSpace = THREE.NoColorSpace
     texture.minFilter = THREE.LinearFilter
     texture.generateMipmaps = false
 
-    const depth = new THREE.TextureLoader().load("/hero/brain-depth.png")
-    const uniforms = {
-      uMap: { value: texture },
-      uDepth: { value: depth },
-      uTurn: { value: new THREE.Vector2(0, 0) },
-    }
+    const loader = new THREE.TextureLoader()
+    const sideDepth = loader.load("/hero/brain-depth.png")
+    const frontMap = loader.load("/hero/front.webp")
+    frontMap.colorSpace = THREE.NoColorSpace
+    frontMap.minFilter = THREE.LinearFilter
+    frontMap.generateMipmaps = false
+    const frontDepth = loader.load("/hero/front-depth.png")
+
     const aspect = IMG_W / IMG_H
-    const plane = new THREE.Mesh(
-      new THREE.PlaneGeometry(aspect, 1, 240, 134),
-      new THREE.ShaderMaterial({ uniforms, vertexShader: vertex, fragmentShader: fragment, transparent: true }),
-    )
+    const geometry = new THREE.PlaneGeometry(aspect, 1, 240, 134)
+    const makePlane = (map: THREE.Texture, depth: THREE.Texture) => {
+      const uniforms = {
+        uMap: { value: map },
+        uDepth: { value: depth },
+        uTurn: { value: new THREE.Vector2(0, 0) },
+        uOpacity: { value: 1 },
+      }
+      const mesh = new THREE.Mesh(
+        geometry,
+        new THREE.ShaderMaterial({
+          uniforms,
+          vertexShader: vertex,
+          fragmentShader: fragment,
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthTest: false,
+        }),
+      )
+      return { mesh, uniforms }
+    }
+    const side = makePlane(texture, sideDepth)
+    const front = makePlane(frontMap, frontDepth)
+    front.uniforms.uOpacity.value = 0
     const scene = new THREE.Scene()
-    scene.add(plane)
+    scene.add(side.mesh, front.mesh)
     const camera = new THREE.OrthographicCamera(-aspect / 2, aspect / 2, 0.5, -0.5, -1, 1)
 
-    // Layers for stirring, loaded on the first pointer move: the image with
-    // the triangles taken out (what a moved triangle leaves behind), the
-    // triangles alone, and the triangles alone in pale cream.
     const load = (src: string) => {
       const i = new Image()
       i.src = src
       return i
     }
+    // Layers for stirring, loaded on the first pointer move: the image with
+    // the triangles taken out (what a moved triangle leaves behind), the
+    // triangles alone, and the triangles alone in pale cream.
     let layers: { plate: HTMLImageElement; fg: HTMLImageElement; pale: HTMLImageElement } | null = null
     const layersReady = () =>
       !!layers && layers.plate.complete && layers.fg.complete && layers.pale.complete && layers.fg.naturalWidth > 0
+    let tiles: Tile[] = []
 
-    // Tiles that hold something worth moving (skip the empty background).
-    let tiles: { x: number; y: number; jx: number; jy: number; rot: number; s: number }[] = []
-    const findTiles = () => {
-      if (tiles.length || !pic.naturalWidth) return
-      const cols = Math.ceil(IMG_W / CELL)
-      const rows = Math.ceil(IMG_H / CELL)
-      const c = document.createElement("canvas")
-      c.width = cols
-      c.height = rows
-      const t = c.getContext("2d", { willReadFrequently: true })
-      if (!t) return
-      t.drawImage(pic, 0, 0, cols, rows)
-      const d = t.getImageData(0, 0, cols, rows).data
-      for (let j = 0; j < rows; j++) {
-        for (let i = 0; i < cols; i++) {
-          const k = (j * cols + i) * 4
-          if (d[k] + d[k + 1] + d[k + 2] < 60) continue
-          tiles.push({
-            x: i * CELL,
-            y: j * CELL,
-            jx: Math.random() - 0.5,
-            jy: Math.random() - 0.5,
-            rot: (Math.random() - 0.5) * 0.9,
-            s: 0,
-          })
+    // The front view's triangles alone, which break away as the page scrolls.
+    const frontFg = load("/hero/front-fg.webp")
+    let motes: Mote[] = []
+    frontFg.addEventListener("load", () => {
+      const fcx = FRONT_CX * IMG_W
+      const fcy = IMG_H * 0.5
+      motes = tilesOf(frontFg, IMG_W, IMG_H, 24).map((t) => {
+        const dist = Math.hypot(t.x - fcx, t.y - fcy) / 460
+        return {
+          ...t,
+          // Where it drifts to, across the whole screen (0..1).
+          dx: Math.random(),
+          dy: Math.random(),
+          // The rim lets go first.
+          delay: clamp01(1 - dist) * 0.55 + Math.random() * 0.25,
+          keep: Math.random() < 0.2,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.4 + Math.random() * 0.8,
+          size: 0.4 + Math.random() * 0.5,
+          // Once loose, each becomes a small outlined triangle, a few large.
+          tri: Math.random() < 0.035 ? 16 + Math.random() * 20 : 3.5 + Math.random() * 5,
         }
-      }
-    }
+      })
+    })
 
-    // Pointer, in image pixels and as -1..1 across the hero.
+    // Pointer, in image pixels and as -1..1 across the stage.
     const pointer = { x: 0, y: 0, nx: 0, ny: 0, inside: false }
     let stirring = false
     let dirty = true
+    let stirOn = true
 
     const paint = () => {
       ctx.setTransform(1, 0, 0, 1, 0, 0)
@@ -137,13 +206,12 @@ export function BrainArt({ className }: { className?: string }) {
       if (pic.complete && pic.naturalWidth) ctx.drawImage(pic, 0, 0, IMG_W, IMG_H)
       if (!layers || !layersReady()) return
 
+      const live = pointer.inside && stirOn
       let any = false
       for (const tile of tiles) {
         let target = 0
-        if (pointer.inside) {
-          const dx = tile.x + CELL / 2 - pointer.x
-          const dy = tile.y + CELL / 2 - pointer.y
-          const dist = Math.hypot(dx, dy)
+        if (live) {
+          const dist = Math.hypot(tile.x + CELL / 2 - pointer.x, tile.y + CELL / 2 - pointer.y)
           if (dist < R) target = 1 - dist / R
         }
         // Rise quickly, and settle almost as quickly: no trail.
@@ -156,7 +224,7 @@ export function BrainArt({ className }: { className?: string }) {
 
       const { plate, fg, pale } = layers
       // Clear the patch under the cursor back to the background...
-      if (pointer.inside) {
+      if (live) {
         const g = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, R)
         g.addColorStop(0, "rgba(0,0,0,0.8)")
         g.addColorStop(0.6, "rgba(0,0,0,0.5)")
@@ -201,62 +269,168 @@ export function BrainArt({ className }: { className?: string }) {
       ctx.globalAlpha = 1
     }
 
+    let dpr = 1
     const resize = () => {
-      gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+      dpr = Math.min(window.devicePixelRatio || 1, 2)
+      gl.setPixelRatio(dpr)
       gl.setSize(box.clientWidth, box.clientHeight, false)
+      dust.width = Math.round(stage.clientWidth * dpr)
+      dust.height = Math.round(stage.clientHeight * dpr)
     }
     resize()
     const ro = new ResizeObserver(resize)
     ro.observe(box)
+    ro.observe(stage)
 
-    const zone = box.parentElement ?? box
     const onMove = (e: PointerEvent) => {
       if (!layers) layers = { plate: load("/hero/brain-bg.webp"), fg: load("/hero/brain-fg.webp"), pale: load("/hero/brain-fg-pale.webp") }
-      findTiles()
+      if (!tiles.length && pic.naturalWidth) tiles = tilesOf(pic, IMG_W, IMG_H)
       const r = box.getBoundingClientRect()
       pointer.x = ((e.clientX - r.left) / r.width) * IMG_W
       pointer.y = ((e.clientY - r.top) / r.height) * IMG_H
-      const z = zone.getBoundingClientRect()
-      pointer.nx = ((e.clientX - z.left) / z.width) * 2 - 1
-      pointer.ny = ((e.clientY - z.top) / z.height) * 2 - 1
+      pointer.nx = (e.clientX / window.innerWidth) * 2 - 1
+      pointer.ny = (e.clientY / window.innerHeight) * 2 - 1
       pointer.inside = true
     }
     const onLeave = () => {
       pointer.inside = false
     }
-    zone.addEventListener("pointermove", onMove)
-    zone.addEventListener("pointerdown", onMove)
-    zone.addEventListener("pointerleave", onLeave)
+    story.addEventListener("pointermove", onMove)
+    story.addEventListener("pointerdown", onMove)
+    story.addEventListener("pointerleave", onLeave)
 
     let visible = true
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting
     })
-    io.observe(box)
+    io.observe(story)
 
-    // Turn: toward the cursor while it is over the hero, otherwise a slow
-    // sway. The values are how far the nearest point of the dome slides.
+    // Image pixels of the front view to stage pixels, for a plane at
+    // (px, py) scaled by k, inside the box.
+    const toStage = (ix: number, iy: number, px: number, py: number, k: number, b: DOMRect, s: DOMRect) => {
+      const X = px + k * (ix / IMG_W - 0.5) * aspect
+      const Y = py + k * (0.5 - iy / IMG_H)
+      return [b.left - s.left + (X / aspect + 0.5) * b.width, b.top - s.top + (0.5 - Y) * b.height]
+    }
+
     const turn = new THREE.Vector2()
     const clock = new THREE.Clock()
     let raf = 0
     let started = false
+    let dustDrawn = false
     const tick = () => {
       raf = requestAnimationFrame(tick)
       if (!visible) return
       const t = clock.getElapsedTime()
+
+      // How far through the story, in screen heights.
+      const vh = window.innerHeight
+      const y = Math.max(0, -story.getBoundingClientRect().top / vh)
+      const narrow = window.innerWidth < 768
+      const m = smooth(0.2, 0.8, y) // side view turns into the front view
+      const z = smooth(1.1, 2.0, y) // front view moves in
+      const d = clamp01((y - 1.8) / 1.0) // and breaks apart
+
+      // Turn toward the cursor in the hero, otherwise a slow sway.
       const tx = pointer.inside ? -pointer.nx * 0.075 : Math.sin(t * 0.35) * 0.045
       const ty = pointer.inside ? pointer.ny * 0.045 : Math.sin(t * 0.23 + 1) * 0.02
       turn.x += (tx - turn.x) * 0.05
       turn.y += (ty - turn.y) * 0.05
-      uniforms.uTurn.value.copy(turn)
 
+      // The two views overlap and travel together, so the crossover reads as
+      // one brain turning.
+      const shift = narrow ? 0 : (FRONT_CX - SIDE_CX) * aspect
+      side.mesh.position.x = shift * m
+      side.uniforms.uTurn.value.set(turn.x * (1 - m) - 0.16 * m, turn.y * (1 - m))
+      side.uniforms.uOpacity.value = 1 - smooth(0.3, 0.8, m)
+
+      const k = 1 + z * (narrow ? 0.15 : 0.32)
+      // Where the front view's brain centre should be, then the plane under it.
+      const c = narrow
+        ? (SIDE_CX - 0.5) * aspect
+        : (SIDE_CX - 0.5 + (FRONT_CX - SIDE_CX) * m + (0.5 - FRONT_CX) * z) * aspect
+      const px = c - k * (FRONT_CX - 0.5) * aspect
+      const py = -z * 0.06
+      front.mesh.position.set(px, py, 0)
+      front.mesh.scale.set(k, k, 1)
+      const fade = 1 - smooth(0.04, 0.5, d)
+      front.uniforms.uOpacity.value = smooth(0.25, 0.75, m) * fade
+      front.uniforms.uTurn.value.set(0.16 * (1 - m) + turn.x * 0.5 * m, turn.y * 0.5)
+
+      stirOn = m < 0.15
       if (dirty || stirring || pointer.inside) {
         paint()
         texture.needsUpdate = true
         dirty = false
       }
       gl.render(scene, camera)
-      if (!box.dataset.ready && depth.image) box.dataset.ready = "true"
+      if (!box.dataset.ready && sideDepth.image) box.dataset.ready = "true"
+
+      // The breaking brain and the drifting field.
+      if (d > 0 && motes.length) {
+        const fg = frontFg
+        const b = box.getBoundingClientRect()
+        const s = stage.getBoundingClientRect()
+        const W = s.width
+        const H = s.height
+        const unit = (b.width / IMG_W) * k
+        dctx.setTransform(1, 0, 0, 1, 0, 0)
+        dctx.clearRect(0, 0, dust.width, dust.height)
+        dctx.globalCompositeOperation = "lighter"
+        const lift = (y - 1.8) * 0.08 * H
+        for (const p of motes) {
+          const e0 = clamp01((d - p.delay * 0.6) / 0.4)
+          if (!p.keep && e0 >= 1) continue
+          const e = e0 * e0 * (3 - 2 * e0)
+          const [hx, hy] = toStage(p.x + CELL / 2, p.y + CELL / 2, px, py, k, b, s)
+          // Once loose, each triangle floats on its own small loop.
+          const fx2 = p.dx * W + Math.sin(t * 0.21 * p.sp + p.ph) * 26
+          const fy2 = ((p.dy * H - lift * p.sp + Math.cos(t * 0.17 * p.sp + p.ph) * 22) % H + H) % H
+          // Burst outward on the way.
+          const ox = hx - W * 0.5
+          const oy = hy - H * 0.5
+          const ol = Math.hypot(ox, oy) || 1
+          const burst = Math.sin(Math.PI * e) * 140
+          const x = hx + (fx2 - hx) * e + (ox / ol + p.jx) * burst
+          const yy = hy + (fy2 - hy) * e + (oy / ol + p.jy) * burst
+          const a = p.keep ? 1 - 0.3 * e : 1 - e
+          if (a <= 0.01) continue
+          const sc = unit * (1 + e * (p.size - 1) * (p.keep ? 1 : 2))
+          const spin = p.rot * e * 3 + (p.keep ? Math.sin(t * 0.3 * p.sp + p.ph) * 0.5 * e : 0)
+          // Still in place, it stands in for the fading picture; on its way
+          // it shows at full strength; loose, it turns into a crisp outline.
+          const w = smooth(0.08, 0.45, e)
+          const sa = a * (1 - w) * (e > 0 ? Math.min(1, 1 - fade + e * 6) : 1 - fade)
+          if (sa > 0.01) {
+            dctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * yy)
+            dctx.rotate(spin)
+            dctx.globalAlpha = sa
+            dctx.drawImage(fg, p.x, p.y, CELL, CELL, -CELL / 2, -CELL / 2, CELL, CELL)
+          }
+          if (w > 0.01) {
+            const r = p.tri
+            dctx.setTransform(dpr, 0, 0, dpr, dpr * x, dpr * yy)
+            dctx.rotate(spin)
+            dctx.globalAlpha = a * w * (r > 12 ? 0.55 : 0.95)
+            dctx.strokeStyle = p.color
+            dctx.lineWidth = r > 12 ? 1.4 : 1
+            dctx.beginPath()
+            dctx.moveTo(0, -r)
+            dctx.lineTo(r * 0.866, r * 0.5)
+            dctx.lineTo(-r * 0.866, r * 0.5)
+            dctx.closePath()
+            dctx.stroke()
+          }
+        }
+        dctx.setTransform(1, 0, 0, 1, 0, 0)
+        dctx.globalCompositeOperation = "source-over"
+        dctx.globalAlpha = 1
+        dustDrawn = true
+      } else if (dustDrawn) {
+        dctx.setTransform(1, 0, 0, 1, 0, 0)
+        dctx.clearRect(0, 0, dust.width, dust.height)
+        dustDrawn = false
+      }
     }
     const start = () => {
       if (started) return
@@ -271,24 +445,31 @@ export function BrainArt({ className }: { className?: string }) {
       pic.removeEventListener("load", start)
       ro.disconnect()
       io.disconnect()
-      zone.removeEventListener("pointermove", onMove)
-      zone.removeEventListener("pointerdown", onMove)
-      zone.removeEventListener("pointerleave", onLeave)
-      plane.geometry.dispose()
-      ;(plane.material as THREE.ShaderMaterial).dispose()
+      story.removeEventListener("pointermove", onMove)
+      story.removeEventListener("pointerdown", onMove)
+      story.removeEventListener("pointerleave", onLeave)
+      geometry.dispose()
+      ;(side.mesh.material as THREE.ShaderMaterial).dispose()
+      ;(front.mesh.material as THREE.ShaderMaterial).dispose()
       texture.dispose()
-      depth.dispose()
+      sideDepth.dispose()
+      frontMap.dispose()
+      frontDepth.dispose()
       gl.dispose()
       gl.domElement.remove()
       delete box.dataset.ready
       tiles = []
+      motes = []
     }
   }, [])
 
   return (
-    <div ref={wrap} className={className} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img ref={img} src="/hero/brain.webp" alt="" width={IMG_W} height={IMG_H} decoding="async" fetchPriority="high" />
+    <div ref={stageRef} className="story-stage" aria-hidden="true">
+      <div ref={wrap} className={className}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img ref={img} src="/hero/brain.webp" alt="" width={IMG_W} height={IMG_H} decoding="async" fetchPriority="high" />
+      </div>
+      <canvas ref={dustRef} className="story-dust" />
     </div>
   )
 }

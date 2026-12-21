@@ -5,10 +5,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-heading: var(--font-crimson), system-ui, sans-serif;
-  --font-body: var(--font-atkinson), system-ui, sans-serif;
-  --font-label: var(--font-crimson), Georgia, serif;
-  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-heading: var(--font-inter), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-label: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
   /* CueLens palette: Fibonacci HSB rule on navy (hue 230).
      navy    = 230/89/55  text, brand, primary action
@@ -65,39 +65,39 @@
 }
 
 :root {
-  color-scheme: light;
-  --background: #F2F4FF;
-  --foreground: #0F248C;
-  --card: #FAFBFF;
-  --card-foreground: #0F248C;
-  --popover: #FAFBFF;
-  --popover-foreground: #0F248C;
-  --primary: #0F248C;
-  --primary-foreground: #FAFBFF;
-  --secondary: #DDE3FA;
-  --secondary-foreground: #0F248C;
-  --muted: #E6EAFB;
-  --muted-foreground: rgba(15, 36, 140, 0.68);
-  --accent: #DDE3FA;
-  --accent-foreground: #0F248C;
-  --destructive: #B5492B;
-  --border: rgba(15, 36, 140, 0.12);
-  --input: rgba(15, 36, 140, 0.16);
-  --ring: #667BE3;
-  --chart-1: #0F248C;
-  --chart-2: #667BE3;
-  --chart-3: #E38366;
-  --chart-4: #B5492B;
-  --chart-5: #DDE3FA;
+  color-scheme: dark;
+  --background: #030303;
+  --foreground: #ffffff;
+  --card: #0b0b0d;
+  --card-foreground: #ffffff;
+  --popover: #0b0b0d;
+  --popover-foreground: #ffffff;
+  --primary: #8364ff;
+  --primary-foreground: #ffffff;
+  --secondary: #16161a;
+  --secondary-foreground: #ffffff;
+  --muted: #16161a;
+  --muted-foreground: rgba(255, 255, 255, 0.66);
+  --accent: #16161a;
+  --accent-foreground: #ffffff;
+  --destructive: #ff6b6b;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.16);
+  --ring: #8364ff;
+  --chart-1: #8364ff;
+  --chart-2: #33b7d6;
+  --chart-3: #f2b94b;
+  --chart-4: #ffffff;
+  --chart-5: #16161a;
   --radius: 0.875rem;
-  --sidebar: #FAFBFF;
-  --sidebar-foreground: #0F248C;
-  --sidebar-primary: #0F248C;
-  --sidebar-primary-foreground: #FAFBFF;
-  --sidebar-accent: #DDE3FA;
-  --sidebar-accent-foreground: #0F248C;
-  --sidebar-border: rgba(15, 36, 140, 0.12);
-  --sidebar-ring: #667BE3;
+  --sidebar: #0b0b0d;
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #8364ff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #16161a;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #8364ff;
 }
 
 @layer base {
@@ -106,59 +106,70 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: var(--font-atkinson), system-ui, sans-serif;
+    font-family: var(--font-inter), system-ui, sans-serif;
   }
   html {
     @apply font-sans;
   }
 }
 
-/* ─── Theme: the hero's own colors ──────────────────────────────────────────
-   Taken from the hero video: lavender light, a pink bloom at the top,
-   periwinkle falling to the lower left, the blue glass head, and the red
-   brain. Every page is that light field; text is navy; surfaces are frosted
-   white glass; red marks flags and the brain only.                           */
+/* ─── Theme: the landing page's colors, on every page ──────────────────────
+   From the design: near-black, white type, gold for what CueLens flags,
+   violet for actions. Surfaces are a faint lift off the black.              */
 :root {
-  --night: #0a1864;
-  --ink: #0f248c;
-  --ink-2: rgba(15, 36, 140, 0.84);
-  --ink-3: rgba(15, 36, 140, 0.7);
-  --hairline: rgba(15, 36, 140, 0.14);
-  --glass: rgba(255, 255, 255, 0.44);
-  --glass-strong: rgba(255, 255, 255, 0.7);
-  --glass-edge: rgba(255, 255, 255, 0.75);
-  --signal: #c93a82;
-  --signal-ink: #9c1f63;
+  --night: #ffffff;
+  --ink: #ffffff;
+  --ink-2: rgba(255, 255, 255, 0.84);
+  --ink-3: rgba(255, 255, 255, 0.66);
+  --hairline: rgba(255, 255, 255, 0.12);
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-strong: rgba(255, 255, 255, 0.09);
+  --glass-edge: rgba(255, 255, 255, 0.1);
+  --signal: #f2b94b;
+  --signal-ink: #f2b94b;
+  --violet: #8364ff;
+  --violet-hover: #9179ff;
   --field:
-    radial-gradient(38% 32% at 74% 0%, rgba(255, 192, 228, 0.85), transparent 70%),
-    radial-gradient(55% 55% at 0% 100%, rgba(117, 141, 229, 0.55), transparent 70%),
-    linear-gradient(168deg, #d8cff4 0%, #c3bef1 32%, #a9aeec 64%, #8f9fe7 100%);
+    radial-gradient(50% 40% at 78% 0%, rgba(131, 100, 255, 0.12), transparent 70%),
+    #030303;
 }
-/* ─── Hero: a brain of light on near-black ─────────────────────────────────
-   The brain is the design's own image (public/hero/brain.webp, with its
-   original text painted out), given depth with public/hero/brain-depth.png
-   so it turns toward the cursor and sways on its own. Under the cursor its
-   triangles grow, go pale and scatter. The page around it is flat, the same
-   near-black as the image's edges, and the one button is in the text color. */
-.hero {
+/* ─── Landing: one scrolling story over a pinned stage ─────────────────────
+   Colors and type are the design's: near-black, white Inter set tight, a
+   gold kicker, violet pills. The brain is the design's own images
+   (public/hero/brain.webp side view, front.webp front view), given depth so
+   they turn. Scrolling turns the side view into the front view, moves it in,
+   and breaks it into triangles that drift behind the last section.          */
+.story {
   --h-bg: #030303;
-  --h-ink: #f5f2ff;
-}
-
-.hero {
+  --h-ink: #ffffff;
+  --h-mute: rgba(255, 255, 255, 0.82);
+  --h-gold: #f2b94b;
+  --h-violet: #8364ff;
   position: relative;
-  isolation: isolate;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
   background: var(--h-bg);
   color: var(--h-ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.story-stage {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.story-dust {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .hero-brain {
   position: absolute;
-  z-index: 0;
   top: 50%;
   right: 0;
   aspect-ratio: 1376 / 768;
@@ -198,50 +209,61 @@
   }
 }
 
-.hero-nav,
-.hero-copy {
-  position: relative;
-  z-index: 1;
+@media (prefers-reduced-motion: reduce) {
+  .story-stage {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+  }
 }
 
+/* The nav stays at the top through the whole story. */
 .hero-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 20px 0;
+  padding: 16px 20px;
 }
 
 @media (min-width: 768px) {
   .hero-nav {
-    padding: 26px 48px 0;
+    padding: 22px 40px;
   }
 }
 
 .hero-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   padding: 8px 0;
-  font-family: var(--font-crimson), Georgia, serif;
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 500;
+  letter-spacing: -0.03em;
   color: var(--h-ink);
 }
 
 .hero-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .hero-links a:not(.hero-pill) {
-  padding: 10px 12px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
-  font-size: 0.875rem;
-  color: color-mix(in srgb, var(--h-ink) 78%, transparent);
-  transition: color 150ms ease-out;
+  padding: 10px 14px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--h-ink);
+  transition: opacity 150ms ease-out;
 }
 
 .hero-links a:not(.hero-pill):hover {
-  color: var(--h-ink);
+  opacity: 0.72;
 }
 
 .hero-pill {
@@ -249,78 +271,190 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0 22px;
+  padding: 0 20px;
   border-radius: 999px;
-  background: var(--h-ink);
-  font-family: var(--font-atkinson), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--h-bg);
-  transition: filter 150ms ease-out, transform 100ms ease-out;
+  background: var(--h-violet);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #fff;
+  transition: background-color 150ms ease-out, transform 100ms ease-out;
 }
 
 .hero-pill:hover {
-  filter: brightness(0.9);
+  background: #9179ff;
 }
 
 .hero-pill:active {
   transform: scale(0.97);
 }
 
-.hero a:focus-visible {
+.story a:focus-visible {
   outline: 2px solid var(--h-ink);
   outline-offset: 3px;
   border-radius: 999px;
 }
 
-.hero-copy {
-  margin-top: auto;
-  margin-bottom: auto;
-  padding: 0 20px 48px;
+@media (max-width: 479px) {
+  .hero-nav .hero-pill {
+    display: none;
+  }
+}
+
+.hero,
+.story-turn,
+.story-field {
+  position: relative;
+  z-index: 1;
   pointer-events: none;
 }
 
-.hero-copy a {
+.story a {
   pointer-events: auto;
 }
 
-@media (max-width: 767px) {
-  .hero-lede {
-    max-width: 26rem;
-  }
-
-  .hero-copy {
-    margin-top: 50svh;
-    margin-bottom: 0;
-  }
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 96px 20px 48px;
 }
 
 @media (min-width: 768px) {
-  .hero-copy {
-    padding: 0 48px 24px 10vw;
+  .hero {
+    padding: 96px 40px 48px calc(8.4vw);
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    justify-content: flex-end;
   }
 }
 
 .hero-title {
-  font-family: var(--font-crimson), Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(3rem, 6.4vw, 6rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-weight: 400;
+  font-size: clamp(3.25rem, 8.6vw, 8.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.055em;
   color: var(--h-ink);
 }
 
-.hero-lede {
-  margin-top: 24px;
-  max-width: min(26rem, 29vw);
-  font-family: var(--font-atkinson), system-ui, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.6;
-  color: color-mix(in srgb, var(--h-ink) 82%, transparent);
+.hero-kicker {
+  margin-top: clamp(28px, 4.4vw, 60px);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--h-gold);
 }
 
-.hero-copy .hero-pill {
+.hero-lede {
+  margin-top: 12px;
+  max-width: min(30rem, 32vw);
+  font-size: clamp(1.0625rem, 1.25vw, 1.25rem);
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  color: var(--h-ink);
+}
+
+@media (max-width: 767px) {
+  .hero-lede {
+    max-width: 30rem;
+  }
+}
+
+.hero-copy > .hero-pill {
   margin-top: 28px;
+}
+
+/* Section 2: copy low on the right while the brain turns to face us. */
+.story-turn {
+  min-height: 150svh;
+  display: flex;
+  justify-content: flex-end;
+  padding: 40svh 20px 0;
+}
+
+@media (min-width: 768px) {
+  .story-turn {
+    padding: 62svh 5vw 0 0;
+  }
+}
+
+.story-turn-copy {
+  width: min(24rem, 100%);
+}
+
+.story-turn h2 {
+  font-size: clamp(2rem, 3.1vw, 3rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+
+.story-turn p {
+  margin-top: 22px;
+  font-size: 1.0625rem;
+  font-weight: 300;
+  line-height: 1.5;
+  color: var(--h-mute);
+}
+
+@media (max-width: 767px) {
+  .story-turn-copy {
+    padding: 24px 0;
+  }
+
+  /* On a phone the copy passes over the brain: keep it legible. */
+  .hero-copy,
+  .story-turn-copy,
+  .story-field-copy {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 24px rgba(0, 0, 0, 0.85);
+  }
+}
+
+/* Section 3: centred statement over the drifting triangles. */
+.story-field {
+  min-height: 170svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+}
+
+.story-field-copy {
+  width: min(40rem, 100%);
+  text-align: center;
+}
+
+.story-field p {
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  font-weight: 300;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.story-field p + p {
+  margin-top: 1.6em;
+}
+
+.story-link {
+  display: inline-block;
+  margin-top: 40px;
+  padding: 10px 0;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--h-gold);
+  border-bottom: 1px solid color-mix(in srgb, var(--h-gold) 50%, transparent);
+}
+
+.story-link:hover {
+  border-bottom-color: var(--h-gold);
 }
 
 /* ─── Field: the page background every non-hero page stands on ───────────── */
@@ -328,6 +462,7 @@
   position: relative;
   isolation: isolate;
   min-height: 100svh;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   background: var(--field);
@@ -346,22 +481,32 @@
   pointer-events: none;
 }
 
-/* The brain's light, placed behind a section's main object. */
+/* Loose triangles, as the landing page's brain leaves them, behind a
+   section's main object. */
 .glow {
   position: absolute;
   z-index: -1;
-  width: min(1100px, 120vw);
+  width: min(1400px, 140vw);
   aspect-ratio: 16 / 9;
   transform: translate(-50%, -50%);
-  background: url(/hero/glow.webp) center / 100% 100% no-repeat;
-  opacity: 0.85;
+  background: url(/hero/dust.webp) center / 100% 100% no-repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent);
+  opacity: 0.8;
   pointer-events: none;
 }
 
 @media (max-width: 767px) {
   .glow {
-    opacity: 0.4;
+    opacity: 0.5;
   }
+}
+
+/* Headings in the design's manner: regular weight, set tight. */
+.field h1,
+.field h2 {
+  font-weight: 400;
+  letter-spacing: -0.045em;
 }
 
 /* ─── Pills ─────────────────────────────────────────────────────────────── */
@@ -374,7 +519,7 @@
   min-height: 48px;
   padding: 0 24px;
   border-radius: 999px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
@@ -382,12 +527,12 @@
 }
 
 .pill-primary {
-  background: var(--ink);
-  color: #fafbff;
+  background: var(--violet);
+  color: #fff;
 }
 
 .pill-primary:hover:not(:disabled) {
-  background: #1a32a8;
+  background: var(--violet-hover);
 }
 
 .pill-glass {
@@ -419,8 +564,8 @@
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   backdrop-filter: blur(20px) saturate(1.4);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 30px 70px -30px rgba(40, 50, 140, 0.45);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 30px 70px -30px rgba(0, 0, 0, 0.6);
 }
 
 /* ─── Site nav (every page but the hero) ────────────────────────────────── */
@@ -439,7 +584,7 @@
 }
 
 .site-wordmark {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.0625rem;
   letter-spacing: -0.01em;
@@ -463,7 +608,7 @@
 .site-nav-pill a {
   padding: 8px 14px;
   border-radius: 999px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--ink-2);
@@ -472,12 +617,12 @@
 
 .site-nav-pill a:hover {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .site-nav-pill a[aria-current="page"] {
   color: var(--ink);
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   font-weight: 600;
 }
 
@@ -519,7 +664,7 @@
 }
 
 .scan-title {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(2.5rem, 4.4vw, 3.75rem);
   line-height: 1.02;
@@ -531,7 +676,7 @@
 .scan-text {
   margin-top: 18px;
   max-width: 44ch;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1.125rem;
   line-height: 1.6;
   color: var(--ink-2);
@@ -553,14 +698,14 @@
   text-align: left;
   padding: 20px 14px;
   border-radius: 16px;
-  border: 1px dashed rgba(15, 36, 140, 0.3);
-  background: rgba(255, 255, 255, 0.4);
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
   cursor: pointer;
   transition: background-color 150ms ease-out, border-color 150ms ease-out;
 }
 
 .scan-drop:hover {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.1);
   border-color: var(--ink);
 }
 
@@ -578,8 +723,8 @@
   height: 42px;
   flex-shrink: 0;
   border-radius: 999px;
-  background: var(--ink);
-  color: #fafbff;
+  background: var(--violet);
+  color: #fff;
 }
 
 .scan-drop-title {
@@ -587,7 +732,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink);
@@ -596,7 +741,7 @@
 .scan-drop-sub {
   display: block;
   margin-top: 2px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   color: var(--ink-3);
 }
@@ -612,7 +757,7 @@
   flex: 1 1 auto;
   padding: 3px;
   border-radius: 999px;
-  background: rgba(15, 36, 140, 0.07);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .scan-segment-item {
@@ -620,7 +765,7 @@
   min-height: 42px;
   padding: 0 12px;
   border-radius: 999px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--ink-3);
@@ -633,10 +778,10 @@
 }
 
 .scan-segment-item[aria-checked="true"] {
-  background: #fff;
+  background: rgba(255, 255, 255, 0.14);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 36, 140, 0.16);
+  box-shadow: 0 1px 3px rgba(255, 255, 255, 0.16);
 }
 
 .scan-run {
@@ -650,7 +795,7 @@
 }
 
 .scan-run:disabled {
-  background: rgba(15, 36, 140, 0.12);
+  background: rgba(255, 255, 255, 0.12);
   color: var(--ink-3);
   cursor: not-allowed;
 }
@@ -659,9 +804,9 @@
   margin: 0 6px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(201, 58, 130, 0.5);
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(242, 185, 75, 0.5);
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--signal-ink);
@@ -671,7 +816,7 @@
   display: flex;
   gap: 8px;
   margin: 0 6px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--ink-2);
@@ -679,7 +824,7 @@
 
 .scan-fineprint {
   margin: 2px 6px 4px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.55;
   color: var(--ink-3);
@@ -720,7 +865,7 @@
 }
 
 .results-title {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(2.0625rem, 3.6vw, 2.75rem);
   line-height: 1.06;
@@ -731,7 +876,7 @@
 .results-sub {
   margin-top: 12px;
   max-width: 56ch;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--ink-2);
@@ -767,7 +912,7 @@
 
 .results-caption {
   margin-top: 10px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   color: var(--ink-3);
 }
@@ -778,7 +923,7 @@
   top: 0;
   height: 2px;
   background: var(--signal);
-  box-shadow: 0 0 0 1px rgba(201, 58, 130, 0.3), 0 8px 24px rgba(201, 58, 130, 0.45);
+  box-shadow: 0 0 0 1px rgba(242, 185, 75, 0.3), 0 8px 24px rgba(242, 185, 75, 0.45);
   animation: results-scan 1.8s ease-in-out infinite alternate;
 }
 
@@ -800,23 +945,23 @@
   height: 28px;
   flex-shrink: 0;
   border-radius: 9999px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   background: #fff;
-  color: var(--signal-ink);
+  color: #7a4f00;
   border: 2px solid var(--signal);
   transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 
 .results-pin.is-strong {
   background: var(--signal);
-  color: #fff;
+  color: #1a1200;
 }
 
 .results-pin.is-active {
-  box-shadow: 0 0 0 4px rgba(201, 58, 130, 0.3);
+  box-shadow: 0 0 0 4px rgba(242, 185, 75, 0.3);
 }
 
 .results-pin-btn {
@@ -828,12 +973,12 @@
 }
 
 .results-pin-btn .results-pin {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 2px 10px rgba(15, 36, 140, 0.35);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 2px 10px rgba(255, 255, 255, 0.35);
 }
 
 .results-pin-btn .results-pin.is-active {
   transform: scale(1.12);
-  box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(201, 58, 130, 0.45);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 8px rgba(242, 185, 75, 0.45);
 }
 
 .results-pin-btn:focus-visible {
@@ -855,10 +1000,10 @@
 }
 
 .finding.is-active {
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.1);
   box-shadow:
-    inset 0 0 0 2px rgba(201, 58, 130, 0.45),
-    0 30px 70px -30px rgba(40, 50, 140, 0.45);
+    inset 0 0 0 2px rgba(242, 185, 75, 0.45),
+    0 30px 70px -30px rgba(0, 0, 0, 0.6);
 }
 
 .finding-meta {
@@ -866,7 +1011,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
 }
 
@@ -892,7 +1037,7 @@
 
 .finding-title {
   margin-top: 12px;
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.3125rem;
   line-height: 1.25;
@@ -904,7 +1049,7 @@
 .finding-text {
   margin-top: 8px;
   max-width: 62ch;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
@@ -924,7 +1069,7 @@
   display: grid;
   grid-template-columns: 52px 1fr;
   gap: 12px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.55;
 }
@@ -941,7 +1086,7 @@
 .results-disclaimer {
   margin-top: 40px;
   max-width: 64ch;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.8125rem;
   line-height: 1.55;
   color: var(--ink-3);
@@ -967,7 +1112,7 @@
 }
 
 .test-title {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(2.25rem, 4.4vw, 3rem);
   line-height: 1.04;
@@ -977,14 +1122,14 @@
 
 .test-text {
   margin-top: 14px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--ink-2);
 }
 
 .test-after {
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink-2);
@@ -1019,7 +1164,7 @@
 
 .stroop-kicker,
 .stroop-count {
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
@@ -1041,7 +1186,7 @@
 }
 
 .stroop-word {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 700;
   font-size: 4.25rem;
   line-height: 1;
@@ -1049,7 +1194,7 @@
 }
 
 .stroop-copy {
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--ink-2);
@@ -1057,7 +1202,7 @@
 }
 
 .stroop-number {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 700;
   font-size: 4.25rem;
   line-height: 1;
@@ -1091,7 +1236,7 @@
   gap: 10px;
   min-height: 50px;
   border-radius: 999px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.9375rem;
   font-weight: 600;
   color: var(--ink);
@@ -1100,22 +1245,22 @@
 }
 
 .stroop-answer {
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(15, 36, 140, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .stroop-answer:hover {
-  background: #fff;
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .stroop-start {
   grid-column: 1 / -1;
-  background: var(--ink);
-  color: #fafbff;
+  background: var(--violet);
+  color: #fff;
 }
 
 .stroop-start:hover {
-  background: #1a32a8;
+  background: var(--violet-hover);
 }
 
 .stroop-answer:active,
@@ -1138,8 +1283,8 @@
 .stroop-answer kbd {
   padding: 1px 6px;
   border-radius: 4px;
-  border: 1px solid rgba(15, 36, 140, 0.25);
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--ink-3);
@@ -1174,7 +1319,7 @@
 
 .legal-title {
   margin-top: 24px;
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(2.5rem, 5vw, 3.25rem);
   line-height: 1.04;
@@ -1183,7 +1328,7 @@
 
 .legal-intro {
   margin-top: 16px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1.0625rem;
   line-height: 1.6;
   color: var(--ink-2);
@@ -1191,7 +1336,7 @@
 
 .legal-meta {
   margin-top: 12px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   color: var(--ink-3);
 }
@@ -1201,7 +1346,7 @@
 }
 
 .legal-h2 {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.375rem;
   letter-spacing: -0.015em;
@@ -1209,7 +1354,7 @@
 
 .legal-p,
 .legal-list li {
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1rem;
   line-height: 1.65;
   color: var(--ink-2);
@@ -1235,7 +1380,7 @@
   margin-top: 56px;
   padding-top: 20px;
   border-top: 1px solid var(--hairline);
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink-3);
@@ -1245,10 +1390,8 @@
 .site-footer {
   margin-top: auto;
   padding: 32px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(255, 255, 255, 0.22);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #030303;
 }
 
 @media (min-width: 768px) {
@@ -1274,14 +1417,14 @@
 }
 
 .site-footer-mark {
-  font-family: var(--font-crimson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-weight: 600;
   font-size: 1.0625rem;
   color: var(--ink);
 }
 
 .site-footer-note {
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   color: var(--ink-3);
 }
@@ -1298,7 +1441,7 @@
 }
 
 .site-footer-links a {
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.875rem;
   color: var(--ink-2);
   transition: color 150ms ease-out;
