@@ -246,6 +246,11 @@
   color: var(--h-ink);
 }
 
+.hero-logo-mark {
+  width: 24px;
+  height: 22px;
+}
+
 .hero-links {
   display: flex;
   align-items: center;

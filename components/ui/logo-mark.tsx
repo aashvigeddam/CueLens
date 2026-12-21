@@ -1,16 +1,11 @@
-// CueLens logo mark: the triangle from the landing page's design, filled with
-// the brain's own violet, teal and gold.
+// CueLens logo mark: a white triangle and a gold outline of the same
+// triangle, slightly out of register. Two signals that should line up and
+// don't, drawn with the triangles the landing page's brain is made of.
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 20 18" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="logo-mark-g" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#7c5cff" />
-          <stop offset="0.5" stopColor="#33b7d6" />
-          <stop offset="1" stopColor="#f2b94b" />
-        </linearGradient>
-      </defs>
-      <path d="M10 0 20 18H0Z" fill="url(#logo-mark-g)" />
+    <svg viewBox="0 0 24 22" className={className} aria-hidden="true" fill="none">
+      <path d="M9.5 1 18 16H1Z" fill="#fff" />
+      <path d="M14.5 5.2 22.6 20.2H6.4Z" stroke="#f2b94b" strokeWidth="1.6" strokeLinejoin="round" />
     </svg>
   )
 }
