@@ -18,11 +18,6 @@ export function Hero() {
           <LogoMark className="hero-logo-mark" />
           CueLens
         </a>
-        <div className="hero-links">
-          <TransitionLink href="/scan" className="hero-pill">
-            Try CueLens
-          </TransitionLink>
-        </div>
       </nav>
 
       <section id="top" className="hero">
