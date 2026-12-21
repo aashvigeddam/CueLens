@@ -20,7 +20,7 @@ export function Hero() {
         <div className="hero-links">
           <TransitionLink href="/test">Stroop test</TransitionLink>
           <TransitionLink href="/scan" className="hero-pill">
-            Scan a screenshot
+            Try CueLens
           </TransitionLink>
         </div>
       </nav>
@@ -35,12 +35,8 @@ export function Hero() {
             signals.
           </h1>
           <p className="hero-kicker">A Stroop test for screens</p>
-          <p className="hero-lede">
-            Upload a screenshot. CueLens marks each place where a label says one thing and its color or
-            position says another.
-          </p>
           <TransitionLink href="/scan" className="hero-pill">
-            Scan a screenshot
+            Try CueLens
           </TransitionLink>
         </div>
       </section>

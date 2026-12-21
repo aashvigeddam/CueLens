@@ -9,15 +9,17 @@ const LINKS = [
   { label: "Stroop test", href: "/test" },
 ]
 
+/** The landing page's nav, for every other page: logo, then plain
+ *  uppercase links, the current one marked in gold. */
 export function SiteNav() {
   const path = usePathname()
   return (
     <nav className="site-nav" aria-label="Primary">
-      <TransitionLink href="/" className="flex items-center gap-2.5" aria-label="CueLens home">
-        <LogoMark className="h-[22px] w-6" />
-        <span className="site-wordmark">CueLens</span>
+      <TransitionLink href="/" className="site-logo" aria-label="CueLens home">
+        <LogoMark className="site-logo-mark" />
+        <span>CueLens</span>
       </TransitionLink>
-      <div className="site-nav-pill glass">
+      <div className="site-links">
         {LINKS.map((l) => (
           <TransitionLink key={l.href} href={l.href} aria-current={path === l.href ? "page" : undefined}>
             {l.label}
