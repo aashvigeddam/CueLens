@@ -2,99 +2,138 @@
 
 import { useEffect, useRef } from "react"
 import * as THREE from "three"
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
-import { MeshSurfaceSampler } from "three/examples/jsm/math/MeshSurfaceSampler.js"
 
-const MODEL = "/models/brain.glb"
-const COUNT = 40000
-const BG_COUNT = 160
+// ~4,800 points spread evenly over the brain model's surface (each at least
+// 0.03 units from its neighbours), with their surface normals:
+// x y z nx ny nz as float32. Built offline from /models/brain.glb.
+const POINTS = "/models/brain-points.bin"
 
 const vertex = /* glsl */ `
-  uniform float uTime;
   uniform vec2 uMouse;
   uniform float uHover;
   uniform float uAspect;
   uniform float uSize;
-  uniform float uMode; // 0 brain, 1 background dust
-  attribute vec3 aNormal;
-  attribute vec4 aRand;
+  uniform float uGlowPass;
+  attribute vec3 iPos;
+  attribute vec3 iNor;
+  attribute vec4 iRand;
+  attribute float aInner;
   varying vec3 vColor;
   varying float vAlpha;
-  varying float vAngle;
+  varying vec2 vUv;
 
-  // Cheap smooth patches, so color comes in regions rather than per dot.
   float colorField(vec3 p) {
-    return sin(p.x * 7.0 + 1.3) * sin(p.y * 6.0 - 0.7) * sin(p.z * 5.0 + 2.1);
+    return sin(p.x * 6.0 + 1.3) * sin(p.y * 5.0 - 0.7) * sin(p.z * 4.0 + 2.1);
   }
 
   void main() {
-    vec3 p = position;
-    if (uMode > 0.5) {
-      p.y += sin(uTime * 0.12 + aRand.w * 6.2831) * 0.08;
-      p.x += cos(uTime * 0.1 + aRand.z * 6.2831) * 0.06;
-    } else {
-      p += aNormal * sin(uTime * 0.9 + aRand.w * 6.2831) * 0.004;
-    }
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    vec4 mv = modelViewMatrix * vec4(iPos, 1.0);
     vec4 clip = projectionMatrix * mv;
+    float vy = mv.y;
 
-    // Cursor lens: measured on screen, so it follows what the eye sees.
+    // Cursor lens, measured on screen.
     vec2 d = clip.xy / clip.w - uMouse;
     d.x *= uAspect;
-    float h = uMode > 0.5 ? 0.0 : uHover * smoothstep(0.24, 0.0, length(d));
-    vec3 vn = normalize(normalMatrix * aNormal);
-    mv.xyz += vn * h * 0.07;
-    mv.z += h * 0.12;
+    float h = uHover * smoothstep(0.22, 0.0, length(d));
+
+    vec3 vn = normalize(normalMatrix * iNor);
+    float g = 1.0 - abs(vn.z) + colorField(iPos) * 0.16;
+    float rim = smoothstep(0.3, 0.55, g);
+
+    // Each triangle lies on the surface, turned a little toward the viewer.
+    vec3 nn = normalize(mix(vn, vec3(0.0, 0.0, 1.0), 0.2 + h * 0.5));
+    vec3 b = normalize(vec3(0.0, 1.0, 0.0) - nn * nn.y);
+    vec3 t = cross(b, nn);
+    float a = (iRand.x - 0.5) * 0.7;
+    vec2 q = position.xy;
+    // Outlines in the middle, nearly solid at the rim.
+    if (uGlowPass < 0.5) q *= mix(1.0, mix(0.45, 0.25, rim), aInner);
+    q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+    vUv = position.xy;
+
+    float size = uSize * (0.85 + iRand.y * 0.3) * (1.0 + h * 1.3) * (uGlowPass > 0.5 ? 5.0 : 1.0);
+    mv.xyz += vn * h * 0.08;
+    mv.xyz += (t * q.x + b * q.y) * size;
     gl_Position = projectionMatrix * mv;
 
-    float facing = vn.z;
-    float rim = smoothstep(0.78, 0.12, abs(facing));
+    // Grey-white surface with gold patches, a gold underside and a gold rim;
+    // violet, pink and teal run through the rim and pool in a few patches.
+    float F = colorField(iPos * 2.2 + 1.0);
+    float F2 = colorField(iPos * 3.52 + 4.0);
+    vec3 white = vec3(0.82, 0.79, 0.82);
+    vec3 teal = vec3(0.3, 0.78, 0.78);
+    vec3 violet = vec3(0.55, 0.33, 1.0);
+    vec3 pink = vec3(0.95, 0.42, 0.72);
+    vec3 gold = vec3(1.0, 0.76, 0.22);
+    vec3 tint = F2 > 0.25 ? pink : (F2 < -0.3 ? teal : violet);
+    float gp = max(max(smoothstep(0.4, 0.52, F), rim), smoothstep(-0.25, -0.4, vy));
+    float tp = smoothstep(-0.4, -0.52, F) * (1.0 - gp) * mix(0.3, 1.0, smoothstep(0.15, 0.45, g));
+    vec3 col = mix(white, tint, tp);
+    col = mix(col, gold, gp);
+    col = mix(col, tint, rim * smoothstep(0.1, 0.45, abs(F2)) * 0.6);
 
-    // Fibonacci palette, hue 255: gold accent at the rim, violet primary in
-    // patches, a dim tint of the text color where the surface faces you.
-    vec3 gold = vec3(0.89, 0.718, 0.4);    // #E3B766  H39 S55 B89
-    vec3 violet = vec3(0.522, 0.4, 0.89);  // #8566E3  H255 S55 B89
-    vec3 ink = vec3(0.961, 0.949, 1.0);    // #F5F2FF  H255 S5 B100
+    float alpha = mix(0.62, 1.0, gp) * 1.2 * mix(1.0, 0.75, tp);
+    alpha *= vn.z < -0.1 ? 0.4 : 1.0;
+    col = mix(col, vec3(1.0), h * 0.85);
+    alpha = min(1.0, alpha + h * 0.5);
 
-    float n = colorField(position);
-    vec3 face = ink * 0.55;
-    vec3 edge = n > 0.32 ? violet : gold;
-    vec3 col = mix(face, edge, max(rim, smoothstep(0.25, 0.75, abs(n)) * 0.35));
-    float alpha = 0.5 * mix(0.4, 0.9, rim) * mix(0.45, 1.0, smoothstep(-0.35, 0.25, facing) + rim);
-    col = mix(col, ink * 0.95, h * 0.6);
-    alpha = min(0.85, alpha + h * 0.35);
-
-    float size = uSize * (0.65 + aRand.y * 0.7) * (1.0 + h * 0.9);
-    if (uMode > 0.5) {
-      col = mix(gold, violet, aRand.z) * 0.6;
-      alpha = 0.12 + aRand.y * 0.15;
-      size = uSize * (1.6 + aRand.y * 3.0);
+    if (uGlowPass > 0.5) {
+      alpha = tp * (vn.z < -0.1 ? 0.3 : 1.0);
+      col = tint;
     }
-    gl_PointSize = size / -mv.z;
     vColor = col;
     vAlpha = alpha;
-    vAngle = aRand.x * 6.2831 + uTime * (aRand.y - 0.5) * 0.4;
   }
 `
 
 const fragment = /* glsl */ `
+  uniform float uGlowPass;
   varying vec3 vColor;
   varying float vAlpha;
-
+  varying vec2 vUv;
   void main() {
-    // Round particle: bright core, soft glow falling off to the edge.
-    float d = length(gl_PointCoord * 2.0 - 1.0);
-    if (d > 1.0) discard;
-    float glow = pow(1.0 - d, 2.2);
-    float core = smoothstep(0.35, 0.0, d);
-    gl_FragColor = vec4(vColor + core * 0.08, (glow * 0.8 + core * 0.25) * vAlpha);
+    if (uGlowPass > 0.5) {
+      // Soft colour haze behind the tinted patches.
+      float r = length(vUv);
+      gl_FragColor = vec4(vColor, pow(max(0.0, 1.0 - r), 2.0) * vAlpha * 0.12);
+      return;
+    }
+    gl_FragColor = vec4(vColor, vAlpha);
   }
 `
 
+/** A triangle outline, apex up, circumradius 1. Inner corners carry aInner = 1
+ *  so the shader can set the line thickness. */
+function outlineTriangle() {
+  const pos: number[] = []
+  const inner: number[] = []
+  const corner = (k: number) => {
+    const ang = Math.PI / 2 + (k * Math.PI * 2) / 3
+    return [Math.cos(ang), Math.sin(ang), 0]
+  }
+  for (let k = 0; k < 3; k++) {
+    const c0 = corner(k)
+    const c1 = corner(k + 1)
+    pos.push(...c0, ...c1, ...c1, ...c0, ...c1, ...c0)
+    inner.push(0, 0, 1, 0, 1, 1)
+  }
+  const g = new THREE.InstancedBufferGeometry()
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3))
+  g.setAttribute("aInner", new THREE.Float32BufferAttribute(inner, 1))
+  return g
+}
+
+function glowQuad() {
+  const g = new THREE.InstancedBufferGeometry()
+  g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3))
+  g.setAttribute("aInner", new THREE.Float32BufferAttribute([0, 0, 0, 0, 0, 0], 1))
+  return g
+}
+
 /** Where the brain sits: right of the copy on wide screens, above it on phones. */
 function layout(w: number, h: number) {
-  if (w < 768) return { cx: w * 0.5, cy: h * 0.29, scale: Math.min(1, (w / h) * 1.2) }
-  return { cx: w * 0.64, cy: h * 0.53, scale: 1 }
+  if (w < 768) return { cx: w * 0.5, cy: h * 0.29, scale: Math.min(1, (w / h) * 1.05) }
+  return { cx: w * 0.69, cy: h * 0.5, scale: 1.04 }
 }
 
 export function ParticleBrain({ className }: { className?: string }) {
@@ -105,7 +144,7 @@ export function ParticleBrain({ className }: { className?: string }) {
     if (!el) return
     let gl: THREE.WebGLRenderer
     try {
-      gl = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" })
+      gl = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" })
     } catch {
       return
     }
@@ -119,90 +158,60 @@ export function ParticleBrain({ className }: { className?: string }) {
     camera.position.set(0, 0, 3.4)
 
     const uniforms = {
-      uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(9, 9) },
       uHover: { value: 0 },
       uAspect: { value: 1 },
-      uSize: { value: 30 },
-      uMode: { value: 0 },
+      uSize: { value: 0.016 },
     }
-    const material = new THREE.ShaderMaterial({
-      uniforms,
-      vertexShader: vertex,
-      fragmentShader: fragment,
-      transparent: true,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    })
-    const bgMaterial = material.clone()
-    bgMaterial.uniforms = { ...uniforms, uMode: { value: 1 } }
+    const makeMaterial = (glowPass: number) =>
+      new THREE.ShaderMaterial({
+        uniforms: { ...uniforms, uGlowPass: { value: glowPass } },
+        vertexShader: vertex,
+        fragmentShader: fragment,
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+      })
+    const materials = [makeMaterial(1), makeMaterial(0)]
 
     const pivot = new THREE.Group()
     scene.add(pivot)
 
-    // Sparse dust around the brain.
-    {
-      const pos = new Float32Array(BG_COUNT * 3)
-      const rnd = new Float32Array(BG_COUNT * 4)
-      for (let i = 0; i < BG_COUNT; i++) {
-        pos.set([(Math.random() - 0.5) * 7, (Math.random() - 0.5) * 4, -Math.random() * 3 + 0.4], i * 3)
-        rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4)
-      }
-      const g = new THREE.BufferGeometry()
-      g.setAttribute("position", new THREE.BufferAttribute(pos, 3))
-      g.setAttribute("aNormal", new THREE.BufferAttribute(new Float32Array(BG_COUNT * 3), 3))
-      g.setAttribute("aRand", new THREE.BufferAttribute(rnd, 4))
-      scene.add(new THREE.Points(g, bgMaterial))
-    }
-
     let disposed = false
-    let brainGeo: THREE.BufferGeometry | null = null
-    new GLTFLoader().load(MODEL, (gltf) => {
-      if (disposed) return
-      let mesh: THREE.Mesh | null = null
-      gltf.scene.traverse((o) => {
-        if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh
+    const geos: THREE.InstancedBufferGeometry[] = []
+    fetch(POINTS)
+      .then((r) => r.arrayBuffer())
+      .then((buf) => {
+        if (disposed) return
+        const f = new Float32Array(buf)
+        const n = f.length / 6
+        const pos = new Float32Array(n * 3)
+        const nor = new Float32Array(n * 3)
+        const rnd = new Float32Array(n * 4)
+        for (let i = 0; i < n; i++) {
+          pos.set(f.subarray(i * 6, i * 6 + 3), i * 3)
+          nor.set(f.subarray(i * 6 + 3, i * 6 + 6), i * 3)
+          rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4)
+        }
+        // Haze first, triangles on top.
+        ;[glowQuad(), outlineTriangle()].forEach((geo, i) => {
+          geo.instanceCount = n
+          geo.setAttribute("iPos", new THREE.InstancedBufferAttribute(pos, 3))
+          geo.setAttribute("iNor", new THREE.InstancedBufferAttribute(nor, 3))
+          geo.setAttribute("iRand", new THREE.InstancedBufferAttribute(rnd, 4))
+          geos.push(geo)
+          const mesh = new THREE.Mesh(geo, materials[i])
+          mesh.frustumCulled = false
+          // Three-quarter view from the front left and a little above.
+          mesh.rotation.order = "YXZ"
+          mesh.rotation.y = -Math.PI / 2 + 0.9
+          mesh.rotation.x = 0.55
+          pivot.add(mesh)
+        })
+        el.dataset.ready = "true"
       })
-      if (!mesh) return
-      const m = mesh as THREE.Mesh
-      gltf.scene.updateMatrixWorld(true)
-      const geo = m.geometry.clone()
-      geo.applyMatrix4(m.matrixWorld)
-      geo.computeBoundingBox()
-      const box = geo.boundingBox!
-      const center = box.getCenter(new THREE.Vector3())
-      const size = box.getSize(new THREE.Vector3())
-      const k = 1.65 / Math.max(size.x, size.y, size.z)
-      geo.translate(-center.x, -center.y, -center.z)
-      geo.scale(k, k, k)
-      if (!geo.attributes.normal) geo.computeVertexNormals()
-
-      const sampler = new MeshSurfaceSampler(new THREE.Mesh(geo)).build()
-      const pos = new Float32Array(COUNT * 3)
-      const nor = new Float32Array(COUNT * 3)
-      const rnd = new Float32Array(COUNT * 4)
-      const p = new THREE.Vector3()
-      const n = new THREE.Vector3()
-      for (let i = 0; i < COUNT; i++) {
-        sampler.sample(p, n)
-        // A little depth under the surface so the shell reads as volume.
-        p.addScaledVector(n, -Math.random() * 0.03)
-        pos.set([p.x, p.y, p.z], i * 3)
-        nor.set([n.x, n.y, n.z], i * 3)
-        rnd.set([Math.random(), Math.random(), Math.random(), Math.random()], i * 4)
-      }
-      geo.dispose()
-      brainGeo = new THREE.BufferGeometry()
-      brainGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3))
-      brainGeo.setAttribute("aNormal", new THREE.BufferAttribute(nor, 3))
-      brainGeo.setAttribute("aRand", new THREE.BufferAttribute(rnd, 4))
-      const points = new THREE.Points(brainGeo, material)
-      // Side profile, front of the brain toward the copy, turned a little toward us.
-      points.rotation.y = -Math.PI / 2 + 0.55
-      points.rotation.x = 0.12
-      pivot.add(points)
-      el.dataset.ready = "true"
-    })
+      .catch(() => {})
 
     // Pointer: the lens follows the cursor anywhere over the hero.
     const target = new THREE.Vector2(9, 9)
@@ -218,13 +227,12 @@ export function ParticleBrain({ className }: { className?: string }) {
       hoverTarget = 0
     }
     zone.addEventListener("pointermove", onMove)
+    zone.addEventListener("pointerdown", onMove)
     zone.addEventListener("pointerleave", onLeave)
 
-    let w = 0
-    let h = 0
     const resize = () => {
-      w = el.clientWidth
-      h = el.clientHeight
+      const w = el.clientWidth
+      const h = el.clientHeight
       gl.setSize(w, h, false)
       gl.domElement.style.width = "100%"
       gl.domElement.style.height = "100%"
@@ -234,7 +242,7 @@ export function ParticleBrain({ className }: { className?: string }) {
       camera.updateProjectionMatrix()
       pivot.scale.setScalar(L.scale)
       uniforms.uAspect.value = w / h
-      uniforms.uSize.value = Math.min(h, 1100) * 0.028 * L.scale * gl.getPixelRatio()
+      uniforms.uSize.value = 0.016 * L.scale
     }
     resize()
     const ro = new ResizeObserver(resize)
@@ -253,13 +261,9 @@ export function ParticleBrain({ className }: { className?: string }) {
       raf = requestAnimationFrame(tick)
       if (!visible) return
       const t = clock.getElapsedTime()
-      uniforms.uTime.value = still ? 0 : t
       uniforms.uMouse.value.lerp(target, 0.14)
       uniforms.uHover.value += (hoverTarget - uniforms.uHover.value) * 0.08
-      const mx = uniforms.uHover.value * Math.max(-1, Math.min(1, uniforms.uMouse.value.x))
-      const my = uniforms.uHover.value * Math.max(-1, Math.min(1, uniforms.uMouse.value.y))
-      pivot.rotation.y = (still ? 0 : Math.sin(t * 0.18) * 0.14) + mx * 0.08
-      pivot.rotation.x = -my * 0.05
+      pivot.rotation.y = still ? 0 : Math.sin(t * 0.18) * 0.1
       gl.render(scene, camera)
     }
     tick()
@@ -270,10 +274,10 @@ export function ParticleBrain({ className }: { className?: string }) {
       ro.disconnect()
       io.disconnect()
       zone.removeEventListener("pointermove", onMove)
+      zone.removeEventListener("pointerdown", onMove)
       zone.removeEventListener("pointerleave", onLeave)
-      brainGeo?.dispose()
-      material.dispose()
-      bgMaterial.dispose()
+      geos.forEach((g) => g.dispose())
+      materials.forEach((m) => m.dispose())
       gl.dispose()
       gl.domElement.remove()
     }

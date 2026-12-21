@@ -134,16 +134,14 @@
     radial-gradient(55% 55% at 0% 100%, rgba(117, 141, 229, 0.55), transparent 70%),
     linear-gradient(168deg, #d8cff4 0%, #c3bef1 32%, #a9aeec 64%, #8f9fe7 100%);
 }
-/* ─── Hero: a brain of light on near-black violet ──────────────────────────
-   Fibonacci HSB palette at hue 255: primary violet S55 B89, accent gold at
-   +144°, text S5 B100, background S34 B8. The brain is 40k soft particles
-   sampled on the model's surface: gold at the rim, violet in patches, a dim
-   tint of the text color facing you. The cursor works as a lens. */
+/* ─── Hero: a brain of light on near-black ─────────────────────────────────
+   The colours live in the brain, ~4,800 outlined triangles on the model's
+   surface, gold at the rim with violet, pink and teal running through it.
+   The page around it is flat, and the one button is in the text color. The
+   cursor works as a lens. */
 .hero {
-  --h-bg: #0f0d14;
+  --h-bg: #040104;
   --h-ink: #f5f2ff;
-  --h-pri: #8566e3;
-  --h-acc: #e3b766;
 }
 
 .hero {
@@ -153,7 +151,7 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: radial-gradient(60% 70% at 66% 52%, color-mix(in srgb, var(--h-pri) 9%, var(--h-bg)) 0%, var(--h-bg) 70%);
+  background: var(--h-bg);
   color: var(--h-ink);
 }
 
@@ -184,10 +182,7 @@
 }
 
 .hero-logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
+  padding: 8px 0;
   font-family: var(--font-crimson), Georgia, serif;
   font-size: 1.25rem;
   font-weight: 600;
@@ -212,13 +207,6 @@
   color: var(--h-ink);
 }
 
-@media (max-width: 479px) {
-  .hero-logo span,
-  .hero-links a:not(.hero-pill):nth-child(2) {
-    display: none;
-  }
-}
-
 .hero-pill {
   display: inline-flex;
   align-items: center;
@@ -226,7 +214,7 @@
   min-height: 44px;
   padding: 0 22px;
   border-radius: 999px;
-  background: var(--h-pri);
+  background: var(--h-ink);
   font-family: var(--font-atkinson), system-ui, sans-serif;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -235,17 +223,11 @@
 }
 
 .hero-pill:hover {
-  filter: brightness(1.12);
+  filter: brightness(0.9);
 }
 
 .hero-pill:active {
   transform: scale(0.97);
-}
-
-.hero-pill-sm {
-  min-height: 38px;
-  padding: 0 16px;
-  font-size: 0.875rem;
 }
 
 .hero a:focus-visible {
@@ -288,16 +270,8 @@
   color: var(--h-ink);
 }
 
-.hero-kicker {
-  margin-top: 36px;
-  font-family: var(--font-atkinson), system-ui, sans-serif;
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--h-acc);
-}
-
 .hero-lede {
-  margin-top: 10px;
+  margin-top: 24px;
   max-width: 26rem;
   font-family: var(--font-atkinson), system-ui, sans-serif;
   font-size: 1.0625rem;
@@ -1302,7 +1276,7 @@
 /* The hero page's footer sits on the hero's dark base. */
 .home-footer {
   border-top-color: rgba(245, 242, 255, 0.08);
-  background: #0f0d14;
+  background: #040104;
 }
 
 .home-footer .site-footer-mark {
@@ -1326,7 +1300,7 @@
 }
 
 html {
-  background: #0f0d14;
+  background: #040104;
 }
 
 @media (prefers-reduced-motion: reduce) {
