@@ -49,6 +49,15 @@ const smooth = (a: number, b: number, v: number) => {
 }
 
 type Tile = { x: number; y: number; jx: number; jy: number; rot: number; s: number; color: string }
+// One triangle of the turn: where it sits in the side view (sx, sy) and in
+// the front view (fx, fy), image pixels at each tile's centre, with the depth
+// under each spot so it can follow the brain's sway. A ghost end has no
+// triangle there; it fades in or out at that end.
+type Part = {
+  sx: number; sy: number; sd: number; fx: number; fy: number; fd: number
+  stx: number; sty: number; ftx: number; fty: number
+  sGhost: boolean; fGhost: boolean; delay: number; arc: number; lift: number
+}
 type Mote = Tile & { dx: number; dy: number; delay: number; keep: boolean; ph: number; sp: number; size: number; tri: number }
 
 function tilesOf(src: CanvasImageSource, w: number, h: number, floor = 60) {
@@ -192,6 +201,77 @@ export function BrainArt({ className }: { className?: string }) {
       })
     })
 
+    // The turn from side view to front view, as particles: every triangle of
+    // the side view travels to a triangle of the front view. They are paired
+    // band by band from top to bottom and left to right inside each band, so
+    // each one moves to a nearby place and the shape reads as one brain
+    // turning, not a shuffle.
+    const sideFg = load("/hero/brain-fg.webp")
+    // The soft light under each view's triangles. It reshapes with them.
+    const sideGlow = load("/hero/brain-bg.webp")
+    const frontGlow = load("/hero/front-glow.webp")
+    const sideDepthImg = load("/hero/brain-depth.png")
+    const frontDepthImg = load("/hero/front-depth.png")
+    let parts: Part[] = []
+    const depthOf = (im: HTMLImageElement) => {
+      const c = document.createElement("canvas")
+      c.width = Math.ceil(IMG_W / CELL)
+      c.height = Math.ceil(IMG_H / CELL)
+      const t = c.getContext("2d", { willReadFrequently: true })
+      if (!t) return (_x: number, _y: number) => 0
+      t.drawImage(im, 0, 0, c.width, c.height)
+      const d = t.getImageData(0, 0, c.width, c.height).data
+      return (x: number, y: number) => d[(Math.floor(y / CELL) * c.width + Math.floor(x / CELL)) * 4] / 255
+    }
+    const buildParts = () => {
+      const ready = (i: HTMLImageElement) => i.complete && i.naturalWidth > 0
+      if (parts.length || ![sideFg, frontFg, sideDepthImg, frontDepthImg].every(ready)) return
+      const S = tilesOf(sideFg, IMG_W, IMG_H, 24)
+      const F = tilesOf(frontFg, IMG_W, IMG_H, 24)
+      if (!S.length || !F.length) return
+      const sd = depthOf(sideDepthImg)
+      const fd = depthOf(frontDepthImg)
+      const byY = (a: Tile, b: Tile) => a.y - b.y || a.x - b.x
+      S.sort(byY)
+      F.sort(byY)
+      const BANDS = 46
+      const sx0 = Math.min(...S.map((t) => t.x))
+      const sx1 = Math.max(...S.map((t) => t.x)) || 1
+      const out: Part[] = []
+      for (let b = 0; b < BANDS; b++) {
+        const sb = S.slice(Math.floor((b * S.length) / BANDS), Math.floor(((b + 1) * S.length) / BANDS))
+        const fb = F.slice(Math.floor((b * F.length) / BANDS), Math.floor(((b + 1) * F.length) / BANDS))
+        if (!sb.length || !fb.length) continue
+        sb.sort((p, q) => p.x - q.x)
+        fb.sort((p, q) => p.x - q.x)
+        const n = Math.max(sb.length, fb.length)
+        for (let j = 0; j < n; j++) {
+          const si = Math.floor((j * sb.length) / n)
+          const fi = Math.floor((j * fb.length) / n)
+          const a = sb[si]
+          const f = fb[fi]
+          const ax = a.x + CELL / 2
+          const ay = a.y + CELL / 2
+          const bx = f.x + CELL / 2
+          const by = f.y + CELL / 2
+          // Across the band, -1..1: the ends swing out furthest, as if round.
+          const rank = n > 1 ? (j / (n - 1)) * 2 - 1 : 0
+          out.push({
+            sx: ax, sy: ay, sd: sd(ax, ay), fx: bx, fy: by, fd: fd(bx, by),
+            stx: a.x, sty: a.y, ftx: f.x, fty: f.y,
+            sGhost: j > 0 && si === Math.floor(((j - 1) * sb.length) / n),
+            fGhost: j > 0 && fi === Math.floor(((j - 1) * fb.length) / n),
+            // The turn sweeps across the brain, front of the side view first.
+            delay: (1 - (a.x - sx0) / (sx1 - sx0)) * 0.3 + Math.random() * 0.1,
+            arc: rank,
+            lift: (Math.random() - 0.5) * 18,
+          })
+        }
+      }
+      parts = out
+    }
+    for (const i of [sideFg, frontFg, sideDepthImg, frontDepthImg]) i.addEventListener("load", buildParts)
+
     // Pointer, in image pixels and as -1..1 across the stage.
     const pointer = { x: 0, y: 0, nx: 0, ny: 0, inside: false }
     let stirring = false
@@ -311,9 +391,11 @@ export function BrainArt({ className }: { className?: string }) {
 
     // Image pixels of the front view to stage pixels, for a plane at
     // (px, py) scaled by k, inside the box.
-    const toStage = (ix: number, iy: number, px: number, py: number, k: number, b: DOMRect, s: DOMRect) => {
-      const X = px + k * (ix / IMG_W - 0.5) * aspect
-      const Y = py + k * (0.5 - iy / IMG_H)
+    const toStage = (
+      ix: number, iy: number, px: number, py: number, k: number, b: DOMRect, s: DOMRect, ox = 0, oy = 0,
+    ) => {
+      const X = px + k * ((ix / IMG_W - 0.5) * aspect + ox)
+      const Y = py + k * (0.5 - iy / IMG_H + oy)
       return [b.left - s.left + (X / aspect + 0.5) * b.width, b.top - s.top + (0.5 - Y) * b.height]
     }
 
@@ -371,7 +453,10 @@ export function BrainArt({ className }: { className?: string }) {
       const shift = narrow ? 0 : (FRONT_CX - SIDE_CX) * aspect
       side.mesh.position.set(shift * m + par.x * 0.022, -par.y * 0.016, 0)
       side.uniforms.uTurn.value.set(turn.x * (1 - m) - 0.16 * m, turn.y * (1 - m))
-      side.uniforms.uOpacity.value = 1 - smooth(0.3, 0.8, m)
+      // With the particles ready, the pictures only show at the two ends and
+      // the particles carry the turn; otherwise the pictures cross over.
+      const turning = parts.length > 0
+      side.uniforms.uOpacity.value = turning ? 1 - smooth(0, 0.08, m) : 1 - smooth(0.3, 0.8, m)
 
       const k = 1 + z * (narrow ? 0.15 : 0.32)
       // Where the front view's brain centre should be, then the plane under it.
@@ -383,10 +468,10 @@ export function BrainArt({ className }: { className?: string }) {
       front.mesh.position.set(px + par.x * 0.022, py - par.y * 0.016, 0)
       front.mesh.scale.set(k, k, 1)
       const fade = 1 - smooth(0.04, 0.5, d)
-      front.uniforms.uOpacity.value = smooth(0.25, 0.75, m) * fade
+      front.uniforms.uOpacity.value = (turning ? smooth(0.92, 1, m) : smooth(0.25, 0.75, m)) * fade
       front.uniforms.uTurn.value.set(0.16 * (1 - m) + turn.x * 0.5 * m, turn.y * 0.5)
 
-      stirOn = m < 0.15
+      stirOn = m < 0.01
       if (dirty || stirring || pointer.inside) {
         paint()
         texture.needsUpdate = true
@@ -395,8 +480,75 @@ export function BrainArt({ className }: { className?: string }) {
       gl.render(scene, camera)
       if (!box.dataset.ready && sideDepth.image) box.dataset.ready = "true"
 
-      // The breaking brain and the drifting field.
-      if (d > 0 && motes.length) {
+      // The turn, as particles.
+      if (turning && m > 0 && m < 1) {
+        const b = box.getBoundingClientRect()
+        const s = stage.getBoundingClientRect()
+        const unit = b.width / IMG_W
+        const brainW = b.width * 0.42
+        // Each end where its picture is: the side view as it sits at the
+        // start, the front view as it sits at the end, sway included.
+        const spx = par.x * 0.022
+        const spy = -par.y * 0.016
+        const fpx = narrow ? (SIDE_CX - FRONT_CX) * aspect : 0
+        const layer = smooth(0, 0.08, m) * (1 - smooth(0.92, 1, m))
+        dctx.setTransform(1, 0, 0, 1, 0, 0)
+        dctx.clearRect(0, 0, dust.width, dust.height)
+        dctx.globalCompositeOperation = "lighter"
+
+        // The light under the brain travels with it and narrows as it turns,
+        // handing over to the front view's light.
+        const g = smooth(0.1, 0.9, m)
+        const [scx, scy] = toStage(SIDE_CX * IMG_W, IMG_H / 2, spx, spy, 1, b, s)
+        const [fcx, fcy] = toStage(FRONT_CX * IMG_W, IMG_H / 2, fpx, 0, 1, b, s)
+        const gx = scx + (fcx - scx) * g
+        const gy = scy + (fcy - scy) * g
+        const glow = (im: HTMLImageElement, cxImg: number, a: number, sx: number) => {
+          if (a < 0.01 || !im.complete || !im.naturalWidth) return
+          dctx.setTransform(dpr * sx, 0, 0, dpr, dpr * gx, dpr * gy)
+          dctx.globalAlpha = a * layer
+          dctx.drawImage(im, -cxImg * b.width, -b.height / 2, b.width, b.height)
+        }
+        const turnW = 1 - 0.22 * Math.sin(Math.PI * g)
+        glow(sideGlow, SIDE_CX, 1 - smooth(0.2, 0.75, m), turnW)
+        glow(frontGlow, FRONT_CX, smooth(0.25, 0.8, m), turnW)
+
+        let i = 0
+        for (const p of parts) {
+          i++
+          if (quality === 0 && i % 2) continue
+          const e0 = clamp01((m - p.delay) / 0.6)
+          const e = e0 * e0 * (3 - 2 * e0)
+          const [ax, ay] = toStage(p.sx, p.sy, spx, spy, 1, b, s, p.sd * turn.x, p.sd * turn.y)
+          const [bx, by] = toStage(p.fx, p.fy, fpx, 0, 1, b, s, p.fd * turn.x * 0.5, p.fd * turn.y * 0.5)
+          // Mid-way each triangle swings out and comes nearer, as a point on
+          // a turning ball would, then settles into its new place.
+          const mid = Math.sin(Math.PI * e)
+          const x = ax + (bx - ax) * e + mid * p.arc * brainW * 0.22
+          const y = ay + (by - ay) * e + mid * p.lift
+          const sc = unit * (1 + mid * 0.2 * (1 - Math.abs(p.arc)))
+          const c = smooth(0.25, 0.75, e)
+          const as = (p.sGhost ? 0 : 1) * (1 - c)
+          const af = (p.fGhost ? 0 : 1) * c
+          // The layer hands over to the pictures at the two ends; crowded
+          // mid-turn, each triangle dims a little so they don't burn white.
+          const alpha = layer * (1 - mid * 0.3)
+          dctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * x, dpr * y)
+          dctx.rotate(p.arc * mid * 0.6)
+          if (as > 0.01) {
+            dctx.globalAlpha = as * alpha
+            dctx.drawImage(sideFg, p.stx, p.sty, CELL, CELL, -CELL / 2, -CELL / 2, CELL, CELL)
+          }
+          if (af > 0.01) {
+            dctx.globalAlpha = af * alpha
+            dctx.drawImage(frontFg, p.ftx, p.fty, CELL, CELL, -CELL / 2, -CELL / 2, CELL, CELL)
+          }
+        }
+        dctx.setTransform(1, 0, 0, 1, 0, 0)
+        dctx.globalCompositeOperation = "source-over"
+        dctx.globalAlpha = 1
+        dustDrawn = true
+      } else if (d > 0 && motes.length) {
         const fg = frontFg
         const b = box.getBoundingClientRect()
         const s = stage.getBoundingClientRect()
