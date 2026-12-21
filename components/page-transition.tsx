@@ -5,10 +5,11 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 
 // Clip-reveal page transition: the old page slides up while the new one opens
-// out of a small box until it fills the screen. Built on the View Transitions
+// out of the link that was clicked (a pill grows into the page) until it
+// fills the screen. Built on the View Transitions
 // API; browsers without it (or with reduced motion) just navigate.
 
-type Navigate = (href: string) => void
+type Navigate = (href: string, from?: Element | null) => void
 const Ctx = createContext<Navigate | null>(null)
 
 export function PageTransitionProvider({ children }: { children: React.ReactNode }) {
@@ -27,7 +28,7 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
   }, [pathname])
 
   const navigate = useCallback<Navigate>(
-    (href) => {
+    (href, from) => {
       const target = new URL(href, location.href)
       const samePage = target.pathname === location.pathname
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -55,7 +56,18 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
         router.push(href)
         return
       }
-      document.documentElement.classList.add("is-page-transition")
+      const root = document.documentElement
+      const vars = ["--vt-top", "--vt-right", "--vt-bottom", "--vt-left", "--vt-round"]
+      // Start the reveal from the clicked link's own box, in its own shape.
+      const r = from?.getBoundingClientRect()
+      if (r && r.width && r.height) {
+        root.style.setProperty("--vt-top", `${r.top}px`)
+        root.style.setProperty("--vt-right", `${innerWidth - r.right}px`)
+        root.style.setProperty("--vt-bottom", `${innerHeight - r.bottom}px`)
+        root.style.setProperty("--vt-left", `${r.left}px`)
+        root.style.setProperty("--vt-round", getComputedStyle(from as Element).borderRadius || "0px")
+      }
+      root.classList.add("is-page-transition")
       const vt = document.startViewTransition(
         () =>
           new Promise<void>((resolve) => {
@@ -70,7 +82,10 @@ export function PageTransitionProvider({ children }: { children: React.ReactNode
             }, 1500)
           }),
       )
-      vt.finished.finally(() => document.documentElement.classList.remove("is-page-transition"))
+      vt.finished.finally(() => {
+        root.classList.remove("is-page-transition")
+        for (const v of vars) root.style.removeProperty(v)
+      })
     },
     [router],
   )
@@ -94,7 +109,7 @@ export function TransitionLink({
         if (e.defaultPrevented || !navigate) return
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
         e.preventDefault()
-        navigate(href)
+        navigate(href, e.currentTarget)
       }}
     />
   )

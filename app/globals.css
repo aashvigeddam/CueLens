@@ -1535,7 +1535,11 @@ html {
 
 @keyframes page-in {
   from {
-    clip-path: inset(40% 36% 40% 36% round 28px);
+    /* The clicked link's box, set by page-transition.tsx; the centre if none. */
+    clip-path: inset(
+      var(--vt-top, 40%) var(--vt-right, 36%) var(--vt-bottom, 40%) var(--vt-left, 36%)
+        round var(--vt-round, 28px)
+    );
   }
   to {
     clip-path: inset(0 0 0 0 round 0);
