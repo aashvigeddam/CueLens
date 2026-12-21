@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react"
 import * as THREE from "three"
 
-// ~4,800 points spread evenly over the brain model's surface (each at least
-// 0.03 units from its neighbours), with their surface normals:
+// ~4,000 points spread evenly over the brain model's surface (each at least
+// 0.033 units from its neighbours), with their surface normals:
 // x y z nx ny nz as float32. Built offline from /models/brain.glb.
 const POINTS = "/models/brain-points.bin"
 
@@ -38,42 +38,42 @@ const vertex = /* glsl */ `
 
     vec3 vn = normalize(normalMatrix * iNor);
     float g = 1.0 - abs(vn.z) + colorField(iPos) * 0.16;
-    float rim = smoothstep(0.3, 0.55, g);
+    float rim = smoothstep(0.5, 0.75, g);
 
-    // Each triangle lies on the surface, turned a little toward the viewer.
-    vec3 nn = normalize(mix(vn, vec3(0.0, 0.0, 1.0), 0.2 + h * 0.5));
-    vec3 b = normalize(vec3(0.0, 1.0, 0.0) - nn * nn.y);
-    vec3 t = cross(b, nn);
+    // Every triangle faces the screen, nearly upright, like confetti on glass.
+    // They crowd together where the surface turns away, which draws the rim.
     float a = (iRand.x - 0.5) * 0.7;
     vec2 q = position.xy;
-    // Outlines in the middle, nearly solid at the rim.
-    if (uGlowPass < 0.5) q *= mix(1.0, mix(0.45, 0.25, rim), aInner);
+    if (uGlowPass < 0.5) q *= mix(1.0, 0.45, aInner);
     q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
     vUv = position.xy;
 
     float size = uSize * (0.85 + iRand.y * 0.3) * (1.0 + h * 1.3) * (uGlowPass > 0.5 ? 5.0 : 1.0);
     mv.xyz += vn * h * 0.08;
-    mv.xyz += (t * q.x + b * q.y) * size;
+    mv.xy += q * size;
     gl_Position = projectionMatrix * mv;
 
-    // Grey-white surface with gold patches, a gold underside and a gold rim;
-    // violet, pink and teal run through the rim and pool in a few patches.
-    float F = colorField(iPos * 2.2 + 1.0);
-    float F2 = colorField(iPos * 3.52 + 4.0);
-    vec3 white = vec3(0.82, 0.79, 0.82);
-    vec3 teal = vec3(0.3, 0.78, 0.78);
-    vec3 violet = vec3(0.55, 0.33, 1.0);
-    vec3 pink = vec3(0.95, 0.42, 0.72);
-    vec3 gold = vec3(1.0, 0.76, 0.22);
-    vec3 tint = F2 > 0.25 ? pink : (F2 < -0.3 ? teal : violet);
-    float gp = max(max(smoothstep(0.4, 0.52, F), rim), smoothstep(-0.25, -0.4, vy));
-    float tp = smoothstep(-0.4, -0.52, F) * (1.0 - gp) * mix(0.3, 1.0, smoothstep(0.15, 0.45, g));
-    vec3 col = mix(white, tint, tp);
-    col = mix(col, gold, gp);
-    col = mix(col, tint, rim * smoothstep(0.1, 0.45, abs(F2)) * 0.6);
+    // Grey-white where the surface faces you; a band of gold, violet, pink and
+    // teal patches as it turns away; gold at the rim.
+    float F = colorField(iPos * 1.6 + 1.0);
+    float F2 = colorField(iPos * 2.72 + 4.0);
+    float F3 = colorField(iPos * 1.28 + 7.0);
+    vec3 white = vec3(0.85, 0.82, 0.86);
+    vec3 teal = vec3(0.25, 0.8, 0.75);
+    vec3 violet = vec3(0.58, 0.3, 1.0);
+    vec3 pink = vec3(1.0, 0.4, 0.7);
+    vec3 gold = vec3(1.0, 0.75, 0.2);
+    vec3 tint = F > 0.2 ? gold : (F2 > 0.15 ? violet : (F2 < -0.2 ? teal : pink));
+    float band = smoothstep(0.3, 0.42, g);
+    vec3 col = mix(white, tint, band);
+    col = mix(col, gold, smoothstep(0.5, 0.6, F3) * (1.0 - band));
+    col = mix(col, gold, rim * (1.0 - 0.3 * smoothstep(0.2, 0.5, F2)));
 
-    float alpha = mix(0.62, 1.0, gp) * 1.2 * mix(1.0, 0.75, tp);
-    alpha *= vn.z < -0.1 ? 0.4 : 1.0;
+    float alpha = mix(0.7, 1.0, max(band, rim)) * 1.5;
+    alpha *= vn.z < -0.1 ? 0.15 : 1.0;
+    // Dark folds: soft patches where the triangles fade.
+    alpha *= mix(0.25, 1.0, smoothstep(-0.45, 0.1, colorField(iPos * 2.08 + 2.5)));
+    float tp = band * (1.0 - rim);
     col = mix(col, vec3(1.0), h * 0.85);
     alpha = min(1.0, alpha + h * 0.5);
 
@@ -95,7 +95,7 @@ const fragment = /* glsl */ `
     if (uGlowPass > 0.5) {
       // Soft colour haze behind the tinted patches.
       float r = length(vUv);
-      gl_FragColor = vec4(vColor, pow(max(0.0, 1.0 - r), 2.0) * vAlpha * 0.12);
+      gl_FragColor = vec4(vColor, pow(max(0.0, 1.0 - r), 2.0) * vAlpha * 0.1);
       return;
     }
     gl_FragColor = vec4(vColor, vAlpha);
@@ -161,7 +161,7 @@ export function ParticleBrain({ className }: { className?: string }) {
       uMouse: { value: new THREE.Vector2(9, 9) },
       uHover: { value: 0 },
       uAspect: { value: 1 },
-      uSize: { value: 0.016 },
+      uSize: { value: 0.012 },
     }
     const makeMaterial = (glowPass: number) =>
       new THREE.ShaderMaterial({
@@ -242,7 +242,7 @@ export function ParticleBrain({ className }: { className?: string }) {
       camera.updateProjectionMatrix()
       pivot.scale.setScalar(L.scale)
       uniforms.uAspect.value = w / h
-      uniforms.uSize.value = 0.016 * L.scale
+      uniforms.uSize.value = 0.012 * L.scale
     }
     resize()
     const ro = new ResizeObserver(resize)
